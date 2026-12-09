@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>ターン進行検証</title><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:100%;height:950px;border:0"></iframe><script type="module">
+const frame=document.querySelector('iframe'),out=document.querySelector('pre'),delay=ms=>new Promise(r=>setTimeout(r,ms));
+const assert=(x,s)=>{if(!x)throw Error(s)};
+async function until(fn){for(let n=0;n<1000;n++){if(fn())return;await delay(10)}throw Error('timeout')}
+try{
+ await until(()=>frame.contentDocument?.querySelector('[data-nav="select"]'));const doc=frame.contentDocument;
+ doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();await delay(30);
+ const app=doc.querySelector('#app'),stages=[];let frames=0;
+ const observer=new MutationObserver(records=>{for(const r of records){if(r.attributeName==='data-turn-stage'){const stage=app.dataset.turnStage;if(stages.at(-1)!==stage)stages.push(stage)}if(r.attributeName==='data-frame')frames++}});
+ observer.observe(app,{subtree:true,attributes:true,attributeFilter:['data-turn-stage','data-frame']});
+ doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="1"]').click();
+ assert(app.dataset.phase==='clapping','開始時は拍手');assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'拍手中の入力ロック');doc.querySelector('[data-action="1"]').click();assert(!doc.querySelector('#log').textContent,'拍手中の入力は無視');
+ await until(()=>app.dataset.phase==='play');assert(frames>=12&&frames<=14,'開始時に拍手2回');const beforeReveal=frames;assert(doc.querySelector('#boy').dataset.expression==='normal','選択中は開いた目');
+ doc.querySelector('[data-action="1"]').click();assert(app.dataset.turnStage==='reveal','選択後は即公開');assert(doc.querySelector('#boy').dataset.pose!=='clap','選択直後に拍手しない');
+ await until(()=>app.dataset.turnStage==='result');assert(frames-beforeReveal<=2,'結果までに追加の拍手なし');assert(doc.querySelector('#message').textContent.includes('あなた ガード'),'結果表示');
+ await until(()=>app.dataset.phase==='clapping');assert(doc.querySelector('#log').children.length===1,'結果を1回だけ記録');assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'次の拍手中も入力ロック');
+ await until(()=>app.dataset.phase==='play');observer.disconnect();assert(stages.join(',')==='clap,command,reveal,result,clap,command','演出順序 '+stages.join(','));assert(doc.querySelector('#hud').textContent.includes('TURN 2'),'次ターンの選択開始');
+ out.textContent='PASS 拍手2回 → コマンド選択 → 即時公開 → 結果 → 拍手2回 → 次の選択 / 入力ロック / 重複判定なし';
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

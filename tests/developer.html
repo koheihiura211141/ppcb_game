@@ -1,0 +1,8 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><iframe src="../developer.html"></iframe><script type="module">
+const frame=document.querySelector('iframe'),output=document.querySelector('pre'),delay=ms=>new Promise(r=>setTimeout(r,ms));
+try{for(let n=0;n<500&&!frame.contentDocument?.querySelector("#simStart");n++)await delay(20);const d=frame.contentDocument;for(let n=0;n<500&&!d.querySelector('#actions button');n++)await delay(10);if(!d.querySelector('#actions button'))throw Error('developer boot');let summaries=[];for(const count of [100,1000,10000]){d.querySelector("#simN").value=count;d.querySelector('#simStart').closest('details').open=true;d.querySelector('#simStart').click();for(let n=0;n<10000&&d.querySelector('#simStart').disabled;n++){await delay(20)}if(!d.querySelector('#simResult').textContent.includes(count+' / '+count))throw Error('simulation: '+d.querySelector('#simResult').textContent);summaries.push(count+' matches PASS');}output.textContent='PASS developer boot, worker stats / '+summaries.join(' / ')+'\n'+d.querySelector('#simResult').textContent}catch(e){output.textContent='FAIL '+e.stack}
+</script>
+
+
+
+

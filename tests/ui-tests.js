@@ -1,0 +1,26 @@
+﻿const frame=document.querySelector('iframe'),output=document.querySelector('pre');frame.style.width=new URLSearchParams(location.search).get('mobile')?'390px':'1280px';
+const delay=ms=>new Promise(r=>setTimeout(r,ms));async function ready(doc){for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5)}let checks=0;const assert=(x,s)=>{checks++;if(!x)throw Error(s)};
+try{
+ for(let n=0;n<500&&!frame.contentDocument?.querySelector("#app");n++)await delay(20);const doc=frame.contentDocument,w=frame.contentWindow;const errors=[];w.addEventListener('error',e=>errors.push(e.message));w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+ for(let n=0;n<200&&!doc.querySelector('[data-nav="select"]');n++)await delay(20);
+ assert(doc.querySelector('[data-nav="select"]'),'タイトル表示');
+ doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='none';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();await delay(30);
+ let completed=0;
+ for(let id=1;id<=7;id++){
+  doc.querySelector('[data-nav="select"]').click();assert(doc.querySelectorAll('[data-ai]').length===7,'7AI表示');doc.querySelector(`[data-ai="${id}"]`).click();await ready(doc);
+  assert(doc.querySelector('#boy').dataset.pose==='idle'&&doc.querySelector('#boy .sprite-base').style.backgroundImage.includes('aligned/clap.png'),'全AI同一少年');assert(doc.querySelector('[data-action="2"]').disabled,'チャージ不足無効');assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'横スクロールなし');
+  const columns=w.getComputedStyle(doc.querySelector('.actions')).gridTemplateColumns.split(' ').length;assert(columns===(frame.clientWidth<650?2:5),'技の列数');
+  for(let t=0;t<500;t++){
+   if(doc.querySelector('[data-next="rematch"]')){completed++;break}
+   if(doc.querySelector('[data-next="round"]')){doc.querySelector('[data-next="round"]').click();await ready(doc);continue}
+   const enabled=[...doc.querySelectorAll('[data-action]:not(:disabled)')];assert(enabled.length>0,'入力受付');const attacks=enabled.filter(b=>+b.dataset.action>=2);const b=attacks.length?attacks.at(-1):enabled[0];b.click();b.click();assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'演出中ロック');
+   for(let n=0;n<200&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5);
+  }
+  assert(doc.querySelector('[data-next="rematch"]'),'対戦結果まで進行');doc.querySelector('[data-next="rematch"]').click();await ready(doc);assert(doc.querySelector('#hud').textContent.includes('TURN 1'),'再戦リセット');doc.querySelector('[data-nav="title"]').click();
+ }
+ assert(completed===7,'7AI対戦完了');assert(errors.length===0,'ブラウザエラーなし: '+errors.join());
+ doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="1"]').click();await ready(doc);
+ output.textContent=`PASS ${checks} UI assertions / ${frame.clientWidth}px / 7AI対戦・再戦・入力ロック・レイアウト・エラーなし`;
+}catch(e){output.textContent='FAIL '+e.stack}
+
+

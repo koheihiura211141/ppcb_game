@@ -1,0 +1,1 @@
+﻿PASS 12 frames / 2 claps / 1187 ms / 12 poses / fixed head and background / same hand rest position / fixed bounds / smiling eyes only during clap / open eyes restored on idle

@@ -1,0 +1,18 @@
+﻿<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/game.css"><pre id="result">RUNNING</pre><div class="arena" id="preview"></div><script type="module">
+import {assets,animation,clap,pose,preload,characterMarkup} from './js/animation.js';
+import {settings} from './js/settings.js';
+try{
+ settings.sound=false;settings.speed='normal';await preload();document.querySelector('#preview').innerHTML=characterMarkup('idle','boy');pose('idle');
+ const boy=document.querySelector('#boy'),base=boy.querySelector('.sprite-base'),initialStyle=base.style.cssText,initialRect=boy.getBoundingClientRect();let frames=[],stable=true;
+ const observer=new MutationObserver(()=>{frames.push(boy.dataset.frame);const r=boy.getBoundingClientRect();if(boy.dataset.expression!=='smile'||boy.querySelector('.sprite-eyes').hidden)stable=false;if(base.style.cssText!==initialStyle||r.width!==initialRect.width||r.height!==initialRect.height)stable=false});
+ observer.observe(boy,{attributes:true,attributeFilter:['data-frame']});const started=performance.now();await clap();const duration=performance.now()-started;observer.disconnect();
+ if(frames.length!==12)throw Error('frame count '+frames.length);
+ for(let n=0;n<12;n++){const f=assets.clap.frames[n%6];if(frames[n]!==`${f.sheet}:${f.cell}`)throw Error('frame order '+n)}
+ if(!stable)throw Error('頭部・背景・表示枠が変化');
+ if(!boy.querySelector('.sprite-hands').hidden)throw Error('最終フレームが待機と不一致');
+ for(const name of Object.keys(assets.poses)){pose(name);if(boy.dataset.pose!==name)throw Error('pose '+name);if(name!=='clap'&&(boy.dataset.expression!=='normal'||!boy.querySelector('.sprite-eyes').hidden))throw Error('笑い目が拍手以外に残留: '+name)}pose('idle');
+ if(boy.dataset.expression!=='normal'||!boy.querySelector('.sprite-eyes').hidden)throw Error('待機の目が復帰しない');
+ document.querySelector('pre').textContent=`PASS 12 frames / 2 claps / ${Math.round(duration)} ms / 12 poses / fixed head and background / same hand rest position / fixed bounds / smiling eyes only during clap / open eyes restored on idle`;
+}catch(e){document.querySelector('pre').textContent='FAIL '+e.stack}
+</script>
+

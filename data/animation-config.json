@@ -1,0 +1,9 @@
+﻿{
+    "frameDurationMs":  90,
+    "repetitions":  2,
+    "contactFrame":  5,
+    "revealMs":  400,
+    "damageMs":  450,
+    "resultMs":  350,
+    "fastMultiplier":  0.3
+}

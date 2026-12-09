@@ -1,0 +1,123 @@
+﻿{
+    "characters":  {
+                       "boy":  {
+                                   "sheets":  {
+                                                  "clap":  {
+                                                               "rows":  2,
+                                                               "columns":  3,
+                                                               "image":  "assets/characters/boy/aligned/clap.png"
+                                                           },
+                                                  "poses":  {
+                                                                "rows":  4,
+                                                                "columns":  3,
+                                                                "image":  "assets/characters/boy/aligned/poses.png"
+                                                            },
+                                                  "smile":  {
+                                                                "rows":  2,
+                                                                "columns":  3,
+                                                                "image":  "assets/characters/boy/aligned/clap-smile.png"
+                                                            }
+                                              },
+                                   "clap":  {
+                                                "frames":  [
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  0,
+                                                                   "handsOnly":  true
+                                                               },
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  1,
+                                                                   "handsOnly":  true
+                                                               },
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  2,
+                                                                   "handsOnly":  true
+                                                               },
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  3,
+                                                                   "handsOnly":  true
+                                                               },
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  4,
+                                                                   "handsOnly":  true
+                                                               },
+                                                               {
+                                                                   "sheet":  "clap",
+                                                                   "cell":  0,
+                                                                   "handsOnly":  true
+                                                               }
+                                                           ],
+                                                "expression":  {
+                                                                   "sheet":  "smile",
+                                                                   "cell":  0
+                                                               }
+                                            },
+                                   "poses":  {
+                                                 "idle":  {
+                                                              "sheet":  "clap",
+                                                              "cell":  0
+                                                          },
+                                                 "clap":  {
+                                                              "sheet":  "clap",
+                                                              "cell":  4,
+                                                              "handsOnly":  true
+                                                          },
+                                                 "charge":  {
+                                                                "sheet":  "poses",
+                                                                "cell":  2
+                                                            },
+                                                 "guard":  {
+                                                               "sheet":  "poses",
+                                                               "cell":  3
+                                                           },
+                                                 "attack":  {
+                                                                "sheet":  "poses",
+                                                                "cell":  4
+                                                            },
+                                                 "heavy-attack":  {
+                                                                      "sheet":  "poses",
+                                                                      "cell":  5
+                                                                  },
+                                                 "special":  {
+                                                                 "sheet":  "poses",
+                                                                 "cell":  6
+                                                             },
+                                                 "victory":  {
+                                                                 "sheet":  "poses",
+                                                                 "cell":  7
+                                                             },
+                                                 "defeat":  {
+                                                                "sheet":  "poses",
+                                                                "cell":  8
+                                                            },
+                                                 "damage-small":  {
+                                                                      "sheet":  "poses",
+                                                                      "cell":  9
+                                                                  },
+                                                 "damage-large":  {
+                                                                      "sheet":  "poses",
+                                                                      "cell":  10
+                                                                  },
+                                                 "damage-critical":  {
+                                                                         "sheet":  "poses",
+                                                                         "cell":  11
+                                                                     }
+                                             }
+                               }
+                   },
+    "aiCharacterMap":  {
+                           "5":  "boy",
+                           "4":  "boy",
+                           "7":  "boy",
+                           "6":  "boy",
+                           "3":  "boy",
+                           "2":  "boy",
+                           "1":  "boy"
+                       },
+    "characterId":  "boy",
+    "notes":  "2026-12-09: 文字ラベルを除去し教室背景へ統一した編集版。待機と拍手は同一アトラスを使用。拍手中は手・腕の領域のみ差し替えて頭部と背景を固定。元画像はreference-packageに保持。"
+}

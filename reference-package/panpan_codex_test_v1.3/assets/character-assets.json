@@ -1,0 +1,40 @@
+{
+  "characterId": "boy",
+  "poses": {
+    "idle": "assets/characters/boy/idle.webp",
+    "clap": "assets/characters/boy/clap.webp",
+    "charge": "assets/characters/boy/charge.webp",
+    "guard": "assets/characters/boy/guard.webp",
+    "attack": "assets/characters/boy/attack.webp",
+    "heavy-attack": "assets/characters/boy/heavy-attack.webp",
+    "special": "assets/characters/boy/special.webp",
+    "victory": "assets/characters/boy/victory.webp",
+    "defeat": "assets/characters/boy/defeat.webp",
+    "damage-small": "assets/characters/boy/damage-small.webp",
+    "damage-large": "assets/characters/boy/damage-large.webp",
+    "damage-critical": "assets/characters/boy/damage-critical.webp"
+  },
+  "clap": {
+    "frames": [
+      "assets/characters/boy/clap/frame-01.webp",
+      "assets/characters/boy/clap/frame-02.webp",
+      "assets/characters/boy/clap/frame-03.webp",
+      "assets/characters/boy/clap/frame-04.webp",
+      "assets/characters/boy/clap/frame-05.webp",
+      "assets/characters/boy/clap/frame-06.webp"
+    ],
+    "frameDurationMs": 90,
+    "repetitions": 2,
+    "contactFrame": 3
+  },
+  "aiCharacterMap": {
+    "1": "boy",
+    "2": "boy",
+    "3": "boy",
+    "4": "boy",
+    "5": "boy",
+    "6": "boy",
+    "7": "boy"
+  },
+  "notes": "ポーズ画像には元の番号・説明ラベルが残っています。拍手フレームは元GIFから抽出。画像の縦横比を維持し固定領域に表示。"
+}

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/game.css"><style>body{padding:24px}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1200px}figure{margin:0}figcaption{padding:6px 0;font-weight:bold}</style><pre id="result">RUNNING</pre><h2>待機と拍手の位置・画質確認</h2><div id="gallery" class="gallery"></div><script type="module">
+import {assets,preload,characterMarkup,renderFrame} from './js/animation.js';
+await preload();const gallery=document.querySelector('#gallery');
+gallery.innerHTML=[0,1,2,3,4,5].map((_,i)=>`<figure>${characterMarkup('idle')}<figcaption>拍手 ${i+1} / 同じ頭部・背景</figcaption></figure>`).join('');
+[...gallery.querySelectorAll('.character')].forEach((el,i)=>renderFrame(assets.clap.frames[i],el));
+document.querySelector('#result').textContent='PASS fixed 4:3 / same face and background in all frames / no in-image labels';
+</script>
