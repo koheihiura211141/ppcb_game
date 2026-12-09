@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Desktop viewport layout</title>
+<pre id="result">RUNNING</pre><iframe title="Game layout preview" style="border:0"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const mobile=new URLSearchParams(location.search).has('mobile');
+const sizes=mobile?[[390,844],[375,667],[360,640],[320,568],[430,932],[390,667]]:[[1920,1080],[1440,900],[1366,768],[1280,720],[1024,768],[1100,600],[1280,600],[800,600]];
+try{
+ for(const [width,height] of sizes){
+  frame.style.width=width+'px';frame.style.height=height+'px';
+  frame.src='../index.html?layout='+width+'x'+height;
+  await new Promise(resolve=>frame.onload=resolve);
+  const doc=frame.contentDocument;
+  for(let n=0;n<500&&!doc.querySelector('[data-nav="select"]');n++)await delay(20);
+  doc.querySelector('[data-nav="select"]').click();
+  doc.querySelector('[data-ai="7"]').click();
+  for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(10);
+  const assert=(condition,message)=>{if(!condition)throw Error(`${width}x${height}: ${message}`)};
+  assert(doc.documentElement.scrollWidth<=width,'horizontal overflow');
+  const divider=doc.querySelector('.versus-divider');
+  const versus=divider.querySelector('img');
+  await versus.decode();
+  const vs=versus.getBoundingClientRect();
+  for(const el of doc.querySelectorAll('.section-heading,.arena,.character,.battle-controls')){
+   const rect=el.getBoundingClientRect();
+   assert(rect.top>=0&&rect.bottom<=height&&rect.left>=0&&rect.right<=width,'clipped '+el.className);
+  }
+  const image=doc.querySelector('.arena .character').getBoundingClientRect();
+  assert(Math.abs(image.width/image.height-4/3)<0.01,'character aspect ratio');
+  const arena=doc.querySelector('.arena').getBoundingClientRect();
+  const opponent=doc.querySelector('#opponent-status').getBoundingClientRect();
+  const player=doc.querySelector('#player-status').getBoundingClientRect();
+  const commands=doc.querySelector('.command-panel').getBoundingClientRect();
+  const guide=doc.querySelector('#callout').getBoundingClientRect();
+  assert(Math.abs(vs.width/player.width-.82)<.01,'VS width should be 82% of status width');
+  assert(Math.abs((vs.left+vs.right)/2-(player.left+player.right)/2)<1,'VS is not centered');
+  assert(opponent.bottom<=vs.top&&vs.bottom<=player.top,'VS must be between opponent and player');
+  assert(Math.abs(vs.top-opponent.bottom-4)<1&&Math.abs(player.top-vs.bottom-4)<1,'VS vertical spacing should be 4px');
+  assert(Math.abs(vs.width/vs.height-614/82)<.01,'VS aspect ratio');
+  assert(doc.querySelector('#callout').textContent==='コマンドを選ぼう！','command prompt is restored');
+  if(mobile){
+   for(const meter of doc.querySelectorAll('.fighter,.meter'))assert(meter.scrollWidth<=meter.clientWidth+1,'mobile status overflow '+meter.className);
+   assert(guide.top>arena.top&&guide.bottom<arena.bottom,'mobile guide must be inside the image');
+   assert(guide.height<=28,'mobile guide should be compact');
+   assert(opponent.top>=arena.bottom&&opponent.bottom<=player.top,'mobile opponent status must be below the image');
+   assert(guide.bottom<=height,'mobile guide clipped');
+   assert(commands.bottom<=height,'mobile commands clipped');
+   for(const button of doc.querySelectorAll('[data-action]'))assert(button.getBoundingClientRect().height>=44,'mobile tap target too small');
+   doc.querySelector('#callout').textContent='あなた：チャージ ／ 相手：チャージ';
+   assert(doc.querySelector('.command-panel').getBoundingClientRect().bottom<=height,'reveal message pushes commands below viewport');
+   assert(doc.querySelector('#callout').scrollHeight<=doc.querySelector('#callout').clientHeight,'reveal message clipped');
+   continue;
+  }
+  assert(Math.abs(arena.top-opponent.top)<2,'opponent status and illustration are not aligned');
+  assert(commands.left-arena.right<20,'excessive gap between illustration and commands');
+  assert(height-arena.bottom<24||doc.documentElement.clientWidth-doc.querySelector('main').clientWidth<2,'game does not use available viewport space');
+ }
+ document.querySelector('#result').textContent='PASS '+(mobile?'mobile':'desktop')+' layout: '+sizes.map(s=>s.join('x')).join(', ');
+}catch(error){document.querySelector('#result').textContent='FAIL '+error.stack}
+</script>
