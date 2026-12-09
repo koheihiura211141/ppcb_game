@@ -1,4 +1,4 @@
-﻿const frame=document.querySelector('iframe'),output=document.querySelector('pre');frame.style.width=new URLSearchParams(location.search).get('mobile')?'390px':'1280px';
+﻿const frame=document.querySelector('iframe'),output=document.querySelector('pre');const params=new URLSearchParams(location.search);frame.style.width=(Number(params.get('width'))||(params.has('mobile')?390:1280))+'px';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));async function ready(doc){for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5)}let checks=0;const assert=(x,s)=>{checks++;if(!x)throw Error(s)};
 try{
  for(let n=0;n<500&&!frame.contentDocument?.querySelector("#app");n++)await delay(20);const doc=frame.contentDocument,w=frame.contentWindow;const errors=[];w.addEventListener('error',e=>errors.push(e.message));w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
@@ -9,7 +9,9 @@ try{
  for(let id=1;id<=7;id++){
   doc.querySelector('[data-nav="select"]').click();assert(doc.querySelectorAll('[data-ai]').length===7,'7AI表示');doc.querySelector(`[data-ai="${id}"]`).click();await ready(doc);
   assert(doc.querySelector('#boy').dataset.pose==='idle'&&doc.querySelector('#boy .sprite-base').style.backgroundImage.includes('aligned/clap.png'),'全AI同一少年');assert(doc.querySelector('[data-action="2"]').disabled,'チャージ不足無効');assert(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'横スクロールなし');
-  const columns=w.getComputedStyle(doc.querySelector('.actions')).gridTemplateColumns.split(' ').length;assert(columns===(frame.clientWidth<650?2:5),'技の列数');
+  const columns=w.getComputedStyle(doc.querySelector('.actions')).gridTemplateColumns.split(' ').length;assert(columns===2,'技の列数');
+  for(const el of doc.querySelectorAll('.round-panel,.fighter,.meter'))assert(el.scrollWidth<=el.clientWidth+1,'状態表示のはみ出しなし '+el.className+' '+el.scrollWidth+'/'+el.clientWidth);
+  if(frame.clientWidth>1100){const rail=doc.querySelector('#hud').getBoundingClientRect(),stage=doc.querySelector('.battle-stage').getBoundingClientRect(),commands=doc.querySelector('.battle-controls').getBoundingClientRect();assert(rail.right<=stage.left&&stage.right<=commands.left,'左情報・中央バトル・右コマンド');}
   for(let t=0;t<500;t++){
    if(doc.querySelector('[data-next="rematch"]')){completed++;break}
    if(doc.querySelector('[data-next="round"]')){doc.querySelector('[data-next="round"]').click();await ready(doc);continue}
@@ -22,5 +24,8 @@ try{
  doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="1"]').click();await ready(doc);
  output.textContent=`PASS ${checks} UI assertions / ${frame.clientWidth}px / 7AI対戦・再戦・入力ロック・レイアウト・エラーなし`;
 }catch(e){output.textContent='FAIL '+e.stack}
+
+
+
 
 

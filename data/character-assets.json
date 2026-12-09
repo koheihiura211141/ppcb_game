@@ -10,7 +10,15 @@
                                                   "poses":  {
                                                                 "rows":  4,
                                                                 "columns":  3,
-                                                                "image":  "assets/characters/boy/aligned/poses.png"
+                                                                "image":  "assets/characters/boy/aligned/poses.png",
+                                                                "matte":  "assets/characters/boy/aligned/poses-cutout-v2.png"
+                                                            },
+                                                  "strongAttack":  {
+                                                                "rows":  1,
+                                                                "columns":  1,
+                                                                "image":  "assets/characters/boy/aligned/strong-attack-v2.png",
+                                                                "scale":  1.073,
+                                                                "position":  [25, 53.4]
                                                             },
                                                   "smile":  {
                                                                 "rows":  2,
@@ -79,8 +87,8 @@
                                                                 "cell":  4
                                                             },
                                                  "heavy-attack":  {
-                                                                      "sheet":  "poses",
-                                                                      "cell":  5
+                                                                      "sheet":  "strongAttack",
+                                                                      "cell":  0
                                                                   },
                                                  "special":  {
                                                                  "sheet":  "poses",

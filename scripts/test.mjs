@@ -1,4 +1,4 @@
-﻿import './serve.mjs';
+import './serve.mjs';
 import {spawn} from 'node:child_process';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -11,7 +11,7 @@ child.on('error',e=>{console.error(e);process.exit(1)});
 async function connect(url){const ws=new WebSocket(url);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});let id=0;const pending=new Map();ws.addEventListener('message',e=>{const data=JSON.parse(e.data);if(data.id){pending.get(data.id)?.(data);pending.delete(data.id)}});return {ws,call:(method,params={})=>new Promise(resolve=>{pending.set(++id,resolve);ws.send(JSON.stringify({id,method,params}))})}}
 let version;for(let i=0;i<100;i++){try{version=await fetch('http://localhost:9230/json/version').then(r=>r.json());break}catch{await delay(100)}}
 if(!version)throw Error('Chrome could not start');let failed=false;
-try{for(const route of ['tests/index.html','tests/animation.html','tests/turn-order.html','tests/ui.html','tests/ui.html?mobile=1','tests/developer.html']){
+try{for(const route of ['tests/index.html','tests/animation.html','tests/backgrounds.html','tests/cutouts.html','tests/turn-order.html','tests/hearts.html','tests/ui.html','tests/ui.html?mobile=1','tests/developer.html']){
  const target=await fetch('http://localhost:9230/json/new?'+encodeURIComponent('http://localhost:8080/'+route),{method:'PUT'}).then(r=>r.json());
  const session=await connect(target.webSocketDebuggerUrl);
  const response=await session.call('Runtime.evaluate',{expression:`new Promise(resolve=>{let n=0;const timer=setInterval(()=>{const text=document.querySelector('#result')?.textContent||'';if(/^(PASS|FAIL)/.test(text)||n++>4500){clearInterval(timer);resolve(text||'No output')}},20)})`,awaitPromise:true,returnByValue:true});
@@ -19,4 +19,3 @@ try{for(const route of ['tests/index.html','tests/animation.html','tests/turn-or
  session.ws.close();await fetch('http://localhost:9230/json/close/'+target.id);
 }}finally{const browser=await connect(version.webSocketDebuggerUrl);browser.ws.send(JSON.stringify({id:1,method:'Browser.close'}));browser.ws.close()}
 process.exit(failed?1:0);
-

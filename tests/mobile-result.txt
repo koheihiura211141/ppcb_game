@@ -1,1 +1,1 @@
-﻿PASS 842 UI assertions / 390px / 7AI対戦・再戦・入力ロック・レイアウト・エラーなし
+﻿PASS 953 UI assertions / 390px / 7AI対戦・再戦・入力ロック・レイアウト・エラーなし

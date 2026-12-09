@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-layout.css"><style>body{padding:24px}.samples{display:flex;gap:20px;flex-wrap:wrap}.sample{width:268px}.sample h2{font-size:18px}.sample .fighter{margin-bottom:18px}</style><pre id="result">RUNNING</pre><div id="samples" class="samples battle-layout" style="display:flex"></div><script type="module">
+import {fighter} from './js/ui.js';
+try{
+ const image=new Image();image.src='assets/ui/health-hearts.png';await image.decode();let assertions=0;
+ for(let hp=4;hp>=0;hp--){const el=document.createElement('section');el.className='sample';el.innerHTML=`<h2>HP ${hp}/4</h2>`+fighter('あなた',hp,3,1)+fighter('相手',hp,3,0,true);document.querySelector('#samples').append(el);
+ for(const meter of el.querySelectorAll('.hp')){const hearts=[...meter.querySelectorAll('.heart')];if(hearts.length!==4)throw Error('four hearts');for(let i=0;i<4;i++){if(hearts[i].classList.contains('broken')!==(i<4-hp))throw Error('left-to-right loss '+hp);assertions++}if(!meter.getAttribute('aria-label').includes(`${hp}/4`))throw Error('accessible HP')}}
+ document.querySelector('pre').textContent=`PASS ${assertions} heart states / HP 4→0 / left-to-right pink to cracked white / both fighters / supplied PNG`;
+}catch(e){document.querySelector('pre').textContent='FAIL '+e.stack}
+</script>

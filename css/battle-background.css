@@ -1,0 +1,30 @@
+/* Action scenery is isolated from character and HUD transforms. Original atlas pixels stay intact. */
+.arena{isolation:isolate}
+.battle-background{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.battle-background-image,.battle-background-energy{position:absolute;inset:0;background-size:cover;background-position:center}
+.arena .character{z-index:1}
+.arena .effect{z-index:2}
+.arena .callout{z-index:3}
+.arena[data-background-pose="attack"] .character,
+.arena[data-background-pose="heavy-attack"] .character,
+.arena[data-background-pose="special"] .character,
+.arena[data-background-pose^="damage-"] .character{background:transparent}
+/* High-resolution alpha follows every finger, hair tip and enclosed gap. */
+.arena[data-background-pose="attack"] .sprite-base,
+.arena[data-background-pose="heavy-attack"] .sprite-base,
+.arena[data-background-pose="special"] .sprite-base,
+.arena[data-background-pose^="damage-"] .sprite-base{mask-image:var(--character-matte);mask-size:var(--character-matte-size);mask-position:var(--character-matte-position);mask-repeat:no-repeat;mask-mode:alpha}
+.arena[data-background-pose="attack"]{--background-scale:1.05;--shake:0px}
+.arena[data-background-pose="heavy-attack"]{--background-scale:1.10;--shake:5px}
+.arena[data-background-pose="special"]{--background-scale:1.15;--shake:0px}
+.arena[data-background-pose="damage-small"]{--background-scale:1;--shake:2px}
+.arena[data-background-pose="damage-large"]{--background-scale:1;--shake:5px}
+.arena[data-background-pose="damage-critical"]{--background-scale:1.12;--shake:9px}
+/* Overscan the shaking wrapper so no edge gaps appear, without moving the HUD. */
+.arena[data-background-pose^="damage-"] .battle-background-image,
+.arena[data-background-pose="heavy-attack"] .battle-background-image{inset:-12px}
+.battle-background[data-motion="true"] .battle-background-image{animation:scenery-impact var(--background-duration) ease-out both}
+@keyframes scenery-impact{0%{transform:scale(1)}15%{transform:translateX(var(--shake)) scale(calc(1 + (var(--background-scale) - 1)*.35))}30%{transform:translateX(calc(var(--shake)*-1)) scale(calc(1 + (var(--background-scale) - 1)*.6))}45%{transform:translateX(var(--shake)) scale(calc(1 + (var(--background-scale) - 1)*.8))}60%{transform:translateX(calc(var(--shake)*-.5)) scale(var(--background-scale))}100%{transform:scale(var(--background-scale))}}
+.arena[data-background-pose="special"] .battle-background[data-motion="true"] .battle-background-energy{background:radial-gradient(ellipse at 50% 100%,#fff 0%,#e3a6ff99 12%,transparent 65%);animation:scenery-energy var(--background-duration) ease-out both}
+@keyframes scenery-energy{0%{opacity:1;background-color:#fff;transform:scale(1)}22%{background-color:transparent;opacity:.8}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.battle-background[data-motion="true"] .battle-background-image,.arena[data-background-pose="special"] .battle-background[data-motion="true"] .battle-background-energy{animation:none}.battle-background-energy{display:none}}

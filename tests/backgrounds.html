@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-layout.css"><link rel="stylesheet" href="css/battle-background.css"><pre id="result">RUNNING</pre><div class="battle-stage" style="max-width:680px;margin:auto"><div class="arena" id="preview"></div></div><script type="module">
+import {assets,pose,preload,characterMarkup,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+try{
+ settings.sound=false;settings.motion=true;settings.speed='normal';await preload();
+ const arena=document.querySelector('.arena');arena.innerHTML=characterMarkup('idle','boy')+'<div class="effect"></div><div class="callout">背景切り替え検証</div>';
+ const boy=document.querySelector('#boy'),bounds=boy.getBoundingClientRect();let checks=0;
+ function assert(ok,message){checks++;if(!ok)throw Error(message)}
+ const expected={attack:'attack','heavy-attack':'strong-attack',special:'special','damage-small':'damage','damage-large':'damage','damage-critical':'damage'};
+ for(const name of Object.keys(assets.poses)){
+  pose(name);const bg=arena.querySelector('.battle-background-image');
+  assert(arena.dataset.backgroundPose===name,'pose sync '+name);
+  assert(expected[name]?bg?.style.backgroundImage.includes('bg-'+expected[name]+'.webp'):!bg,'image mapping '+name);
+  assert(boy.getBoundingClientRect().width===bounds.width&&boy.getBoundingClientRect().height===bounds.height,'fixed bounds '+name);
+  if(bg){assert(getComputedStyle(bg).backgroundSize==='cover','cover');assert(getComputedStyle(bg).backgroundPosition==='50% 50%','center');assert(getComputedStyle(boy.querySelector('.sprite-base')).clipPath==='none','no polygon clipping');assert(name==='heavy-attack'?getComputedStyle(boy.querySelector('.sprite-base')).backgroundImage.includes('strong-attack-v2.png')&&getComputedStyle(boy.querySelector('.sprite-base')).maskImage==='none':getComputedStyle(boy.querySelector('.sprite-base')).maskImage.includes('poses-cutout-v2.png'),'authored transparent character');assert(matchMedia('(prefers-reduced-motion: reduce)').matches||getComputedStyle(bg).animationDuration==='0.4s'||name.startsWith('damage-')&&getComputedStyle(bg).animationDuration==='0.45s','duration')}
+ }
+ for(const name of Object.keys(expected)){pose(name);const old=arena.querySelector('.battle-background-image');pose(name);assert(old!==arena.querySelector('.battle-background-image'),'repeat restart '+name);pose('idle');assert(!arena.querySelector('.battle-background-image'),'cleanup '+name)}
+ settings.speed='fast';pose('special');assert(matchMedia('(prefers-reduced-motion: reduce)').matches||getComputedStyle(arena.querySelector('.battle-background-image')).animationDuration==='0.12s','fast');
+ settings.motion=false;pose('special');assert(getComputedStyle(arena.querySelector('.battle-background-image')).animationName==='none','motion disabled');
+ settings.motion=true;settings.speed='none';pose('damage-critical');assert(getComputedStyle(arena.querySelector('.battle-background-image')).animationName==='none','speed none');
+ settings.speed='normal';await clap();assert(!arena.querySelector('.battle-background-image'),'clap classroom');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){pose('special');assert(getComputedStyle(arena.querySelector('.battle-background-image')).animationName==='none','reduced motion');assert(getComputedStyle(arena.querySelector('.battle-background-energy')).display==='none','reduced flash')}
+ const params=new URLSearchParams(location.search);pose(params.get('pose')||'special');
+ if(params.has('gallery')){const gallery=document.createElement('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:12px';document.body.append(gallery);for(const name of Object.keys(expected)){pose(name);const copy=arena.cloneNode(true);copy.style.cssText='width:100%;margin:0';copy.querySelector('#boy').removeAttribute('id');copy.querySelector('.callout').textContent=name;copy.querySelector('.battle-background').dataset.motion='false';gallery.append(copy)}arena.parentElement.hidden=true}
+ document.querySelector('#result').textContent=`PASS ${checks} checks / all 12 poses / preload / replay / cleanup / stable bounds / speed and motion settings`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

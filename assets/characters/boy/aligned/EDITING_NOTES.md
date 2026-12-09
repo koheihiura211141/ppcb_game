@@ -36,3 +36,25 @@ Production edit of existing anime game art. Output ONE animation sprite atlas, l
 ```
 
 Actual output dimensions may differ from requested dimensions; the CSS renderer uses grid proportions instead of hardcoded pixel crop coordinates. Both atlases have the required grid and 4:3 cell aspect ratio. Background and character detail are edited reconstructions, not a pixel-identical restoration of the original art.
+
+## Action cutout repair v2 (2026-12-09)
+
+Tool: built-in `image_gen.imagegen`, edit mode, `transparent_background: true`.
+Input/edit target: `assets/characters/boy/aligned/poses.png`.
+Saved output: `assets/characters/boy/aligned/poses-cutout-v2.png` (1254 x 1254 RGBA, identical 3-column / 4-row registration).
+
+The game uses ONLY this output's alpha via CSS `mask-image` with `mask-mode: alpha`. The displayed RGB and line art still come from the unchanged `poses.png`. No runtime chroma key or hand-traced polygon remains. Every action uses the same sprite cell coordinates for image and mask; idle/clap and classroom-only poses retain their original rendering. The detached original action symbols are excluded from the matte.
+
+The previous approximate polygon trace script was removed. Regression coverage in `tests/cutouts.html` checks normal-attack fingertips, hair, clothes, tears, negative space, matching atlas dimensions, the actual CSS URL, and idle cleanup. Six combat poses were inspected on the actual action backgrounds, white, dark navy, and checkerboard; mobile normal attack was inspected too.
+
+Exact prompt:
+
+```text
+Edit target: attached existing sprite atlas. Precise background removal only, NOT a redraw or redesign. Remove ALL classroom scenery (teal chalkboard, window, desk, beige walls, rails) from every cell, and remove detached yellow lightning/blue motion marks. Keep ONLY the exact original boy in every one of the twelve cells on genuine transparent alpha. Preserve every original character pixel, face, pose, expression, colors, outline and shading as closely as possible. Critical: retain all fingers, hands, hair tips, cap, skin, tears, clothes, trousers. Do not erase highlights or tears. Clean natural antialiased opaque character edges without matte halos. Transparent negative spaces between fingers, between arms and head, and between arms and body must be meticulously removed. No transparent holes inside the character. Keep exact atlas registration, square canvas, 3 equal columns x 4 equal rows, every cell 4:3. Do not recenter, zoom, shrink, shift, reshape or rearrange any character. Head, arms and torso must remain at precisely their original relative cell coordinates. Keep all twelve distinct poses exactly in original order. Rows: idle/clap/charge; guard/normal attack/strong attack; special/victory/defeat; small damage/large damage/critical damage. Final product is a production-ready transparent sprite atlas matching source framing, no background, no grid lines, no new details.
+```
+
+## Approved strong-attack finger correction integrated (2026-12-09)
+
+The user approved `previews/strong-attack-fingers-v2.png`. Its byte-identical copy is `assets/characters/boy/aligned/strong-attack-v2.png`. Only `heavy-attack` now uses the standalone `strongAttack` sheet; the source atlases and other poses are unchanged. This RGBA asset is rendered directly, without applying the old atlas matte a second time. It is included in the existing preload flow. The sheet's scale/position compensate for its transparent canvas margin and align the elbows and torso bottom to the previous cell, without moving the character element or HUD. Preview generation prompts are in `previews/strong-attack-fingers-v1-prompt.txt` and `previews/strong-attack-fingers-v2-prompt.txt`.
+
+Validated: 75 cutout/detail checks (including the restored viewer-right index fingertip), all 12 poses and background transitions on desktop/mobile, clap sequence, and turn order. Screenshot: `tests/strong-attack-integrated.png`.

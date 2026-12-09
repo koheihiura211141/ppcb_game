@@ -1,0 +1,1 @@
+﻿PASS 76 checks / all 12 poses / preload / replay / cleanup / stable bounds / speed and motion settings

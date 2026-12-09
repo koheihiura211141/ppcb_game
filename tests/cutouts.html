@@ -1,0 +1,51 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css"><style>
+body{padding:16px}#result{white-space:pre-wrap;font-size:13px}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cutout-case{min-width:0}.cutout-case h2{font-size:15px;margin:8px 0}.cutout-case .arena{width:100%;margin:0;border-width:2px;outline:0;box-sizing:border-box}.cutout-case .character{width:100%}.matte-check .battle-background-image{background-image:none!important;background:var(--test-background)}.matte-check .battle-background-energy{display:none}@media(max-width:700px){#gallery{grid-template-columns:minmax(0,1fr)}}
+</style><pre id="result">RUNNING</pre><div class="arena" id="source" hidden></div><div id="gallery"></div><script type="module">
+import {assets,pose,preload,characterMarkup} from './js/animation.js';
+import {settings} from './js/settings.js';
+const cases=['attack','heavy-attack','special','damage-small','damage-large','damage-critical'];
+let checks=0;const assert=(ok,label)=>{checks++;if(!ok)throw Error(label)};
+try{
+ settings.motion=false;await preload();
+ const sheet=assets.sheets.poses,matte=new Image();matte.src=sheet.matte;await matte.decode();
+ const original=new Image();original.src=sheet.image;await original.decode();
+ assert(matte.naturalWidth===original.naturalWidth&&matte.naturalHeight===original.naturalHeight,'matte registration must match original atlas');
+ const canvas=document.createElement('canvas');canvas.width=matte.naturalWidth;canvas.height=matte.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(matte,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ const atlasAlpha=(cell,x,y)=>pixels[(Math.floor(Math.floor(cell/3)*canvas.height/4+y)*canvas.width+cell%3*canvas.width/3+x)*4+3];
+ const strongSheet=assets.sheets[assets.poses['heavy-attack'].sheet],strong=new Image();strong.src=strongSheet.image;await strong.decode();
+ const strongCanvas=document.createElement('canvas');strongCanvas.width=strong.naturalWidth;strongCanvas.height=strong.naturalHeight;
+ const strongCtx=strongCanvas.getContext('2d');strongCtx.drawImage(strong,0,0);const strongPixels=strongCtx.getImageData(0,0,strongCanvas.width,strongCanvas.height).data;
+ const strongAlpha=(x,y)=>strongPixels[(Math.floor(y/313.5*strongCanvas.height)*strongCanvas.width+Math.floor(x/418*strongCanvas.width))*4+3];
+ // Regression landmarks on the original image: complete fingers, hands, hair, shirt and tears.
+ const landmarks={
+  attack:[[150,101],[110,106],[82,134],[80,178],[118,236],[138,262],[172,271],[211,263],[232,232],[158,42],[240,52],[245,280]],
+  'heavy-attack':[[188,43],[201,35],[240,37],[80,175],[350,175],[218,280]],
+  special:[[175,105],[125,210],[220,90],[270,270]],
+  'damage-small':[[263,151],[157,215],[220,250],[240,30]],
+  'damage-large':[[104,182],[50,225],[270,155],[210,240]],
+  'damage-critical':[[46,83],[70,70],[93,75],[395,92],[280,115],[220,240]]
+ };
+ const stage=document.querySelector('#source');stage.innerHTML=characterMarkup('idle','boy');
+ const params=new URLSearchParams(location.search),theme=params.get('theme');
+ const backgrounds={dark:'#101625',light:'#fff',checker:'repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/16px 16px'};
+ for(const name of cases){
+  const cell=assets.poses[name].cell;
+  const alpha=(x,y)=>name==='heavy-attack'?strongAlpha(x,y):atlasAlpha(cell,x,y);
+  for(const [x,y] of landmarks[name])assert(alpha(x,y)>235,`${name}: character detail lost at ${x},${y}`);
+  for(const [x,y] of [[10,10],[400,300]])assert(alpha(x,y)<20,`${name}: classroom remains at ${x},${y}`);
+  pose(name);const base=document.querySelector('#boy .sprite-base'),style=getComputedStyle(base);
+  assert(style.clipPath==='none','no hand-traced polygon');
+  assert(style.backgroundImage.includes(name==='heavy-attack'?'/aligned/strong-attack-v2.png':'/aligned/poses.png'),'approved character image');
+  assert(name==='heavy-attack'?style.maskImage==='none':style.maskImage===`url("${new URL(sheet.matte,document.baseURI).href}")`,'transparent image or absolute matte URL');
+  // Decode the actual URL CSS consumes so a computed but broken relative URL cannot pass.
+  const usedMatte=new Image();usedMatte.src=(name==='heavy-attack'?style.backgroundImage:style.maskImage).slice(5,-2);await usedMatte.decode();assert(usedMatte.naturalWidth===(name==='heavy-attack'?strongCanvas.width:canvas.width),'rendered transparency available');
+  const card=document.createElement('section');card.className='cutout-case';const title=document.createElement('h2');title.textContent=name;card.append(title);
+  const copy=stage.cloneNode(true);copy.hidden=false;copy.removeAttribute('id');copy.querySelector('#boy').removeAttribute('id');copy.querySelector('.battle-background').dataset.motion='false';
+  if(theme){copy.classList.add('matte-check');copy.style.setProperty('--test-background',backgrounds[theme]||backgrounds.dark)}
+  card.append(copy);document.querySelector('#gallery').append(card);
+ }
+ assert(atlasAlpha(6,204,166)<20,'transparent gap between special-attack hand and face');
+ pose('idle');assert(getComputedStyle(document.querySelector('#boy .sprite-base')).maskImage==='none','idle restores original classroom');
+ document.querySelector('#result').textContent=`PASS ${checks} checks / complete fingers, hair, clothes and tears / negative space / original RGB / matching atlas registration / actual CSS URL load / six combat poses`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>
