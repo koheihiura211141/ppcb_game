@@ -3,13 +3,13 @@ const frame=document.querySelector('iframe'),out=document.querySelector('pre'),d
 const assert=(x,s)=>{if(!x)throw Error(s)};
 async function until(fn){for(let n=0;n<1000;n++){if(fn())return;await delay(10)}throw Error('timeout')}
 try{
- await until(()=>frame.contentDocument?.querySelector('[data-nav="select"]'));const doc=frame.contentDocument;
+ await until(()=>frame.contentDocument?.querySelector('[data-nav="menu"]'));const doc=frame.contentDocument;
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();await delay(30);
  const app=doc.querySelector('#app'),stages=[];let frames=0;
  const observer=new MutationObserver(records=>{for(const r of records){if(r.attributeName==='data-turn-stage'){const stage=app.dataset.turnStage;if(stages.at(-1)!==stage)stages.push(stage)}if(r.attributeName==='data-frame')frames++}});
  observer.observe(app,{subtree:true,attributes:true,attributeFilter:['data-turn-stage','data-frame']});
  const ai=new URLSearchParams(location.search).get('ai')||'1';
- doc.querySelector('[data-nav="select"]').click();doc.querySelector(`[data-ai="${ai}"]`).click();
+ doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();doc.querySelector(`[data-ai="${ai}"]`).click();
  assert(app.dataset.phase==='clapping','開始時は拍手');assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'拍手中の入力ロック');doc.querySelector('[data-action="1"]').click();assert(!doc.querySelector('#log').textContent,'拍手中の入力は無視');
  await until(()=>app.dataset.phase==='play');assert(frames>=12&&frames<=14,'開始時に拍手2回');const beforeReveal=frames;assert(doc.querySelector('#boy').dataset.expression==='normal','選択中は開いた目');
  doc.querySelector('[data-action="1"]').click();assert(app.dataset.turnStage==='reveal','選択後は即公開');assert(doc.querySelector('#boy').dataset.pose!=='clap','選択直後に拍手しない');

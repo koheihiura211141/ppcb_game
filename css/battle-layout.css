@@ -69,7 +69,7 @@ main.battle-page{max-width:1480px}
  .battle-layout .meter.hp .heart,.battle-layout .fighter.cpu .meter.hp .heart{width:25px;height:25px}
  .battle-layout .meter.ch>i{height:12px;max-width:none}
  .battle-stage .arena{flex:none;border-width:5px;border-radius:12px}
- .battle-stage .callout{font-size:17px;padding:6px 14px;bottom:120px}
+ .battle-stage .arena #callout{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 36px);font-size:17px;padding:6px 14px}
  .command-panel{flex:1;min-height:0;display:flex;padding:12px;border-radius:12px}
  .battle-controls .actions{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr .8fr;gap:10px}
  .battle-controls .actions button{min-height:0;padding:6px 3px;font-size:15px;border-radius:9px;line-height:1.3}

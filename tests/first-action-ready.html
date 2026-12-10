@@ -3,12 +3,12 @@ const frame=document.querySelector('iframe'),delay=ms=>new Promise(r=>setTimeout
 const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
 async function until(fn){for(let i=0;i<2000;i++){if(fn())return;await delay(10)}throw Error('timeout')}
 try{
- await until(()=>frame.contentDocument?.querySelector('[data-nav="select"]'));
+ await until(()=>frame.contentDocument?.querySelector('[data-nav="menu"]'));
  const w=frame.contentWindow,doc=w.document,app=doc.querySelector('#app'),original=w.Image.prototype.decode;
  let release,calls=0,finished=0;const gate=new Promise(r=>release=r);
  w.Image.prototype.decode=async function(){calls++;await gate;await original.call(this);finished++};
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();
- doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="4"]').click();
+ doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="4"]').click();
  await until(()=>calls>0);await delay(150);
  assert(app.dataset.phase==='clapping','locked while first-action images decode');
  assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'cannot select before decode');

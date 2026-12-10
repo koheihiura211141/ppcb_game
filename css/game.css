@@ -19,3 +19,14 @@
 .arena .character{width:100%;height:auto;max-height:none}
 /* Smile is confined to the eyes; the rest of the locked idle cel stays intact. */
 .sprite-eyes{position:absolute;inset:0;background-repeat:no-repeat;clip-path:inset(26% 39% 60% 37%)}
+
+/* Keep the artwork and start button aligned at every viewport size. */
+body.title-screen{background:#071a45}
+body.title-screen>.top,body.title-screen>footer{display:none}
+body.title-screen #app{max-width:none;margin:0;padding:0;min-height:100vh;min-height:100svh;display:grid;place-items:center}
+.title-art{position:relative;width:min(100vw,177.577vh);width:min(100vw,177.577svh);line-height:0}
+.title-art>img{display:block;width:100%;height:auto}
+.title-start{position:absolute;left:32.85%;top:83.6%;width:34.3%;height:14.5%;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none}
+.title-start:hover:enabled{transform:none;background:#fff2;box-shadow:0 0 24px #ffe963aa}
+.title-start:active:enabled{transform:none;background:#ffb90033}
+.title-start:focus-visible{outline:4px solid white;outline-offset:4px;box-shadow:0 0 0 8px #175bce}

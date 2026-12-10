@@ -11,8 +11,8 @@ try{
   frame.src='../index.html?layout='+width+'x'+height;
   await new Promise(resolve=>frame.onload=resolve);
   const doc=frame.contentDocument;
-  for(let n=0;n<500&&!doc.querySelector('[data-nav="select"]');n++)await delay(20);
-  doc.querySelector('[data-nav="select"]').click();
+  for(let n=0;n<500&&!doc.querySelector('[data-nav="menu"]');n++)await delay(20);
+  doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();
   doc.querySelector('[data-ai="7"]').click();
   for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(10);
   const assert=(condition,message)=>{if(!condition)throw Error(`${width}x${height}: ${message}`)};
