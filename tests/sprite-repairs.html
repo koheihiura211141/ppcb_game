@@ -1,0 +1,33 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:16px}pre{white-space:pre-wrap}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1200px}figure{margin:0}.arena{width:calc(100% - 14px);margin:0}.character{width:100%}@media(max-width:600px){.gallery{grid-template-columns:1fr}}</style>
+<pre id="result">RUNNING</pre><div class="gallery"></div><script type="module">
+import {assets,setCharacter,preload,characterMarkup,pose,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;function assert(ok,msg){checks++;if(!ok)throw Error(msg)}
+async function pixels(src){const image=new Image();image.src=src;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);return {w:canvas.width,h:canvas.height,data:ctx.getImageData(0,0,canvas.width,canvas.height).data}}
+try{
+ settings.sound=false;settings.speed='fast';await preload();
+ const original=await pixels('assets/characters/glasses/poses.png'),edited=await pixels('assets/characters/glasses/poses-repaired-v2.png');
+ assert(original.w===edited.w&&original.h===edited.h,'atlas registration');
+ let outside=0,added=0,stray=0;
+ for(let y=0;y<original.h;y++)for(let x=0;x<original.w;x++){
+  const i=(y*original.w+x)*4,inCritical=x>=3072&&y>=1536,inDefeat=x<1024&&y>=1536;
+  if(!inCritical&&!inDefeat)for(let c=0;c<4;c++)if(original.data[i+c]!==edited.data[i+c])outside++;
+  if(inCritical&&x<3307&&edited.data[i+3]>128&&original.data[i+3]===0)added++;
+  if(inDefeat&&x>=755&&edited.data[i+3]>32)stray++;
+ }
+ assert(outside===0,'other ten poses unchanged pixel for pixel');assert(added>5000,'missing arm and hand restored');assert(stray===0,'defeat fragments removed');
+ for(const n of ['01','02','03']){
+  const a=await pixels(`assets/characters/sporty/clap_${n}.png`),b=await pixels(`assets/characters/sporty/clap_${n}-lines-v2.png`);let protectedDiff=0,changed=0;
+  assert(a.w===b.w&&a.h===b.h,'clap registration '+n);
+  for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=(y*a.w+x)*4;let diff=false;for(let c=0;c<4;c++)if(a.data[i+c]!==b.data[i+c])diff=true;if(diff){changed++;if(y<433||y>=611||x<417||x>=609)protectedDiff++}}
+  assert(protectedDiff===0,'face hair body preserved '+n);assert(changed>100,'hands clarified '+n);
+ }
+ const gallery=document.querySelector('.gallery');setCharacter(3);
+ for(const name of ['damage-critical','defeat']){const f=document.createElement('figure');f.innerHTML=`<div class="arena">${characterMarkup('idle','boy')}</div><figcaption>ビビリ型：${name}</figcaption>`;gallery.append(f);pose(name);f.querySelector('#boy').removeAttribute('id')}
+ setCharacter(2);for(const [index,label] of [[0,'開く'],[2,'近づける'],[4,'合わせる']]){const f=document.createElement('figure');f.innerHTML=characterMarkup('idle')+`<figcaption>元気少女：${label}</figcaption>`;const el=f.firstElementChild;el.dataset.lockedClap='true';el.dataset.fullClap='true';el.querySelectorAll('.sprite-clap-frame').forEach((n,i)=>n.style.visibility=i===index?'visible':'hidden');gallery.append(f)}
+ const animated=document.createElement('figure');animated.innerHTML=`${characterMarkup('idle','boy')}<figcaption>拍手再生</figcaption>`;gallery.append(animated);await clap();pose('idle');animated.querySelector('#boy').removeAttribute('id');
+ document.querySelector('#result').textContent=`PASS ${checks} checks / original ten poses preserved / restored hand / no defeat fragments / three clap frames / original face and body / actual clap playback`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

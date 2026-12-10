@@ -1,0 +1,2 @@
+﻿PASS 108 states measured / 0 bottom gaps over 2px
+[]

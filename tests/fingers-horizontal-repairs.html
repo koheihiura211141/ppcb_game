@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:16px}pre{white-space:pre-wrap}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1200px}figure{margin:0}.arena{width:calc(100% - 14px);margin:0}.character{width:100%}figcaption{font-size:13px}.anchor::after{content:'';position:absolute;inset:0 auto 0 51.416016%;border-left:1px dashed #f6eac9aa;pointer-events:none;z-index:3}@media(max-width:600px){.gallery{grid-template-columns:1fr}}</style>
+<pre id="result">RUNNING</pre><div class="gallery"></div><script type="module">
+import {assets,manifest,setCharacter,preload,characterMarkup,pose,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+async function raster(sheet,frame){const image=new Image();image.src=sheet.image;await image.decode();const c=document.createElement('canvas');c.width=1024;c.height=768;const ctx=c.getContext('2d');const w=image.width/sheet.columns,h=image.height/sheet.rows;ctx.drawImage(image,(frame.cell%sheet.columns)*w,Math.floor(frame.cell/sheet.columns)*h,w,h,0,0,1024,768);return ctx.getImageData(0,0,1024,768)}
+function eyeCenter(pixels){let left=1024,right=-1;for(let y=200;y<340;y++)for(let x=240;x<760;x++){const i=(y*1024+x)*4,[r,g,b,a]=pixels.data.slice(i,i+4);if(a>192&&r>205&&g>205&&b>190&&Math.max(r,g,b)-Math.min(r,g,b)<45){left=Math.min(left,x);right=Math.max(right,x)}}assert(right>=left,'eye anchor found');return (left+right)/2}
+try{
+ settings.sound=false;settings.speed='fast';await preload();const gallery=document.querySelector('.gallery');
+ setCharacter(5);const idle=assets.poses.idle,reference=eyeCenter(await raster(assets.sheets[idle.sheet],idle));
+ for(const name of ['idle','charge','guard']){
+  const frame=assets.poses[name],sheet=assets.sheets[frame.sheet],center=eyeCenter(await raster(sheet,frame))+(frame.offsetX??sheet.offsetX??0)*1024/100;
+  assert(Math.abs(center-reference)<.1,'face aligned to clap '+name);
+  const f=document.createElement('figure');f.innerHTML=`<div class="arena anchor">${characterMarkup('idle','boy')}</div><figcaption>強攻撃少年：${name} / 顔の中心 ${center.toFixed(1)}</figcaption>`;gallery.append(f);const el=f.querySelector('#boy'),before=el.getBoundingClientRect();pose(name);const after=el.getBoundingClientRect();assert(before.x===after.x&&before.width===after.width&&before.height===after.height,'container stable '+name);
+  const sprite=el.querySelector('.sprite-base'),matrix=new DOMMatrix(getComputedStyle(sprite).transform);
+  assert(Math.abs(matrix.m41-(frame.offsetX||0)*after.width/100)<.01,'actual rendered horizontal offset '+name);
+  assert(Math.abs(matrix.m42-((sheet.transform?.[2]||0)+(frame.offsetY??sheet.offsetY??0))*after.height/100)<.01,'vertical alignment retained '+name);
+  assert(el.closest('.arena').dataset.backgroundPose===name,'background pose unchanged');
+  if(name==='idle'){const style=sprite.style.cssText;await clap();assert(sprite.style.cssText===style,'clap base unchanged');pose('idle')}
+  el.removeAttribute('id');
+ }
+ setCharacter(6);const frame=assets.poses['heavy-attack'],sheet=assets.sheets[frame.sheet];assert(sheet.image.includes('heavy-attack-fingers-v6.png'),'corrected hand asset consumed');
+ const pixels=await raster(sheet,frame);assert(pixels.data[3]===0,'transparent background');let top=768;for(let y=0;y<768;y++){let count=0;for(let x=250;x<774;x++)if(pixels.data[(y*1024+x)*4+3]>192)count++;if(count>15){top=y;break}}assert(top>5,'fingertips inside canvas');
+ const f=document.createElement('figure');f.innerHTML=`<div class="arena">${characterMarkup('idle','boy')}</div><figcaption>堅実少女：強攻撃／左右2本ずつの指を交差</figcaption>`;gallery.append(f);pose('heavy-attack');assert(f.querySelector('.arena').dataset.backgroundPose==='heavy-attack','strong attack background preserved');f.querySelector('#boy').removeAttribute('id');
+ if(new URLSearchParams(location.search).has('hands'))gallery.prepend(f);
+ document.querySelector('#result').textContent=`PASS ${checks} checks / matched clap, charge and guard face center / stable frame / vertical placement preserved / repaired fingers / original backgrounds`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

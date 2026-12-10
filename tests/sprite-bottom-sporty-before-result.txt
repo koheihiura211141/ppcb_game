@@ -1,0 +1,387 @@
+﻿PASS audit 108 states measured / 48 bottom gaps over 2px
+[
+  {
+    "character": "boy",
+    "name": "special",
+    "sheet": "poses",
+    "cell": 6,
+    "bottom": 765,
+    "gap": 3
+  },
+  {
+    "character": "sporty",
+    "name": "clap",
+    "sheet": "poses",
+    "cell": 1,
+    "bottom": 763,
+    "gap": 5
+  },
+  {
+    "character": "sporty",
+    "name": "guard",
+    "sheet": "poses",
+    "cell": 3,
+    "bottom": 727,
+    "gap": 41
+  },
+  {
+    "character": "sporty",
+    "name": "attack",
+    "sheet": "poses",
+    "cell": 4,
+    "bottom": 727,
+    "gap": 41
+  },
+  {
+    "character": "sporty",
+    "name": "heavy-attack",
+    "sheet": "poses",
+    "cell": 5,
+    "bottom": 733,
+    "gap": 35
+  },
+  {
+    "character": "sporty",
+    "name": "special",
+    "sheet": "poses",
+    "cell": 6,
+    "bottom": 735,
+    "gap": 33
+  },
+  {
+    "character": "sporty",
+    "name": "victory",
+    "sheet": "poses",
+    "cell": 7,
+    "bottom": 735,
+    "gap": 33
+  },
+  {
+    "character": "sporty",
+    "name": "defeat",
+    "sheet": "poses",
+    "cell": 8,
+    "bottom": 735,
+    "gap": 33
+  },
+  {
+    "character": "sporty",
+    "name": "damage-small",
+    "sheet": "poses",
+    "cell": 9,
+    "bottom": 747,
+    "gap": 21
+  },
+  {
+    "character": "sporty",
+    "name": "damage-large",
+    "sheet": "poses",
+    "cell": 10,
+    "bottom": 747,
+    "gap": 21
+  },
+  {
+    "character": "sporty",
+    "name": "damage-critical",
+    "sheet": "poses",
+    "cell": 11,
+    "bottom": 746,
+    "gap": 22
+  },
+  {
+    "character": "glasses",
+    "name": "clap",
+    "sheet": "poses",
+    "cell": 1,
+    "bottom": 757,
+    "gap": 11
+  },
+  {
+    "character": "glasses",
+    "name": "charge",
+    "sheet": "poses",
+    "cell": 2,
+    "bottom": 756,
+    "gap": 12
+  },
+  {
+    "character": "glasses",
+    "name": "guard",
+    "sheet": "poses",
+    "cell": 3,
+    "bottom": 756,
+    "gap": 12
+  },
+  {
+    "character": "glasses",
+    "name": "attack",
+    "sheet": "poses",
+    "cell": 4,
+    "bottom": 716,
+    "gap": 52
+  },
+  {
+    "character": "glasses",
+    "name": "heavy-attack",
+    "sheet": "poses",
+    "cell": 5,
+    "bottom": 716,
+    "gap": 52
+  },
+  {
+    "character": "glasses",
+    "name": "special",
+    "sheet": "poses",
+    "cell": 6,
+    "bottom": 716,
+    "gap": 52
+  },
+  {
+    "character": "glasses",
+    "name": "victory",
+    "sheet": "poses",
+    "cell": 7,
+    "bottom": 716,
+    "gap": 52
+  },
+  {
+    "character": "glasses",
+    "name": "defeat",
+    "sheet": "poses",
+    "cell": 8,
+    "bottom": 732,
+    "gap": 36
+  },
+  {
+    "character": "glasses",
+    "name": "damage-small",
+    "sheet": "poses",
+    "cell": 9,
+    "bottom": 732,
+    "gap": 36
+  },
+  {
+    "character": "glasses",
+    "name": "damage-large",
+    "sheet": "poses",
+    "cell": 10,
+    "bottom": 732,
+    "gap": 36
+  },
+  {
+    "character": "glasses",
+    "name": "damage-critical",
+    "sheet": "poses",
+    "cell": 11,
+    "bottom": 716,
+    "gap": 52
+  },
+  {
+    "character": "bully",
+    "name": "idle",
+    "sheet": "clapGif",
+    "cell": 0,
+    "bottom": 744,
+    "gap": 24
+  },
+  {
+    "character": "bully",
+    "name": "clap",
+    "sheet": "clapGif",
+    "cell": 4,
+    "bottom": 742,
+    "gap": 26
+  },
+  {
+    "character": "bully",
+    "name": "charge",
+    "sheet": "poses",
+    "cell": 2,
+    "bottom": 746,
+    "gap": 22
+  },
+  {
+    "character": "bully",
+    "name": "guard",
+    "sheet": "poses",
+    "cell": 3,
+    "bottom": 747,
+    "gap": 21
+  },
+  {
+    "character": "bully",
+    "name": "attack",
+    "sheet": "poses",
+    "cell": 4,
+    "bottom": 746,
+    "gap": 22
+  },
+  {
+    "character": "bully",
+    "name": "heavy-attack",
+    "sheet": "heavyAttackRepaired",
+    "cell": 0,
+    "bottom": 750,
+    "gap": 18
+  },
+  {
+    "character": "bully",
+    "name": "special",
+    "sheet": "poses",
+    "cell": 6,
+    "bottom": 746,
+    "gap": 22
+  },
+  {
+    "character": "bully",
+    "name": "victory",
+    "sheet": "poses",
+    "cell": 7,
+    "bottom": 746,
+    "gap": 22
+  },
+  {
+    "character": "bully",
+    "name": "defeat",
+    "sheet": "poses",
+    "cell": 8,
+    "bottom": 729,
+    "gap": 39
+  },
+  {
+    "character": "bully",
+    "name": "damage-small",
+    "sheet": "poses",
+    "cell": 9,
+    "bottom": 729,
+    "gap": 39
+  },
+  {
+    "character": "bully",
+    "name": "damage-large",
+    "sheet": "poses",
+    "cell": 10,
+    "bottom": 729,
+    "gap": 39
+  },
+  {
+    "character": "bully",
+    "name": "damage-critical",
+    "sheet": "poses",
+    "cell": 11,
+    "bottom": 729,
+    "gap": 39
+  },
+  {
+    "character": "bully",
+    "name": "clap-0",
+    "sheet": "clapGif",
+    "cell": 0,
+    "bottom": 744,
+    "gap": 24
+  },
+  {
+    "character": "bully",
+    "name": "clap-1",
+    "sheet": "clapGif",
+    "cell": 1,
+    "bottom": 744,
+    "gap": 24
+  },
+  {
+    "character": "bully",
+    "name": "clap-2",
+    "sheet": "clapGif",
+    "cell": 2,
+    "bottom": 748,
+    "gap": 20
+  },
+  {
+    "character": "bully",
+    "name": "clap-3",
+    "sheet": "clapGif",
+    "cell": 3,
+    "bottom": 748,
+    "gap": 20
+  },
+  {
+    "character": "bully",
+    "name": "clap-4",
+    "sheet": "clapGif",
+    "cell": 4,
+    "bottom": 742,
+    "gap": 26
+  },
+  {
+    "character": "bully",
+    "name": "clap-5",
+    "sheet": "clapGif",
+    "cell": 0,
+    "bottom": 744,
+    "gap": 24
+  },
+  {
+    "character": "theorist",
+    "name": "idle",
+    "sheet": "clap",
+    "cell": 0,
+    "bottom": 753,
+    "gap": 15
+  },
+  {
+    "character": "theorist",
+    "name": "clap",
+    "sheet": "clap",
+    "cell": 4,
+    "bottom": 755,
+    "gap": 13
+  },
+  {
+    "character": "theorist",
+    "name": "clap-0",
+    "sheet": "clap",
+    "cell": 0,
+    "bottom": 753,
+    "gap": 15
+  },
+  {
+    "character": "theorist",
+    "name": "clap-1",
+    "sheet": "clap",
+    "cell": 1,
+    "bottom": 753,
+    "gap": 15
+  },
+  {
+    "character": "theorist",
+    "name": "clap-2",
+    "sheet": "clap",
+    "cell": 2,
+    "bottom": 753,
+    "gap": 15
+  },
+  {
+    "character": "theorist",
+    "name": "clap-3",
+    "sheet": "clap",
+    "cell": 3,
+    "bottom": 755,
+    "gap": 13
+  },
+  {
+    "character": "theorist",
+    "name": "clap-4",
+    "sheet": "clap",
+    "cell": 4,
+    "bottom": 755,
+    "gap": 13
+  },
+  {
+    "character": "theorist",
+    "name": "clap-5",
+    "sheet": "clap",
+    "cell": 0,
+    "bottom": 753,
+    "gap": 15
+  }
+]

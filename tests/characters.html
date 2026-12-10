@@ -23,17 +23,17 @@ try {
   const frames=[];let stable=true;const observer=new MutationObserver(()=>{frames.push(el.dataset.frame);if(assets.clap.lockedLayers&&el.querySelector('.sprite-base').style.cssText!==baseStyle)stable=false});
   observer.observe(el,{attributes:true,attributeFilter:['data-frame']});
   await clap();observer.disconnect();assert(frames.length===12,'two clap cycles '+id);
-  assert(stable,'locked head and body '+id);
+  assert(stable,'stable base layer '+id);
   if(assets.clap.lockedLayers){
    const idle=assets.sheets[assets.poses.idle.sheet];
    for(const frame of assets.clap.frames)assert(JSON.stringify(assets.sheets[frame.sheet].transform)===JSON.stringify(idle.transform),'same placement for idle and every clap frame '+id);
    const contact=assets.clap.frames[4];assert(frames.filter(f=>f===`${contact.sheet}:${contact.cell}`).length===2,'exactly two contacts '+id);
    assert(el.querySelectorAll('.sprite-clap-frame').length===6,'persistent clap layers '+id);
    assert([...el.querySelectorAll('.sprite-clap-frame')].filter(n=>n.style.visibility==='visible').length===1,'one visible hands layer '+id);
-   if(id===5){
-    assert(el.dataset.fullClap==='true','GIF uses complete persistent cels');
-    assert(getComputedStyle(el.querySelector('.sprite-base')).visibility==='hidden','no old body behind GIF');
-    assert(getComputedStyle(el.querySelector('.sprite-clap-frame')).clipPath==='none','no clipping through GIF hands');
+   if(assets.clap.fullFrames){
+    assert(el.dataset.fullClap==='true','complete persistent cels');
+    assert(getComputedStyle(el.querySelector('.sprite-base')).visibility==='hidden','no old body behind complete cel');
+    assert(getComputedStyle(el.querySelector('.sprite-clap-frame')).clipPath==='none','no clipping through hands or body');
    }
   }
   pose('idle');

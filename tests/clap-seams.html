@@ -1,0 +1,35 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:16px}pre{white-space:pre-wrap}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1200px}figure{margin:0}.gallery .arena{width:calc(100% - 14px);margin:0}.character{width:100%}figcaption{font-size:12px}#stage{position:fixed;left:-2000px;top:0;width:600px;height:450px;margin:0}@media(max-width:600px){.gallery{grid-template-columns:1fr}}</style>
+<pre id="result">RUNNING</pre><div id="stage" class="arena"></div><div class="gallery"></div><script type="module">
+import {assets,animation,setCharacter,preload,characterMarkup,pose,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+try{
+ settings.sound=false;await preload();const stage=document.querySelector('#stage'),gallery=document.querySelector('.gallery'),params=new URLSearchParams(location.search),filter=Number(params.get('ai')||0);
+ for(const id of [2,3,6]){
+  setCharacter(id);assert(assets.clap.lockedLayers&&assets.clap.fullFrames,'complete persistent cels '+id);
+  for(const speed of ['normal','fast']){
+   settings.speed=speed;stage.innerHTML=characterMarkup('idle','boy');pose('idle');const el=stage.querySelector('#boy'),base=el.querySelector('.sprite-base'),bounds=el.getBoundingClientRect(),frames=[],errors=[];
+   const observer=new MutationObserver(()=>{
+    const index=frames.length;frames.push(el.dataset.frame);
+    const shown=[...el.querySelectorAll('.sprite-clap-frame')].filter(n=>n.style.visibility==='visible');
+    if(shown.length!==1)errors.push('multiple or missing cels');
+    if(getComputedStyle(base).visibility!=='hidden')errors.push('base can show through');
+    if(shown.some(n=>getComputedStyle(n).clipPath!=='none'))errors.push('hand/head cut still active');
+    if(!el.querySelector('.sprite-hands').hidden)errors.push('polygon hand overlay active');
+    const r=el.getBoundingClientRect();if(r.width!==bounds.width||r.height!==bounds.height)errors.push('layout changed');
+    if(speed==='normal'&&[0,2,4].includes(index)&&(!filter||filter===id)){
+     const f=document.createElement('figure'),arena=document.createElement('div');arena.className='arena';const copy=el.cloneNode(true);copy.removeAttribute('id');arena.append(copy);f.append(arena);const caption=document.createElement('figcaption');caption.textContent=`${assets.label} / ${index===0?'開く':index===2?'近づける':'合わせる'}`;f.append(caption);gallery.append(f);
+    }
+   });
+   observer.observe(el,{attributes:true,attributeFilter:['data-frame']});await clap();observer.disconnect();
+   assert(errors.length===0,id+'/'+speed+' '+errors.join(', '));assert(frames.length===animation.repetitions*assets.clap.frames.length,'frame count');
+   frames.forEach((frame,i)=>{const expected=assets.clap.frames[i%6];assert(frame===`${expected.sheet}:${expected.cell}`,'frame order '+id+'/'+speed+'/'+i)});
+   const contact=assets.clap.frames[animation.contactFrame-1];assert(frames.filter(f=>f===`${contact.sheet}:${contact.cell}`).length===2,'two clap contacts');
+   pose('idle');assert(getComputedStyle(base).visibility==='visible'&&el.dataset.fullClap==='false','idle cleanup');assert(!stage.querySelector('.battle-background-image'),'classroom restored');
+  }
+ }
+ document.querySelector('#result').textContent=`PASS ${checks} checks / three characters / normal and fast / single complete cel / no jaw or chest cuts / two clap contacts / idle cleanup`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

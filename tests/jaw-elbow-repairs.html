@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:16px}pre{white-space:pre-wrap}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1200px}figure{margin:0}.arena{width:calc(100% - 14px);margin:0}.character{width:100%}@media(max-width:600px){.gallery{grid-template-columns:1fr}}</style>
+<pre id="result">RUNNING</pre><div class="gallery"></div><script type="module">
+import {assets,setCharacter,preload,characterMarkup,pose,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+async function pixels(src,crop){const im=new Image();im.src=src;await im.decode();const canvas=document.createElement('canvas');canvas.width=crop?.[2]||im.width;canvas.height=crop?.[3]||im.height;const ctx=canvas.getContext('2d');if(crop)ctx.drawImage(im,...crop,0,0,canvas.width,canvas.height);else ctx.drawImage(im,0,0);return ctx.getImageData(0,0,canvas.width,canvas.height)}
+try{
+ settings.sound=false;settings.speed='fast';await preload();
+ for(const n of ['01','02','03']){
+  const b=await pixels(`assets/characters/glasses/clap_${n}-jaw-v2.png`);
+  assert(b.width===1024&&b.height===768,'same canvas '+n);
+  assert(b.data[3]===0,'transparent background '+n);
+  let ear=0;for(let y=390;y<425;y++)for(let x=650;x<680;x++)if(b.data[(y*1024+x)*4+3]>128)ear++;
+  assert(ear>200,'restored outer ear '+n);
+ }
+ const a=await pixels('assets/characters/bully/poses.png',[1024,768,1024,768]),b=await pixels('assets/characters/bully/heavy-attack-repaired-v2.png');let left=0,right=0;
+ for(let y=400;y<610;y++)for(let x=0;x<1024;x++){const i=(y*1024+x)*4;if(a.data[i+3]===0&&b.data[i+3]>128){if(x<176)left++;if(x>=880)right++}}
+ assert(left>1000&&right>1000,'both missing elbows restored');assert(b.data[3]===0,'transparent heavy attack'); const gallery=document.querySelector('.gallery');setCharacter(3);
+ assert(getComputedStyle(document.documentElement).fontSize,'styles loaded');
+ for(const [index,label] of [[0,'開く'],[2,'近づける'],[4,'合わせる']]){const f=document.createElement('figure');f.innerHTML=characterMarkup('idle')+`<figcaption>ビビリ型の拍手：${label}</figcaption>`;const el=f.firstElementChild;el.dataset.lockedClap='true';el.dataset.fullClap='true';el.querySelectorAll('.sprite-clap-frame').forEach((n,i)=>n.style.visibility=i===index?'visible':'hidden');gallery.append(f);assert([...el.querySelectorAll('.sprite-clap-frame')].every(n=>getComputedStyle(n).clipPath==='none'),'complete cels avoid jaw split')}
+ const animated=document.createElement('figure');animated.innerHTML=characterMarkup('idle','boy')+'<figcaption>実際の拍手再生</figcaption>';gallery.append(animated);const base=animated.querySelector('.sprite-base').style.cssText;await clap();assert(animated.querySelector('.sprite-base').style.cssText===base,'head remains fixed');pose('idle');animated.querySelector('#boy').removeAttribute('id');
+ setCharacter(5);const f=document.createElement('figure');f.innerHTML=`<div class="arena">${characterMarkup('idle','boy')}</div><figcaption>強攻撃少年：両肘を補完</figcaption>`;gallery.append(f);pose('heavy-attack');assert(f.querySelector('.sprite-base').style.backgroundImage.includes('heavy-attack-repaired-v2.png'),'new heavy attack consumed');f.querySelector('#boy').removeAttribute('id');
+ document.querySelector('#result').textContent=`PASS ${checks} checks / ear and jaw repairs / both elbows restored / transparent sprites / jaw split / clap playback`;
+ if(new URLSearchParams(location.search).has('animate')){setCharacter(3);animated.querySelector('.character').id='boy';settings.speed='normal';setInterval(()=>clap(),2000)}
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>
