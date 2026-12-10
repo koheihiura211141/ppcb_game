@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:12px}pre{white-space:pre-wrap}.arena{max-width:600px}.character{width:100%}</style>
+<pre id="result">RUNNING</pre><div class="arena"></div><script type="module">
+import {assets,setCharacter,preload,pose,characterMarkup} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+try{
+ settings.motion=false;await preload();setCharacter(5);const frame=assets.poses['damage-critical'],sheet=assets.sheets[frame.sheet];
+ assert(sheet.columns===1&&sheet.rows===1&&frame.cell===0,'isolated repaired cel');assert(!frame.offsetY&&!sheet.transform,'no legacy atlas shift');
+ const img=new Image();img.src=sheet.image;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+ let left=c.width,right=0,top=c.height,bottom=0,count=0;
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>192){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++}
+ assert(count>100000,'complete body visible');assert(left>=32&&right<c.width-32,'hands and shoes have side margins');assert(top>=16,'head inside frame');assert(bottom>=c.height-3,'feet remain on bottom baseline');
+ document.querySelector('.arena').innerHTML=characterMarkup('idle','boy');const el=document.querySelector('#boy'),rect=el.getBoundingClientRect();pose('damage-critical');assert(el.querySelector('.sprite-base').style.backgroundImage.includes('damage-critical-repaired-v2.png'),'live pose uses repaired asset');assert(document.querySelector('.battle-background-image').style.backgroundImage.includes('bg-damage.webp'),'damage background retained');const after=el.getBoundingClientRect();assert(rect.width===after.width&&rect.height===after.height,'layout unchanged');
+ document.querySelector('#result').textContent=`PASS ${checks} checks / complete critical-damage sprite / hand, head and shoe margins / original damage background / stable layout`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

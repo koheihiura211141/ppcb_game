@@ -1,4 +1,4 @@
-﻿{
+{
     "characters":  {
                        "boy":  {
                                    "sheets":  {
@@ -275,7 +275,32 @@
                                                                     "columns":  1,
                                                                     "rows":  1,
                                                                     "image":  "assets/characters/glasses/clap_06.png"
-                                                                }
+                                                                },
+                                                      "isolatedguard":  {
+                                                                            "columns":  1,
+                                                                            "rows":  1,
+                                                                            "image":  "assets/characters/glasses/guard-isolated-v3.png"
+                                                                        },
+                                                      "isolatedspecial":  {
+                                                                              "columns":  1,
+                                                                              "rows":  1,
+                                                                              "image":  "assets/characters/glasses/special-isolated-v3.png"
+                                                                          },
+                                                      "repairedvictory":  {
+                                                                              "columns":  1,
+                                                                              "rows":  1,
+                                                                              "image":  "assets/characters/glasses/victory-repaired-v3.png"
+                                                                          },
+                                                      "repaireddamagesmall":  {
+                                                                                  "columns":  1,
+                                                                                  "rows":  1,
+                                                                                  "image":  "assets/characters/glasses/damage-small-repaired-v3.png"
+                                                                              },
+                                                      "repaireddamagelarge":  {
+                                                                                  "columns":  1,
+                                                                                  "rows":  1,
+                                                                                  "image":  "assets/characters/glasses/damage-large-repaired-v3.png"
+                                                                              }
                                                   },
                                        "poses":  {
                                                      "idle":  {
@@ -293,8 +318,8 @@
                                                                     "offsetY":  1.692708
                                                                 },
                                                      "guard":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  3,
+                                                                   "sheet":  "isolatedguard",
+                                                                   "cell":  0,
                                                                    "offsetY":  1.692708
                                                                },
                                                      "attack":  {
@@ -308,14 +333,13 @@
                                                                           "offsetY":  6.901042
                                                                       },
                                                      "special":  {
-                                                                     "sheet":  "poses",
-                                                                     "cell":  6,
+                                                                     "sheet":  "isolatedspecial",
+                                                                     "cell":  0,
                                                                      "offsetY":  6.901042
                                                                  },
                                                      "victory":  {
-                                                                     "sheet":  "poses",
-                                                                     "cell":  7,
-                                                                     "offsetY":  6.901042
+                                                                     "sheet":  "repairedvictory",
+                                                                     "cell":  0
                                                                  },
                                                      "defeat":  {
                                                                     "sheet":  "poses",
@@ -323,14 +347,12 @@
                                                                     "offsetY":  4.817708
                                                                 },
                                                      "damage-small":  {
-                                                                          "sheet":  "poses",
-                                                                          "cell":  9,
-                                                                          "offsetY":  4.817708
+                                                                          "sheet":  "repaireddamagesmall",
+                                                                          "cell":  0
                                                                       },
                                                      "damage-large":  {
-                                                                          "sheet":  "poses",
-                                                                          "cell":  10,
-                                                                          "offsetY":  4.817708
+                                                                          "sheet":  "repaireddamagelarge",
+                                                                          "cell":  0
                                                                       },
                                                      "damage-critical":  {
                                                                              "sheet":  "poses",
@@ -522,81 +544,86 @@
                                                          "pose0":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/01_idle.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/01_idle.png"
                                                                    },
                                                          "pose1":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/02_clap.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/02_clap.png"
                                                                    },
                                                          "pose2":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/03_charge.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/03_charge.png"
                                                                    },
                                                          "pose3":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/04_guard.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/04_guard.png"
                                                                    },
                                                          "pose4":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/05_attack.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/05_attack.png"
                                                                    },
                                                          "pose5":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/06_strong_attack.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/06_strong_attack.png"
                                                                    },
                                                          "pose6":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/07_special.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/07_special.png"
                                                                    },
                                                          "pose7":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/08_win.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/08_win.png"
                                                                    },
                                                          "pose8":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/09_lose.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/09_lose.png"
                                                                    },
                                                          "pose9":  {
                                                                        "columns":  1,
                                                                        "rows":  1,
-                                                                       "image":  "assets/characters/specialist/10_damage_small.png"
+                                                                       "image":  "assets/characters/specialist/update-v2/10_damage_small.png"
                                                                    },
                                                          "pose10":  {
                                                                         "columns":  1,
                                                                         "rows":  1,
-                                                                        "image":  "assets/characters/specialist/11_damage_large.png"
+                                                                        "image":  "assets/characters/specialist/update-v2/11_damage_large.png"
                                                                     },
                                                          "pose11":  {
                                                                         "columns":  1,
                                                                         "rows":  1,
-                                                                        "image":  "assets/characters/specialist/12_damage_critical.png"
+                                                                        "image":  "assets/characters/specialist/update-v2/12_damage_critical.png"
                                                                     },
-                                                         "clap":  {
-                                                                      "columns":  3,
-                                                                      "rows":  2,
-                                                                      "image":  "assets/characters/specialist/clap.png",
-                                                                      "transform":  [
-                                                                                        1.12,
-                                                                                        -6,
-                                                                                        -0.5
-                                                                                    ]
-                                                                  }
+                                                         "clap1":  {
+                                                                       "columns":  1,
+                                                                       "rows":  1,
+                                                                       "image":  "assets/characters/specialist/update-v2/clap-1.png"
+                                                                   },
+                                                         "clap2":  {
+                                                                       "columns":  1,
+                                                                       "rows":  1,
+                                                                       "image":  "assets/characters/specialist/update-v2/clap-2.png"
+                                                                   },
+                                                         "clap3":  {
+                                                                       "columns":  1,
+                                                                       "rows":  1,
+                                                                       "image":  "assets/characters/specialist/update-v2/clap-3.png"
+                                                                   }
                                                      },
                                           "poses":  {
                                                         "idle":  {
-                                                                     "sheet":  "clap",
+                                                                     "sheet":  "pose0",
                                                                      "cell":  0
                                                                  },
                                                         "clap":  {
-                                                                     "sheet":  "pose1",
+                                                                     "sheet":  "clap3",
                                                                      "cell":  0
                                                                  },
                                                         "charge":  {
@@ -643,31 +670,32 @@
                                           "clap":  {
                                                        "frames":  [
                                                                       {
-                                                                          "sheet":  "clap",
+                                                                          "sheet":  "clap1",
                                                                           "cell":  0
                                                                       },
                                                                       {
-                                                                          "sheet":  "clap",
+                                                                          "sheet":  "clap1",
                                                                           "cell":  0
                                                                       },
                                                                       {
-                                                                          "sheet":  "clap",
-                                                                          "cell":  1
+                                                                          "sheet":  "clap2",
+                                                                          "cell":  0
                                                                       },
                                                                       {
-                                                                          "sheet":  "clap",
-                                                                          "cell":  1
+                                                                          "sheet":  "clap2",
+                                                                          "cell":  0
                                                                       },
                                                                       {
-                                                                          "sheet":  "clap",
-                                                                          "cell":  2
+                                                                          "sheet":  "clap3",
+                                                                          "cell":  0
                                                                       },
                                                                       {
-                                                                          "sheet":  "clap",
+                                                                          "sheet":  "clap1",
                                                                           "cell":  0
                                                                       }
                                                                   ],
-                                                       "lockedLayers":  true
+                                                       "lockedLayers":  true,
+                                                       "fullFrames":  true
                                                    }
                                       },
                        "bully":  {
@@ -689,7 +717,27 @@
                                                                     "columns":  3,
                                                                     "image":  "assets/characters/bully/clap-from-gif.png",
                                                                     "offsetY":  3.515625
-                                                                }
+                                                                },
+                                                    "criticalRepaired":  {
+                                                                             "columns":  1,
+                                                                             "rows":  1,
+                                                                             "image":  "assets/characters/bully/damage-critical-repaired-v2.png"
+                                                                         },
+                                                    "isolatedspecial":  {
+                                                                            "columns":  1,
+                                                                            "rows":  1,
+                                                                            "image":  "assets/characters/bully/special-isolated-v3.png"
+                                                                        },
+                                                    "isolateddamagelarge":  {
+                                                                                "columns":  1,
+                                                                                "rows":  1,
+                                                                                "image":  "assets/characters/bully/damage-large-isolated-v3.png"
+                                                                            },
+                                                    "repairedvictory":  {
+                                                                            "columns":  1,
+                                                                            "rows":  1,
+                                                                            "image":  "assets/characters/bully/victory-repaired-v3.png"
+                                                                        }
                                                 },
                                      "poses":  {
                                                    "idle":  {
@@ -723,14 +771,13 @@
                                                                         "offsetY":  2.473958
                                                                     },
                                                    "special":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  6,
+                                                                   "sheet":  "isolatedspecial",
+                                                                   "cell":  0,
                                                                    "offsetY":  2.994792
                                                                },
                                                    "victory":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  7,
-                                                                   "offsetY":  2.994792
+                                                                   "sheet":  "repairedvictory",
+                                                                   "cell":  0
                                                                },
                                                    "defeat":  {
                                                                   "sheet":  "poses",
@@ -743,14 +790,13 @@
                                                                         "offsetY":  5.208333
                                                                     },
                                                    "damage-large":  {
-                                                                        "sheet":  "poses",
-                                                                        "cell":  10,
+                                                                        "sheet":  "isolateddamagelarge",
+                                                                        "cell":  0,
                                                                         "offsetY":  5.208333
                                                                     },
                                                    "damage-critical":  {
-                                                                           "sheet":  "poses",
-                                                                           "cell":  11,
-                                                                           "offsetY":  5.208333
+                                                                           "sheet":  "criticalRepaired",
+                                                                           "cell":  0
                                                                        }
                                                },
                                      "clap":  {

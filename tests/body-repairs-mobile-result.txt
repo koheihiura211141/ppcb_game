@@ -1,0 +1,1 @@
+﻿PASS 48 checks / four anatomy repairs / four isolated poses / original body pixels and offsets preserved / transparent margins / stable layout

@@ -3,7 +3,7 @@ import {resolve,legal,end,flip} from './battle-engine.js';
 import {ai,record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
-import {assets,animation,preload,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
+import {assets,animation,preload,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound} from './audio.js';
 import {$,fighter} from './ui.js';
 const descriptions=['','まずは気軽に。いろいろな技を試してくる。','チャージをためて、通常攻撃をくり返す。','こちらのチャージを警戒して、ガード多め。','じっくりためて必殺技。追い込まれると戦法が変化。','強攻撃を中心に、力強く攻めてくる。','技ごとの期待評価から、堅実な一手を選ぶ。','8ターン先読みと混合戦略。過去の行動にも適応。'];
@@ -27,7 +27,7 @@ function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW 
 function prepare(){hidden=ai(id,flip(s),score[0],hist,Math.random)}
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
- await clap();
+ await prepareSprites();await clap();
  pose('idle');phase='play';$('app').dataset.turnStage='command';$('callout').textContent='コマンドを選ぼう！';update();
 }
 function start(n=id){id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;phase='clapping';battle();beginTurn().catch(fatal)}

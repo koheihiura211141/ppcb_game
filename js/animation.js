@@ -9,6 +9,22 @@ const battleBackgrounds={'guard':'guard','charge':'charge','attack':'attack','he
 // The authored alpha matte follows the original atlas exactly. No color keys or
 // hand-traced clipping: the displayed character RGB still comes from the original.
 let chargeMaskReady;
+// Keep the active opponent's decoded images alive until the opponent changes.
+// Download completion alone does not guarantee a first CSS paint is ready.
+let preparedAssets,preparedImages=[],preparedReady;
+export function prepareSprites(){
+ if(preparedAssets===assets)return preparedReady;
+ preparedAssets=assets;
+ const selected=assets;
+ preparedReady=(async()=>{
+  const mask=await loadChargeMask();
+  const paths=[...new Set(['assets/backgrounds/bg-classroom.png',mask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(selected.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean)),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];
+  const images=paths.map(src=>{const image=new Image();image.src=src;return image});
+  if(preparedAssets===selected)preparedImages=images;
+  await Promise.all(images.map(image=>image.decode()));
+ })();
+ return preparedReady;
+}
 // Some existing static servers send SVG as application/octet-stream. Decode
 // the fetched document with its explicit image type, shared by CSS and preload.
 function loadChargeMask(){return chargeMaskReady??=(async()=>{
@@ -18,7 +34,7 @@ function loadChargeMask(){return chargeMaskReady??=(async()=>{
  document.documentElement.style.setProperty('--charge-repair-mask',`url("${url}")`);
  return url;
 })()}
-export async function preload(){const chargeMask=await loadChargeMask();const paths=[...new Set([chargeMask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(manifest.characters).flatMap(a=>Object.values(a.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean))),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=()=>reject(Error('画像を読み込めません: '+src));i.src=src})));}
+export async function preload(){const chargeMask=await loadChargeMask();const paths=[...new Set(['assets/backgrounds/bg-classroom.png',chargeMask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(manifest.characters).flatMap(a=>Object.values(a.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean))),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=()=>reject(Error('画像を読み込めません: '+src));i.src=src})));await prepareSprites();}
 function backgroundPose(name,el){
  const arena=el.closest('.arena');if(!arena)return;
  let layer=arena.querySelector('.battle-background');

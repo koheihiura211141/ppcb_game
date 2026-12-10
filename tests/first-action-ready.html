@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:100%;height:900px;border:0"></iframe><script type="module">
+const frame=document.querySelector('iframe'),delay=ms=>new Promise(r=>setTimeout(r,ms));let checks=0;
+const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+async function until(fn){for(let i=0;i<2000;i++){if(fn())return;await delay(10)}throw Error('timeout')}
+try{
+ await until(()=>frame.contentDocument?.querySelector('[data-nav="select"]'));
+ const w=frame.contentWindow,doc=w.document,app=doc.querySelector('#app'),original=w.Image.prototype.decode;
+ let release,calls=0,finished=0;const gate=new Promise(r=>release=r);
+ w.Image.prototype.decode=async function(){calls++;await gate;await original.call(this);finished++};
+ doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();
+ doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="4"]').click();
+ await until(()=>calls>0);await delay(150);
+ assert(app.dataset.phase==='clapping','locked while first-action images decode');
+ assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'cannot select before decode');
+ assert(finished===0,'decode gate actually held');release();
+ await until(()=>app.dataset.phase==='play');assert(finished===calls,'all active sprites and backgrounds decoded before first choice');
+ const count=calls;doc.querySelector('[data-action="1"]').click();assert(app.dataset.turnStage==='reveal','first choice immediately reveals');
+ assert(calls===count,'no first-action decode requested after choice');
+ await until(()=>app.dataset.phase==='play');assert(calls===count,'reuse prepared images next turn');
+ w.Image.prototype.decode=original;
+ document.querySelector('#result').textContent=`PASS ${checks} checks / delayed decoding / input locked until ready / first action and next turn reuse decoded sprites`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>

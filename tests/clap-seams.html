@@ -7,7 +7,7 @@ import {settings} from './js/settings.js';
 let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
 try{
  settings.sound=false;await preload();const stage=document.querySelector('#stage'),gallery=document.querySelector('.gallery'),params=new URLSearchParams(location.search),filter=Number(params.get('ai')||0);
- for(const id of [2,3,6]){
+ for(const id of [2,3,4,6]){
   setCharacter(id);assert(assets.clap.lockedLayers&&assets.clap.fullFrames,'complete persistent cels '+id);
   for(const speed of ['normal','fast']){
    settings.speed=speed;stage.innerHTML=characterMarkup('idle','boy');pose('idle');const el=stage.querySelector('#boy'),base=el.querySelector('.sprite-base'),bounds=el.getBoundingClientRect(),frames=[],errors=[];
@@ -30,6 +30,6 @@ try{
    pose('idle');assert(getComputedStyle(base).visibility==='visible'&&el.dataset.fullClap==='false','idle cleanup');assert(!stage.querySelector('.battle-background-image'),'classroom restored');
   }
  }
- document.querySelector('#result').textContent=`PASS ${checks} checks / three characters / normal and fast / single complete cel / no jaw or chest cuts / two clap contacts / idle cleanup`;
+ document.querySelector('#result').textContent=`PASS ${checks} checks / four characters / normal and fast / single complete cel / no jaw or chest cuts / two clap contacts / idle cleanup`;
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
 </script></html>

@@ -1,0 +1,1 @@
+﻿PASS 9 checks / complete critical-damage sprite / hand, head and shoe margins / original damage background / stable layout
