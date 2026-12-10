@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<pre id="result">RUNNING</pre><div class="arena"></div>
+<script type="module">
+import {assets,manifest,setCharacter,preload,pose,clap,characterMarkup} from './js/animation.js';
+import {settings} from './js/settings.js';
+try {
+ settings.sound=false;settings.speed='fast';await preload();
+ const assert=(ok,message)=>{if(!ok)throw Error(message)};
+ for(let id=1;id<=7;id++)assert(manifest.aiCharacterMap[id]===['','boy','sporty','glasses','specialist','bully','theorist','boy'][id],'AI mapping '+id);
+ setCharacter(6);document.querySelector('.arena').innerHTML=characterMarkup('idle','boy');
+ const el=document.querySelector('#boy');assert(el.dataset.character==='theorist','character identity');
+ assert(el.getAttribute('aria-label').includes('白衣'),'accessible name');
+ for(const name of Object.keys(assets.poses)){
+  pose(name);const style=getComputedStyle(el.querySelector('.sprite-base'));
+  assert(style.backgroundImage.includes('theorist/'),'pose '+name);
+  const sheet=assets.sheets[assets.poses[name].sheet];
+  assert(style.backgroundSize===`${sheet.columns*100}% ${sheet.rows*100}%`,'preserve proportions '+name);
+  assert(!style.backgroundImage.includes('boy/'),'no boy image '+name);
+ }
+ pose('idle');assert(el.querySelector('.sprite-base').style.backgroundImage.includes('clap-neutral-v4.png'),'idle image');
+ const base=el.querySelector('.sprite-base'),initialStyle=base.style.cssText,bounds=el.getBoundingClientRect();
+ let frames=[],stable=true;
+ const observer=new MutationObserver(()=>{frames.push(el.dataset.frame);const r=el.getBoundingClientRect();if(base.style.cssText!==initialStyle||r.width!==bounds.width||r.height!==bounds.height||el.dataset.expression!=='normal'||!el.querySelector('.sprite-eyes').hidden)stable=false});
+ observer.observe(el,{attributes:true,attributeFilter:['data-frame']});
+ const started=performance.now();await clap();const elapsed=performance.now()-started;observer.disconnect();
+ assert(frames.length===12,'12 clap frames');
+ for(let n=0;n<12;n++)assert(frames[n]===`${assets.clap.frames[n%6].sheet}:${assets.clap.frames[n%6].cell}`,'clap order '+n);
+ assert(stable,'locked head, background and bounds / neutral face');
+ assert(el.querySelector('.sprite-hands').hidden,'same final rest position');
+ assert(elapsed>=250&&elapsed<2000,'fast clap timing');
+ pose('idle');assert(base.style.backgroundImage.includes('clap-neutral-v4.png'),'idle restored');
+ assert(el.querySelector('.sprite-eyes').hidden&&el.dataset.expression==='normal','open eyes restored');
+ for(const sheet of Object.values(assets.sheets)){
+  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=sheet.image});
+  assert(img.naturalWidth>=1200&&img.naturalHeight>=800,'high resolution '+sheet.image);
+ }
+ settings.speed='none';pose('idle');await clap();assert(el.dataset.pose==='idle','no animation mode');
+ setCharacter(1);assert(assets===manifest.characters.boy,'boy restored');
+ document.querySelector('#result').textContent='PASS 7 AI mappings / 12 poses / high resolution / 12 clap frames / locked head and background / neutral face / idle restoration / boy preserved';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>

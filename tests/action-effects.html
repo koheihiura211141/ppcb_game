@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-layout.css"><link rel="stylesheet" href="css/battle-background.css"><style>pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><pre id="result">RUNNING</pre><div class="battle-stage" style="max-width:680px;margin:auto"><div class="arena"></div></div><script type="module">
+import {setCharacter,characterMarkup,pose,preload,clap} from './js/animation.js';
+import {settings} from './js/settings.js';
+let checks=0;const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+try{
+settings.sound=false;settings.motion=true;settings.speed='fast';await preload();
+const arena=document.querySelector('.arena');
+for(const id of [1,2,3,4,5,6,7]){
+ setCharacter(id);arena.innerHTML=characterMarkup('idle','boy');const boy=arena.querySelector('#boy'),bounds=boy.getBoundingClientRect();
+ for(const action of ['guard','charge']){
+  pose(action);
+  assert(arena.dataset.backgroundPose===action,'pose sync');
+  assert(arena.querySelector('.battle-background-image').style.backgroundImage.includes('bg-'+action+'.webp'),'opponent background');
+  assert(!arena.querySelector('.battle-background-player'),'opponent only');
+  assert(getComputedStyle(arena.querySelector('.battle-background-image')).animationName==='none','static field');
+  assert(!arena.querySelector('.action-fx,svg,.guard-shield,.charge-ring'),'no old effects');
+  assert(boy.getBoundingClientRect().width===bounds.width&&boy.getBoundingClientRect().height===bounds.height,'stable character bounds');
+  pose('damage-small');assert(!arena.querySelector('.battle-background-player'),'damage priority');
+  assert(arena.querySelector('.battle-background-image').style.backgroundImage.includes('bg-damage.webp'),'damage preserved');
+  pose('idle');assert(!arena.querySelector('.battle-background-image,.battle-background-player'),'idle classroom');
+ }
+ pose('guard');await clap();assert(!arena.querySelector('.battle-background-image'),'clap classroom');
+}
+settings.speed='none';pose('charge');await clap();assert(!arena.querySelector('.battle-background-image'),'instant clap clears background');
+settings.motion=false;pose('guard');assert(arena.querySelector('.battle-background-image'),'static scenery without motion');
+settings.speed='normal';settings.motion=true;pose(new URLSearchParams(location.search).get('pose')||'guard');
+document.querySelector('#result').textContent=`PASS ${checks} checks / seven characters / opponent only / damage priority / classroom reset / stable bounds / no old FX`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script></html>

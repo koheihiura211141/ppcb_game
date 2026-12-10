@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{padding:18px}h2{margin:8px 0}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1200px}figure{margin:0}figcaption{font-size:13px}.arena{width:calc(100% - 14px);margin:0}.character{width:100%}</style>
+<h2>無表情固定・拍手6コマ</h2><div id="claps" class="gallery"></div><h2>12ポーズ・輪郭確認</h2><div id="poses" class="gallery"></div><pre id="result">RUNNING</pre>
+<script type="module">
+import {assets,setCharacter,preload,characterMarkup,renderFrame,pose} from './js/animation.js';
+import {settings} from './js/settings.js';
+await preload();setCharacter(6);settings.speed='none';
+const claps=document.querySelector('#claps');
+claps.innerHTML=assets.clap.frames.map((_,i)=>`<figure>${characterMarkup('idle')}<figcaption>${i+1}</figcaption></figure>`).join('');
+[...claps.querySelectorAll('.character')].forEach((el,i)=>renderFrame(assets.clap.frames[i],el));
+const gallery=document.querySelector('#poses');
+for(const name of Object.keys(assets.poses)){const f=document.createElement('figure');f.innerHTML=`<div class="arena">${characterMarkup('idle','boy')}</div><figcaption>${name}</figcaption>`;gallery.append(f);pose(name);f.querySelector('#boy').removeAttribute('id')}
+document.querySelector('#result').textContent='PASS gallery';
+</script>

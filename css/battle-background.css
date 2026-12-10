@@ -28,3 +28,6 @@
 .arena[data-background-pose="special"] .battle-background[data-motion="true"] .battle-background-energy{background:radial-gradient(ellipse at 50% 100%,#fff 0%,#e3a6ff99 12%,transparent 65%);animation:scenery-energy var(--background-duration) ease-out both}
 @keyframes scenery-energy{0%{opacity:1;background-color:#fff;transform:scale(1)}22%{background-color:transparent;opacity:.8}100%{opacity:0;transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.battle-background[data-motion="true"] .battle-background-image,.arena[data-background-pose="special"] .battle-background[data-motion="true"] .battle-background-energy{animation:none}.battle-background-energy{display:none}}
+/* Static defensive scenery behind the existing character layer. */
+.arena[data-background-pose="guard"] .character,.arena[data-background-pose="charge"] .character{background:transparent}
+.arena:is([data-background-pose="guard"],[data-background-pose="charge"]) .battle-background-image{animation:none}
