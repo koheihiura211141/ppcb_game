@@ -6,6 +6,12 @@ async function until(fn){for(let i=0;i<2000;i++){if(fn())return;await delay(10)}
 try{
  await reachMenu(frame);
  const w=frame.contentWindow,doc=w.document,app=doc.querySelector('#app'),original=w.Image.prototype.decode;
+ const warmedPoses=new Set(),warmedFrames=new Set();let warmupBeforeDecode=false;
+ const observer=new w.MutationObserver(()=>{
+  const character=doc.querySelector('[data-sprite-warmup] .character');if(!character)return;
+  if(!finished)warmupBeforeDecode=true;
+  warmedPoses.add(character.dataset.pose);warmedFrames.add(character.dataset.frame);
+ });observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-pose','data-frame']});
  let release,calls=0,finished=0;const gate=new Promise(r=>release=r);
  w.Image.prototype.decode=async function(){calls++;await gate;await original.call(this);finished++};
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();
@@ -17,6 +23,11 @@ try{
  assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'cannot select before decode');
  assert(finished===0,'decode gate actually held');release();
  await until(()=>app.dataset.phase==='play');assert(finished===calls,'all active sprites and backgrounds decoded before first choice');
+ const battleAssets=(await w.eval("import('/js/animation.js')")).assets;
+ assert(Object.keys(battleAssets.poses).every(name=>warmedPoses.has(name)),'every action and result pose painted before play');
+ assert(battleAssets.clap.frames.every(f=>warmedFrames.has(`${f.sheet}:${f.cell}`)),'every clap frame painted before play');
+ assert(!warmupBeforeDecode,'paint preparation follows decoding');
+ assert(!doc.querySelector('[data-sprite-warmup]'),'temporary paint arena removed');observer.disconnect();
  const count=calls;doc.querySelector('[data-action="1"]').click();assert(app.dataset.turnStage==='reveal','first choice immediately reveals');
  assert(calls===count,'no first-action decode requested after choice');
  await until(()=>app.dataset.phase==='play');assert(calls===count,'reuse prepared images next turn');

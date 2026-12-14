@@ -8,7 +8,7 @@ import {settings} from './js/settings.js';
 try {
  const assert=(ok,message)=>{if(!ok)throw Error(message)};
  settings.sound=false;settings.speed='fast';await preload();
- const expected=['','boy','sporty','glasses','specialist','bully','theorist','boy'];
+ const expected=['','boy','sporty','glasses','specialist','bully','theorist','sister'];
  for(let id=1;id<=7;id++){
   setCharacter(id);assert(manifest.aiCharacterMap[id]===expected[id],'AI mapping '+id);
   document.querySelector('.arena').innerHTML=characterMarkup('idle','boy');

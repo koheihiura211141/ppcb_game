@@ -1,0 +1,1 @@
+﻿PASS 135 checks / seven characters / opponent only / damage priority / classroom reset / stable bounds / no old FX

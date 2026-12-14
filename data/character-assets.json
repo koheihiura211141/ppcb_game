@@ -829,17 +829,113 @@
                                                   "lockedLayers":  true,
                                                   "fullFrames":  true
                                               }
-                                 }
+                                 },
+                       "sister":  {
+                                      "label":  "姉",
+                                      "poses":  {
+                                                    "idle":  {
+                                                                 "sheet":  "clap",
+                                                                 "cell":  0
+                                                             },
+                                                    "clap":  {
+                                                                 "sheet":  "clap",
+                                                                 "cell":  4
+                                                             },
+                                                    "charge":  {
+                                                                   "sheet":  "poses",
+                                                                   "cell":  2
+                                                               },
+                                                    "guard":  {
+                                                                  "sheet":  "poses",
+                                                                  "cell":  3
+                                                              },
+                                                    "attack":  {
+                                                                   "sheet":  "poses",
+                                                                   "cell":  4
+                                                               },
+                                                    "heavy-attack":  {
+                                                                         "sheet":  "poses",
+                                                                         "cell":  5
+                                                                     },
+                                                    "special":  {
+                                                                    "sheet":  "poses",
+                                                                    "cell":  6
+                                                                },
+                                                    "victory":  {
+                                                                    "sheet":  "poses",
+                                                                    "cell":  7
+                                                                },
+                                                    "defeat":  {
+                                                                   "sheet":  "poses",
+                                                                   "cell":  8
+                                                               },
+                                                    "damage-small":  {
+                                                                         "sheet":  "poses",
+                                                                         "cell":  9
+                                                                     },
+                                                    "damage-large":  {
+                                                                         "sheet":  "poses",
+                                                                         "cell":  10
+                                                                     },
+                                                    "damage-critical":  {
+                                                                            "sheet":  "poses",
+                                                                            "cell":  11
+                                                                        }
+                                                },
+                                      "clap":  {
+                                                   "lockedLayers":  true,
+                                                   "fullFrames":  true,
+                                                   "frames":  [
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  0
+                                                                  },
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  1
+                                                                  },
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  2
+                                                                  },
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  3
+                                                                  },
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  4
+                                                                  },
+                                                                  {
+                                                                      "sheet":  "clap",
+                                                                      "cell":  5
+                                                                  }
+                                                              ]
+                                               },
+                                      "sheets":  {
+                                                     "clap":  {
+                                                                  "columns":  3,
+                                                                  "rows":  2,
+                                                                  "image":  "assets/characters/sister/clap-v2.png"
+                                                              },
+                                                     "poses":  {
+                                                                   "columns":  3,
+                                                                   "rows":  4,
+                                                                   "image":  "assets/characters/sister/poses.png"
+                                                               }
+                                                 },
+                                      "kind":  "sister"
+                                  }
                    },
     "aiCharacterMap":  {
                            "5":  "bully",
                            "4":  "specialist",
-                           "7":  "boy",
+                           "7":  "sister",
                            "6":  "theorist",
                            "3":  "glasses",
                            "2":  "sporty",
                            "1":  "boy"
                        },
     "characterId":  "boy",
-    "notes":  "AI 2 sporty, 3 glasses, 4 specialist, 5 bully; original boy (1/7) and theorist (6) retained. Imported cels fitted to 1024x768 stages."
+    "notes":  "AI 7 uses sister artwork; shared two-cycle clap timing."
 }

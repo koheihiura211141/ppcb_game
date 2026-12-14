@@ -7,7 +7,7 @@ import {settings} from './js/settings.js';
 try {
  settings.sound=false;settings.speed='fast';await preload();
  const assert=(ok,message)=>{if(!ok)throw Error(message)};
- for(let id=1;id<=7;id++)assert(manifest.aiCharacterMap[id]===['','boy','sporty','glasses','specialist','bully','theorist','boy'][id],'AI mapping '+id);
+ for(let id=1;id<=7;id++)assert(manifest.aiCharacterMap[id]===['','boy','sporty','glasses','specialist','bully','theorist','sister'][id],'AI mapping '+id);
  setCharacter(6);document.querySelector('.arena').innerHTML=characterMarkup('idle','boy');
  const el=document.querySelector('#boy');assert(el.dataset.character==='theorist','character identity');
  assert(el.getAttribute('aria-label').includes('白衣'),'accessible name');

@@ -22,8 +22,37 @@ export function prepareSprites(){
   const images=paths.map(src=>{const image=new Image();image.src=src;return image});
   if(preparedAssets===selected)preparedImages=images;
   await Promise.all(images.map(image=>image.decode()));
+  if(preparedAssets===selected)await warmBattlePaint();
  })();
  return preparedReady;
+}
+// Image.decode() does not prepare CSS masks, scaled atlases or compositing.
+// Paint each authored pose at battle size before enabling the first turn.
+async function warmBattlePaint(){
+ const selected=assets;
+ const arena=document.createElement('div');
+ arena.className='arena';arena.dataset.spriteWarmup='true';
+ arena.setAttribute('aria-hidden','true');arena.inert=true;
+ arena.style.cssText='position:fixed;top:0;left:0;pointer-events:none;opacity:0.001;z-index:2147483647;margin:0';
+ arena.innerHTML=characterMarkup();document.body.append(arena);
+ const character=arena.querySelector('.character');
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ try{
+  for(const [name,frame] of Object.entries(selected.poses)){
+   if(assets!==selected)return;
+   renderFrame(frame,character);character.dataset.pose=name;backgroundPose(name,character);
+   // Warm the static resources without running action animations.
+   arena.querySelector('.battle-background').dataset.motion='false';
+   await paint();
+  }
+  character.dataset.pose='clap';backgroundPose('clap',character);
+  for(let i=0;i<selected.clap.frames.length;i++){
+   if(assets!==selected)return;
+   if(selected.clap.lockedLayers)renderLockedClap(i,character);
+   else renderFrame(selected.clap.frames[i],character);
+   await paint();
+  }
+ }finally{arena.remove()}
 }
 // Some existing static servers send SVG as application/octet-stream. Decode
 // the fetched document with its explicit image type, shared by CSS and preload.
