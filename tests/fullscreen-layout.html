@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Full viewport screen layout</title>
+<pre id="result">RUNNING</pre><iframe title="Game layout" style="border:0"></iframe>
+<script type="module">
+import {reachMenu} from './startup-helper.js';
+const frame=document.querySelector('iframe');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const sizes=[[1920,1080],[1440,900],[1366,768],[1280,720],[1024,768],[1100,600],[800,600],[390,844],[320,568]];
+try{
+ for(const [width,height] of sizes){
+  frame.style.width=width+'px';frame.style.height=height+'px';
+  frame.src='../index.html?fullscreen-layout='+width+'x'+height;
+  await new Promise(resolve=>frame.onload=resolve);
+  await reachMenu(frame);
+  const doc=frame.contentDocument;
+  const assert=(ok,message)=>{if(!ok)throw Error(`${width}x${height}: ${message}`)};
+  const visible=el=>{
+   assert(!!el,'missing element');
+   const r=el.getBoundingClientRect();
+   assert(r.top>=-1&&r.left>=-1&&r.bottom<=height+1&&r.right<=width+1,'clipped '+el.className);
+  };
+  visible(doc.querySelector('.menu-frame'));
+  for(const el of doc.querySelectorAll('.paper-card,#sound-toggle'))visible(el);
+  assert(doc.documentElement.scrollHeight<=height+1,'menu vertical overflow');
+  doc.querySelector('[data-menu="free"]').click();
+  for(let n=0;n<600&&!doc.querySelector('.selection-card');n++)await delay(30);
+  assert(!!doc.querySelector('.selection-card'),'selection did not open');
+  if(width>900){
+   visible(doc.querySelector('.selection-frame'));
+   for(const el of doc.querySelectorAll('.selection-card,.selection-back,#sound-toggle'))visible(el);
+   assert(doc.documentElement.scrollHeight<=height+1,'selection vertical overflow');
+  }else{
+   const back=doc.querySelector('.selection-back');
+   back.scrollIntoView({block:'end'});visible(back);
+  }
+  assert(doc.documentElement.scrollWidth<=width,'horizontal overflow');
+  doc.querySelector('.selection-back').click();
+  visible(doc.querySelector('.menu-frame'));
+ }
+ document.querySelector('#result').textContent='PASS menu, selection, sound control and return: '+sizes.map(s=>s.join('x')).join(', ');
+}catch(error){document.querySelector('#result').textContent='FAIL '+error.stack}
+</script>

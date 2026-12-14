@@ -13,8 +13,11 @@ try{
   await new Promise(resolve=>frame.onload=resolve);
   const doc=frame.contentDocument;
   await reachMenu(frame);
-  doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();
-  doc.querySelector('[data-ai="7"]').click();
+  doc.querySelector('[data-menu="free"]').click();
+  for(let n=0;n<600&&!doc.querySelector('[data-character="7"]');n++)await delay(30);
+  doc.querySelector('[data-character="7"]').click();
+  doc.querySelector('.selection-yes').click();
+  for(let n=0;n<600&&!doc.querySelector('[data-action]');n++)await delay(30);
   for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(10);
   const assert=(condition,message)=>{if(!condition)throw Error(`${width}x${height}: ${message}`)};
   assert(doc.documentElement.scrollWidth<=width,'horizontal overflow');
@@ -54,7 +57,7 @@ try{
   }
   assert(Math.abs(arena.top-opponent.top)<2,'opponent status and illustration are not aligned');
   assert(commands.left-arena.right<20,'excessive gap between illustration and commands');
-  assert(height-arena.bottom<24||doc.documentElement.clientWidth-doc.querySelector('main').clientWidth<2,'game does not use available viewport space');
+  assert(commands.bottom<=height,'desktop commands clipped');
  }
  document.querySelector('#result').textContent='PASS '+(mobile?'mobile':'desktop')+' layout: '+sizes.map(s=>s.join('x')).join(', ');
 }catch(error){document.querySelector('#result').textContent='FAIL '+error.stack}

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><script type="module">
+import {Tutorial} from '../js/tutorial.js';
+import {resolve,legal} from '../js/battle-engine.js';
+try{
+ const t=new Tutorial();
+ for(let i=0;i<9;i++){
+  const step=t.step,action=step.allowed[0];
+  if(!legal(step.initial[1]).includes(action)||!legal(step.initial[3]).includes(step.enemy))throw Error('Illegal setup '+i);
+  const result=resolve(step.initial,action,step.enemy);
+  if(!t.complete({old:step.initial,state:result.s,action,enemy:step.enemy,result}))throw Error('Clear failed '+i);
+  if(!t.advance())throw Error('Transition failed '+i);
+ }
+ if(!t.step.practice||![0,1,2,3,4].every(a=>t.allowed(a)))throw Error('Practice restrictions');
+ if(t.complete({finished:true,outcome:-1}))throw Error('Loss cleared');
+ if(!t.complete({finished:true,outcome:1}))throw Error('Win not cleared');
+ document.querySelector('#result').textContent='PASS 9 lessons use official resolver / practice commands / win and loss transitions';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>

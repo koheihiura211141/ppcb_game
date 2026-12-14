@@ -171,3 +171,7 @@ main.battle-page{max-width:1480px}
  .battle-layout .battle-controls .actions small{font-size:9px;margin-top:2px;white-space:nowrap}
  .battle-layout .battle-controls .actions button:last-child{grid-column:span 2;min-height:44px}
 }
+
+/* Keep battle navigation together at the right of the heading. */
+.battle-navigation{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
+.battle-navigation .settings-shortcut{margin:0}

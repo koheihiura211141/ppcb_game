@@ -1,0 +1,1 @@
+﻿PASS menu, selection, sound control and return: 1920x1080, 1440x900, 1366x768, 1280x720, 1024x768, 1100x600, 800x600, 390x844, 320x568
