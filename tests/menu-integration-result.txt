@@ -1,0 +1,1 @@
+﻿PASS touch introduction, all destinations, mode selection, return reset, settings fallback, sound OFF, startup; touch OFF hitbox, disclaimer/opening skip, landscape resize, title to menu, sound option integration

@@ -1,0 +1,67 @@
+@font-face{font-family:'Menu Yomogi';src:url('../assets/fonts/Yomogi-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+body.menu-screen>.top,body.menu-screen>footer{display:none}
+body.menu-screen{background:#efd1ab;color:#573e35}
+body.menu-screen #app{max-width:1500px;padding:18px;margin:0 auto;min-height:100svh;display:grid;align-items:center}
+.chalk-menu{position:relative;isolation:isolate;display:grid;grid-template-columns:29% 1fr;grid-template-rows:155px 1fr;gap:16px 24px;min-height:min(850px,calc(100svh - 36px));padding:24px 40px 45px 24px;background:#28665e;border:14px solid #d7a77f;border-radius:7px;outline:3px solid #8f6553;box-shadow:inset 0 0 0 4px #e3c4a0;transition:opacity .3s;color:#fff5df;font-family:'UD Digi Kyokasho NP-R','Yu Kyokasho','Comic Sans MS',cursive}
+.chalk-menu:before,.paper-card:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.7' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:screen}
+.menu-logo{width:100%;height:155px;object-fit:contain;position:relative;z-index:1}
+.chalk-heading{justify-self:center;align-self:center;margin:0;font-size:clamp(32px,4vw,62px);letter-spacing:.2em;border:4px dashed #fff3d9;border-radius:48%;padding:5px 65px;transform:rotate(-2deg);text-shadow:2px 1px #efe5d688}
+.menu-guide{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;position:relative}
+.menu-speech{position:relative;margin:0 0 15px;padding:16px 20px;width:100%;min-height:88px;display:grid;place-items:center;background:#fff5df;color:#563d35;border:3px solid #6e5142;border-radius:48% 42% 43% 32% / 30% 40% 32% 32%;font-size:clamp(17px,1.55vw,25px);font-weight:bold;line-height:1.55;z-index:1;overflow-wrap:anywhere}
+.menu-speech:after{content:'';position:absolute;pointer-events:none}
+.menu-portrait{height:clamp(260px,39vw,485px);width:100%;position:relative}
+.menu-portrait img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:translate(var(--x),var(--y)) scale(var(--scale));transform-origin:center bottom;opacity:1;transition:opacity .15s}
+.menu-portrait img.changing{opacity:0;transition-duration:.1s}
+.paper-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1.13fr 1fr;gap:32px 22px;align-self:stretch;padding:25px 0 12px;min-width:0}
+.paper-card{position:relative;grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:180px;padding:17px 5px 14px;background:#ffecd2;color:#593b30;border:3px dashed #e7c39a;border-radius:7px 13px 10px 16px;box-shadow:2px 4px 0 #163e3944;transition:transform .15s;transform:rotate(-.6deg);font:900 clamp(19px,2.2vw,37px)/1.4 'UD Digi Kyokasho NP-R','Yu Kyokasho',cursive}
+.paper-card:nth-child(-n+2){grid-column:span 3;font-size:clamp(25px,3.1vw,49px)}
+.paper-card:nth-child(even){transform:rotate(.7deg)}
+.paper-card span{position:relative;white-space:nowrap}
+.paper-card span:after{content:'';display:block;border-bottom:6px dashed var(--crayon);transform:rotate(-2deg);margin-top:5px}
+.paper-card svg{width:clamp(65px,8vw,120px);height:clamp(65px,8vw,120px);fill:none;stroke:#67493d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 1}
+.magnet{position:absolute;top:-18px;left:47%;height:30px;width:30px;border-radius:46%;background:var(--magnet);border:3px solid #684e4a;box-shadow:inset 2px 2px 0 #ffffff66;transform:rotate(12deg)}
+.chalk-menu .paper-card:hover:enabled,.chalk-menu .paper-card:active:enabled{transform:rotate(0deg)}
+.chalk-menu .paper-card.highlight,.chalk-menu .paper-card:focus-visible{outline:6px dashed #ffe05e;outline-offset:5px;transform:scale(1.03);z-index:2}
+/* Confirmation settles to a slightly warmer paper color without flashing.
+   Hover/focus outlines and scale remain exactly as before. */
+.paper-card.confirmed{background:#fbe7cd;transition:background-color .14s ease}
+.chalk-menu.leaving{opacity:0;pointer-events:none}
+.chalk-tray{position:absolute;bottom:-8px;left:0;right:0;height:18px;background:#e1bc96;border-top:4px solid #f6dfbc;display:flex;align-items:flex-end;gap:25px;padding:0 32%}
+.chalk-tray i{width:65px;height:17px;border:2px dashed #eee3ce;background:#f8e7c9;transform:rotate(3deg)}
+.chalk-tray i:nth-child(2){background:#ea78b5}.chalk-tray i:nth-child(3){background:#f7ce4b}.chalk-tray b{position:absolute;right:25px;width:110px;height:32px;background:#efa44a;border-bottom:8px solid #465c87;border-radius:9px}
+/* Match the title's centered 3:2 frame on every device. All interior sizes
+   follow this frame rather than the viewport, including letterboxed phones. */
+body.menu-screen{background:#000;overflow:hidden}
+body.menu-screen #app{max-width:none;margin:0;padding:0;min-height:100svh;height:100svh;display:grid;place-items:center}
+.menu-frame{width:min(100vw,150svh);aspect-ratio:3/2;container-type:inline-size}
+.chalk-menu{width:100%;height:100%;min-height:0;grid-template-columns:29% minmax(0,1fr);grid-template-rows:18% minmax(0,1fr);gap:1.2cqw 1.6cqw;padding:1.5cqw 2.5cqw 2.8cqw 1.5cqw;border-width:.9cqw;outline:none;border-radius:.5cqw;box-shadow:inset 0 0 0 .25cqw #e3c4a0}
+.menu-logo{height:calc(100% + 5cqw);max-width:none;align-self:start}
+.chalk-heading{font-size:4cqw;border-width:.25cqw;padding:.3cqw 4cqw;line-height:1.4}
+.menu-guide{min-height:0;display:grid;grid-template-rows:29% minmax(0,1fr);gap:1.4cqw;align-items:stretch;justify-content:stretch}
+.menu-speech{align-self:end;height:68%;width:100%;min-width:0;min-height:0;margin:0;padding:1cqw 1.8cqw;font-size:1.65cqw;line-height:1.5;border-width:.2cqw;overflow:visible;overflow-wrap:anywhere;border-radius:28% 24% 25% 20% / 26% 30% 25% 25%}
+.menu-speech:after{width:3cqw;height:2cqw;bottom:-1.8cqw;left:42%;border:0;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M2 1 42 37 58 1' fill='%23fff5df' stroke='%236e5142' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.menu-portrait{width:100%;height:100%;min-height:0}
+.paper-grid{min-height:0;grid-template-rows:minmax(0,1.13fr) minmax(0,1fr);gap:2.2cqw 1.5cqw;padding:1.6cqw 0 .8cqw}
+.paper-card{min-height:0;gap:.5cqw;padding:1cqw .3cqw;border-width:.2cqw;border-radius:.5cqw .9cqw .7cqw 1.1cqw;font-size:2.1cqw;line-height:1.4;box-shadow:.15cqw .3cqw 0 #163e3944}
+.paper-card:nth-child(-n+2){min-height:0;font-size:3.1cqw}
+.paper-card svg{width:8cqw;height:8cqw;flex-shrink:1;min-height:0}
+.paper-card span:after{border-width:.4cqw;margin-top:.3cqw}
+.magnet{width:2cqw;height:2cqw;top:-1.2cqw;border-width:.2cqw;box-shadow:inset .15cqw .15cqw 0 #ffffff66}
+.chalk-menu .paper-card.highlight,.chalk-menu .paper-card:focus-visible{outline-width:.4cqw;outline-offset:.35cqw}
+.chalk-tray{bottom:-.5cqw;height:1.2cqw;border-top-width:.3cqw;gap:1.7cqw}
+.chalk-tray i{width:4.4cqw;height:1.1cqw;border-width:.15cqw}
+.chalk-tray b{right:1.7cqw;width:7.4cqw;height:2.2cqw;border-bottom-width:.55cqw;border-radius:.6cqw}
+@media(prefers-reduced-motion:reduce){.chalk-menu,.paper-card,.menu-portrait img{transition:none!important;animation:none!important}}
+.menu-texture-defs{position:absolute;pointer-events:none;overflow:hidden}
+.chalk-heading,.paper-card .crayon-label{font-family:'Menu Yomogi',cursive;font-weight:400;-webkit-text-stroke:.055em currentColor;filter:url(#menu-crayon);text-shadow:none;letter-spacing:.035em}
+.chalk-heading{font-size:4.7cqw;line-height:1.25}
+.paper-card .crayon-label{font-size:2.5cqw;line-height:1.35}
+.paper-card:nth-child(-n+2) .crayon-label{font-size:3.65cqw}
+.crayon-letter{display:inline-block;transform:rotate(-3deg);transform-origin:center 65%}
+.crayon-letter:nth-child(3n+2){transform:translateY(.035em) rotate(3deg)}
+.crayon-letter:nth-child(3n){transform:translateY(-.035em) rotate(-1deg)}
+.paper-card .crayon-letter:after{display:none}
+.paper-card svg{width:10cqw;height:10cqw;stroke-width:2.7;stroke-dasharray:none;filter:url(#menu-crayon);overflow:visible}
+/* The provided raster already carries wax grain; preserve its original texture. */
+.paper-card[data-menu="free"] svg{filter:none}
+.menu-speech{font-family:'UD Digi Kyokasho NP-R','Yu Kyokasho',Meiryo,sans-serif}

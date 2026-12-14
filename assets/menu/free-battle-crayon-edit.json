@@ -1,0 +1,7 @@
+﻿{
+  "tool": "built-in image_gen",
+  "intent": "background-extraction and crayon style preservation",
+  "source": "C:/Users/academia/Downloads/ChatGPT 画像 2026年12月14日 13_15_05.png",
+  "output": "assets/menu/free-battle-crayon.png",
+  "prompt": "Edit the supplied icon into a transparent game menu asset. Preserve exactly the recognizable composition: two round closed fists facing one another, brown crayon outlines, peach hands, salmon red left cuff and pale blue right cuff, yellow central impact star, red and yellow short radiating lines. Remove all cream paper background and excess margins. Center the entire icon and fit it into a square canvas with only about 6% transparent padding on each side, without cutting off any rays. Keep the flat soft wax-crayon coloring, grainy scribbled fills and textured brown outlines; no gradients, gloss, shadows, text, added objects, or redesign of the fists. True transparent background including between rays. The fist shapes and folded fingers must remain faithful to the reference."
+}

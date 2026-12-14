@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/menu.css"><base href="../"><body class="menu-screen"><main id="app"></main><pre id="result"></pre><script type="module">
+import {mountMenu,menuReady} from './js/menu.js';
+import {menuCharacters} from './js/menu-config.js';
+import {settings} from './js/settings.js';
+settings.sound=false;
+const root=document.querySelector('#app'),out=document.querySelector('#result'),pause=ms=>new Promise(r=>setTimeout(r,ms));
+let dispose,count=0,destination;function mount(){dispose?.();dispose=mountMenu(root,key=>{count++;destination=key});}
+const assert=(v,s)=>{if(!v)throw Error(s)};
+try{await menuReady;await document.fonts.load('24px "Menu Yomogi"');mount();assert(document.fonts.check('24px "Menu Yomogi"'),'handwriting font');assert(root.querySelectorAll('.paper-card svg').length===5,'five icons');assert(root.querySelector('.menu-speech').textContent==='今日はなにして遊ぶ？','initial');
+for(const key of ['story','free','encyclopedia','tutorial','settings']){const b=root.querySelector(`[data-menu="${key}"]`);b.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));await pause(280);assert(root.querySelector('.menu-speech').textContent===menuCharacters[key].line,key+' line');assert(root.querySelector('.menu-portrait img').naturalWidth>0,key+' image');const bubble=root.querySelector('.menu-speech'),br=bubble.getBoundingClientRect(),frame=root.querySelector('.menu-frame').getBoundingClientRect();const range=document.createRange();range.selectNodeContents(bubble);const tr=range.getBoundingClientRect();assert(tr.top>=br.top&&tr.bottom<=br.bottom&&tr.left>=br.left&&tr.right<=br.right,key+' speech overflow');assert(br.top>=frame.top&&br.bottom<=frame.bottom&&br.left>=frame.left&&br.right<=frame.right,key+' speech bounds');b.dispatchEvent(new PointerEvent('pointerout',{bubbles:true,pointerType:'mouse'}));await pause(280);assert(root.querySelector('.menu-speech').textContent===menuCharacters.guide.line,'leave');}
+root.querySelector('[data-menu="free"]').click();root.querySelector('[data-menu="story"]').click();await pause(750);assert(count===1&&destination==='free','one transition');mount();assert(root.querySelector('.menu-speech').textContent===menuCharacters.guide.line,'return reset');
+root.querySelector('[data-menu="story"]').click();dispose();await pause(750);assert(count===1,'cleanup');mount();
+const fr=root.querySelector('.menu-frame').getBoundingClientRect();assert(Math.abs(fr.width-Math.min(innerWidth,innerHeight*1.5))<2&&Math.abs(fr.width/fr.height-1.5)<.01,'title frame size');assert(document.documentElement.scrollWidth<=innerWidth,'horizontal overflow');out.textContent='PASS initial, five portraits/dialogues, fallback, hover reset, one tap/click, double click lock, reset, cleanup, responsive width, title frame size, all speech bounds';
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

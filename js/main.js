@@ -1,12 +1,30 @@
+import {mountMenu} from './menu.js';
 
 import {resolve,legal,end,flip} from './battle-engine.js';
 import {ai,record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
 import {assets,animation,preload,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
-import {sound} from './audio.js';
-import {startStartup} from './startup.js?v=preload4';
+import {sound,unlockAudio} from './audio.js';
+import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
+const soundToggle=document.createElement('button');
+soundToggle.id='sound-toggle';
+soundToggle.type='button';
+soundToggle.innerHTML='<svg viewBox="0 0 40 32" aria-hidden="true" focusable="false"><path class="speaker-body" d="M4 11h7l10-8v26l-10-8H4z"/><g class="speaker-waves"><path d="M26 10a9 9 0 0 1 0 12M30 5a16 16 0 0 1 0 22"/></g><path class="speaker-cross" d="m27 11 10 10m0-10L27 21"/></svg>';
+function syncSoundToggle(){
+ const button=soundToggle;
+ button.title=settings.sound?'音をオフにする':'音をオンにする';
+ button.setAttribute('aria-pressed',String(settings.sound));
+ button.setAttribute('aria-label',settings.sound?'音をオフにする':'音をオンにする');
+}
+soundToggle.addEventListener('click',()=>{
+ settings.sound=!settings.sound;
+ if(settings.sound){if(settings.volume===0)settings.volume=.4;unlockAudio();}
+ saveSettings();
+});
+window.addEventListener('panpan-settings-change',syncSoundToggle);
+syncSoundToggle();
 const descriptions=['','まずは気軽に。いろいろな技を試してくる。','チャージをためて、通常攻撃をくり返す。','こちらのチャージを警戒して、ガード多め。','じっくりためて必殺技。追い込まれると戦法が変化。','強攻撃を中心に、力強く攻めてくる。','技ごとの期待評価から、堅実な一手を選ぶ。','8ターン先読みと混合戦略。過去の行動にも適応。'];
 const icons=['⚡','◆','✊','✹','★'],colors=['#ffd34e','#225f9e','#b83a32','#a84b09','#68419b'];
 let id=1,s,score,hist,logs,round,turn,total,dealt,taken,phase='title',hidden,lastDraw=false;
@@ -21,11 +39,15 @@ function arrangeBattleOverlays(){
  }
 }
 mobileBattle.addEventListener('change',arrangeBattleOverlays);
-function show(html,battlePage=false){document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;if(battlePage)arrangeBattleOverlays();window.scrollTo(0,0)}
+let disposeMenu;
+function show(html,battlePage=false){disposeMenu?.();disposeMenu=null;document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;if(battlePage){document.querySelector('.battle-stage .arena').append(soundToggle);arrangeBattleOverlays();}window.scrollTo(0,0)}
 function title(){phase='title';startStartup({onMenu:menu,titleOnly:true})}
-function menu(){setCharacter(1);phase='menu';show(`<section class="hero"><div><p class="eyebrow">あの放課後の、読み合いをもう一度。</p><h1>パン、パン。<br>ためて、守って、<br><em>一発逆転。</em></h1><p>おなじみの手遊びが、チャージバトルに。<br>相手の一手を読んで、2ラウンド先取を目指そう。</p><div class="menu"><button class="primary" data-nav="select">対戦をはじめる →</button><button data-nav="help">遊び方</button></div><p class="note" style="margin-top:20px">HP 4 ／ チャージ最大 5 ／ 2本先取</p></div><div class="hero-art">${characterMarkup("idle")}</div></section>`)}
-function select(){phase='select';show(`<div class="section-heading"><h2>どの相手と、勝負する？</h2><button data-nav="title">戻る</button></div><p class="note">7種類のAIから選ぼう。元気少女・眼鏡少年・必殺技少女・ガキ大将・白衣の理論型が、それぞれの戦い方で挑みます。</p><div class="cards">${stages.slice(1).map((n,i)=>`<button class="ai-card" data-ai="${i+1}"><span class="number">0${i+1}</span><span><strong>${n.replace('姉・','')}</strong><small>${descriptions[i+1]}</small></span></button>`).join('')}</div>`)}
-function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="title">タイトルへ</button></section>`)}
+function menu(){setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')help();if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function story(){phase='story';show(`<section class="help"><h1>ストーリー</h1><div class="menu"><button data-nav="normal">通常モード</button><button data-nav="roguelite">ローグライトモード</button><button data-nav="menu">もどる</button></div></section>`)}
+function storyMode(mode){phase='story-mode';show(`<section class="help"><h1>${mode}</h1><p>このモードは準備中です。</p><button data-nav="story">もどる</button></section>`)}
+function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><button data-nav="menu">もどる</button></section>`)}
+function select(){phase='select';show(`<div class="section-heading"><h2>どの相手と、勝負する？</h2><button data-nav="menu">戻る</button></div><p class="note">7種類のAIから選ぼう。元気少女・眼鏡少年・必殺技少女・ガキ大将・白衣の理論型が、それぞれの戦い方で挑みます。</p><div class="cards">${stages.slice(1).map((n,i)=>`<button class="ai-card" data-ai="${i+1}"><span class="number">0${i+1}</span><span><strong>${n.replace('姉・','')}</strong><small>${descriptions[i+1]}</small></span></button>`).join('')}</div>`)}
+function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu">タイトルへ</button></section>`)}
 function prepare(){hidden=ai(id,flip(s),score[0],hist,Math.random)}
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
@@ -66,9 +88,9 @@ function update(){
 }
 async function act(a){if(phase!=='play'||!legal(s[1]).includes(a))return;phase='animating';update();const old=s.slice(),b=hidden.a;$('app').dataset.turnStage='reveal';$('callout').textContent=`あなた：${names[a]} ／ 相手：${names[b]}`;pose(['charge','guard','attack','heavy-attack','special'][b]);if(settings.motion&&settings.speed!=='none'&&a>=2)$('effect').className=`effect fx-${a}`;sound('action');await wait(animation.revealMs);const r=resolve(old,a,b);record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y;if(clash&&settings.motion&&settings.speed!=='none')$('effect').className='effect fx-clash';await wait(animation.damageMs);const extras=[];for(const [who,action,damage,c,nc] of [['あなた',a,r.x,old[1],s[1]],['相手',b,r.y,old[3],s[3]]]){if(action===0)extras.push(`${who}：${damage?'チャージ失敗'+(c?'・蓄積−1':''):nc===c?'チャージMAX':'チャージ成功＋1'}`);if(action===1&&[2,3].includes(who==='あなた'?b:a))extras.push(`${who}：ガード成功`);if(action===1&&(who==='あなた'?b:a)===4)extras.push(`${who}：ガードで1軽減`)}if(clash)extras.push('攻撃相殺');const message=`あなた ${names[a]} ／ 相手 ${names[b]} ｜ 与えたダメージ ${r.y}・受けたダメージ ${r.x}`;logs.unshift(`R${round} T${turn}　${message} ／ ${extras.join('・')} ／ CHG ${old[1]}→${s[1]}・相手 ${old[3]}→${s[3]}`);$('app').dataset.turnStage='result';$('message').textContent=message;$('detail').textContent=extras.join(' ／ ')||'双方のチャージ消費を反映しました。';update();await wait(animation.resultMs);const v=end(s);if(v!==null){const result=award(score,v);score=result.score;lastDraw=v===0;phase=result.finished?'match':'round';resultScreen(v,result.finished)}else{turn++;await beginTurn()}}
 function resultScreen(v,finished){const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
-$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||phase==='loading'||phase==='animating'||phase==='clapping')return;if(b.dataset.nav)({title,menu,select,help}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal)}});
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||phase==='loading'||phase==='animating'||phase==='clapping')return;if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal)}});
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').showModal()};
-$('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update()});
+$('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update();if(phase==='settings')menu()});
 function fatal(e){phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
 preload().catch(console.error);
 startStartup({onMenu:menu});

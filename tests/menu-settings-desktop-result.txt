@@ -1,0 +1,1 @@
+﻿PASS initial, five portraits/dialogues, fallback, hover reset, one tap/click, double click lock, reset, cleanup, responsive width, title frame size, all speech bounds

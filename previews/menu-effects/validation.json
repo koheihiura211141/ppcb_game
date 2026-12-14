@@ -1,0 +1,30 @@
+﻿[
+    {
+        "file":  "01-thin-frame.mp4",
+        "duration":  9,
+        "width":  1080,
+        "height":  792,
+        "time":  1.5
+    },
+    {
+        "file":  "02-underline.mp4",
+        "duration":  9,
+        "width":  1080,
+        "height":  792,
+        "time":  1.5
+    },
+    {
+        "file":  "03-paper-lift.mp4",
+        "duration":  9,
+        "width":  1080,
+        "height":  792,
+        "time":  1.5
+    },
+    {
+        "file":  "04-magnet-mark.mp4",
+        "duration":  9,
+        "width":  1080,
+        "height":  792,
+        "time":  1.5
+    }
+]

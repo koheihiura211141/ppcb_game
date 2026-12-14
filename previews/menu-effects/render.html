@@ -1,0 +1,6 @@
+﻿<!doctype html><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/menu.css"><body class="menu-screen"><main id="app"></main><script type="module">
+import {mountMenu,menuReady} from './js/menu.js';import {settings} from './js/settings.js';settings.sound=false;
+await menuReady;await document.fonts.load('24px "Menu Yomogi"');mountMenu(document.querySelector('#app'),()=>{});
+const style=document.createElement('style');style.textContent='.chalk-menu .paper-card.highlight{outline:none;transform:rotate(-.6deg)}.chalk-menu .paper-card:nth-child(even).highlight{transform:rotate(.7deg)}';document.head.append(style);
+window.ready=true;
+</script>

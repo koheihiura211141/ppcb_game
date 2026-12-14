@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Menu effect video renderer</title><canvas width="1080" height="792"></canvas><script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const names=['01-thin-frame','02-underline','03-paper-lift','04-magnet-mark'];
+const titles=['01  細い枠だけ','02  下線の色だけ','03  紙がわずかに浮く','04  マグネット横の小さな目印'];
+const descriptions=['細い落ち着いた金色の枠。拡大・点滅なし。','メニュー名の下線を少し濃く。枠・拡大なし。','紙が2pxだけ浮いて、決定時にそっと戻る。','小さな色の目印。決定時に一度だけ小さく弾む。'];
+const keys=['guide','story','free','encyclopedia','settings'],images={};let layout;
+const ready=Promise.all([fetch('layout.json').then(r=>r.json()).then(v=>layout=v),...keys.map(key=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>{images[key]=i;resolve()};i.onerror=reject;i.src=key+'.png'}))]);
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function frame(variant,t){
+ ctx.fillStyle='#182d29';ctx.fillRect(0,0,1080,792);ctx.textBaseline='top';ctx.fillStyle='#fff3d9';ctx.font='bold 23px Meiryo,sans-serif';ctx.fillText(titles[variant],24,10);ctx.font='15px Meiryo,sans-serif';ctx.fillStyle='#c9d6c8';ctx.fillText(descriptions[variant],24,42);
+ const steps=[{at:0,key:'guide'},{at:.8,key:'story'},{at:2.3,key:'free'},{at:3.8,key:'encyclopedia'},{at:5.3,key:'settings'},{at:6.8,key:'story'}];let index=0;steps.forEach((s,i)=>{if(t>=s.at)index=i});const step=steps[index],previous=steps[Math.max(0,index-1)],age=t-step.at,a=ease(age/.18),confirm=t>=7.8,press=ease((t-7.8)/.15);
+ ctx.save();ctx.translate(0,72);ctx.drawImage(images[previous.key],0,0,1080,720);ctx.globalAlpha=a;ctx.drawImage(images[step.key],0,0,1080,720);ctx.globalAlpha=1;
+ const b=layout.find(x=>x.key===step.key);if(b){const k=ease(age/.15),l=b.label,m=b.magnet;
+ ctx.save();ctx.globalAlpha=k;
+ if(variant===0){ctx.strokeStyle=confirm?'#ad913f':'#c2ac66';ctx.lineWidth=1.5;round(b.x+3,b.y+3,b.w-6,b.h-6,8);ctx.stroke();}
+ if(variant===1){ctx.strokeStyle=step.key==='free'?'#4299bd':step.key==='encyclopedia'?'#9563b1':step.key==='settings'?'#d48b3b':'#d3678c';ctx.lineWidth=confirm?3.2:2.3;ctx.setLineDash([5,2]);ctx.beginPath();ctx.moveTo(l.x,l.y+l.h-3);ctx.lineTo(l.x+l.w,l.y+l.h-6);ctx.stroke();}
+ if(variant===2){const lift=2*k*(confirm?1-press:1);const pad=8;ctx.shadowColor='#183f3938';ctx.shadowBlur=5;ctx.shadowOffsetY=3;ctx.fillStyle='#ffecd2';round(b.x+2,b.y-lift+2,b.w-4,b.h-4,7);ctx.fill();ctx.shadowColor='transparent';ctx.drawImage(images[step.key],b.x-pad,b.y-pad,b.w+pad*2,b.h+pad*2,b.x-pad,b.y-pad-lift,b.w+pad*2,b.h+pad*2);}
+ if(variant===3){const pulse=confirm?1+.22*Math.sin(Math.min(1,(t-7.8)/.3)*Math.PI):1;ctx.fillStyle='#c4a54e';ctx.beginPath();ctx.arc(m.x+m.w+9,m.y+m.h*.5,3.2*pulse,0,Math.PI*2);ctx.fill();}
+ ctx.restore();}
+ if(confirm){ctx.fillStyle='#182d29bb';ctx.fillRect(870,676,190,28);ctx.fillStyle='#fff3d9';ctx.font='14px Meiryo,sans-serif';ctx.fillText('決定 → フェード',884,682)}
+ if(t>8.2){ctx.fillStyle=`rgba(0,0,0,${ease((t-8.2)/.3)})`;ctx.fillRect(0,0,1080,720)}ctx.restore();
+}
+// Explicit video timestamps keep these subtle motions at the intended speed
+// even when headless drawing is slower than realtime.
+const bytes=(...parts)=>{const n=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(n);let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out};
+const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]),u16=n=>new Uint8Array([(n>>>8)&255,n&255]),str=s=>new TextEncoder().encode(s),zero=n=>new Uint8Array(n);
+const box=(type,...parts)=>{const body=bytes(...parts);return bytes(u32(body.length+8),str(type),body)},full=(type,flags,...parts)=>box(type,u32(flags),...parts);
+const matrix=bytes(u32(65536),zero(12),u32(65536),zero(12),u32(0x40000000));
+function mp4(samples,description){const count=samples.length,duration=count*1000,ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41')),mdat=box('mdat',...samples.map(s=>s.data));
+ const avc1=box('avc1',zero(6),u16(1),zero(16),u16(1080),u16(792),u32(0x00480000),u32(0x00480000),zero(4),u16(1),zero(32),u16(24),u16(65535),box('avcC',description));
+ const stbl=box('stbl',full('stsd',0,u32(1),avc1),full('stts',0,u32(1),u32(count),u32(1000)),full('stsc',0,u32(1),u32(1),u32(count),u32(1)),full('stsz',0,u32(0),u32(count),...samples.map(s=>u32(s.data.length))),full('stco',0,u32(1),u32(ftyp.length+8)),full('stss',0,u32(samples.filter(s=>s.key).length),...samples.flatMap((s,i)=>s.key?[u32(i+1)]:[])));
+ const minf=box('minf',full('vmhd',1,zero(8)),box('dinf',full('dref',0,u32(1),full('url ',1))),stbl);
+ const mdia=box('mdia',full('mdhd',0,zero(8),u32(24000),u32(duration),u16(0x55c4),zero(2)),full('hdlr',0,u32(0),str('vide'),zero(12),str('Video\0')),minf);
+ const tkhd=full('tkhd',7,zero(8),u32(1),zero(4),u32(duration/24),zero(8),zero(8),matrix,u32(1080*65536),u32(792*65536));
+ const mvhd=full('mvhd',0,zero(8),u32(1000),u32(duration/24),u32(65536),u16(256),zero(10),matrix,zero(24),u32(2));
+ return bytes(ftyp,mdat,box('moov',mvhd,box('trak',tkhd,mdia)));
+}
+window.recordOne=async variant=>{await ready;const samples=[];let description,error;
+ const encoder=new VideoEncoder({output:(chunk,meta)=>{const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);samples.push({data,key:chunk.type==='key'});if(meta.decoderConfig?.description)description=new Uint8Array(meta.decoderConfig.description)},error:e=>error=e});
+ encoder.configure({codec:'avc1.42001f',width:1080,height:792,bitrate:3500000,framerate:24,latencyMode:'realtime',avc:{format:'avc'}});
+ for(let i=0;i<216;i++){frame(variant,i/24);const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/24),duration:Math.round(1e6/24)});encoder.encode(vf,{keyFrame:i%48===0});vf.close();if(i%8===0)await new Promise(r=>setTimeout(r,0));if(error)throw error;}
+ await encoder.flush();encoder.close();if(samples.length!==216||!description)throw Error('Incomplete encode');const data=mp4(samples,description);const blob=new Blob([data],{type:'video/mp4'}),base64=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(blob)});return {name:names[variant],extension:'mp4',bytes:blob.size,data:base64};};
+ready.then(()=>{frame(0,0);window.ready=true});
+</script>
