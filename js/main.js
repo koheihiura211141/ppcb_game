@@ -1,3 +1,4 @@
+import {mountCharacterSelect,preloadSelectionImages} from './character-select.js';
 import {mountMenu} from './menu.js';
 
 import {resolve,legal,end,flip} from './battle-engine.js';
@@ -39,14 +40,25 @@ function arrangeBattleOverlays(){
  }
 }
 mobileBattle.addEventListener('change',arrangeBattleOverlays);
-let disposeMenu;
-function show(html,battlePage=false){disposeMenu?.();disposeMenu=null;document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;if(battlePage){document.querySelector('.battle-stage .arena').append(soundToggle);arrangeBattleOverlays();}window.scrollTo(0,0)}
+let disposeMenu,selectionRequest=0;
+function show(html,battlePage=false){selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;if(battlePage){document.querySelector('.battle-stage .arena').append(soundToggle);arrangeBattleOverlays();}window.scrollTo(0,0)}
 function title(){phase='title';startStartup({onMenu:menu,titleOnly:true})}
-function menu(){setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')help();if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function menu(){preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')help();if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){phase='story';show(`<section class="help"><h1>ストーリー</h1><div class="menu"><button data-nav="normal">通常モード</button><button data-nav="roguelite">ローグライトモード</button><button data-nav="menu">もどる</button></div></section>`)}
 function storyMode(mode){phase='story-mode';show(`<section class="help"><h1>${mode}</h1><p>このモードは準備中です。</p><button data-nav="story">もどる</button></section>`)}
 function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><button data-nav="menu">もどる</button></section>`)}
-function select(){phase='select';show(`<div class="section-heading"><h2>どの相手と、勝負する？</h2><button data-nav="menu">戻る</button></div><p class="note">7種類のAIから選ぼう。元気少女・眼鏡少年・必殺技少女・ガキ大将・白衣の理論型が、それぞれの戦い方で挑みます。</p><div class="cards">${stages.slice(1).map((n,i)=>`<button class="ai-card" data-ai="${i+1}"><span class="number">0${i+1}</span><span><strong>${n.replace('姉・','')}</strong><small>${descriptions[i+1]}</small></span></button>`).join('')}</div>`)}
+async function select(){
+ const request=++selectionRequest;
+ try{
+  await preloadSelectionImages();
+  const prepared=document.createElement('div');
+  const dispose=mountCharacterSelect(prepared,{onStart:n=>start(n).catch(fatal),onBack:menu});
+  try{await Promise.all([...prepared.querySelectorAll('img')].map(img=>img.decode()));}
+  catch(error){dispose();throw error;}
+  if(request!==selectionRequest){dispose();return;}
+  phase='select';show('');$('app').append(...prepared.childNodes);disposeMenu=dispose;
+ }catch(error){if(request===selectionRequest)fatal(error);}
+}
 function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu">タイトルへ</button></section>`)}
 function prepare(){hidden=ai(id,flip(s),score[0],hist,Math.random)}
 async function beginTurn(){

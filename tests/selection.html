@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/character-select.css"><body class="selection-screen"><main id="app"></main><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><script type="module">
+import {mountCharacterSelect,selectionCharacters} from '/js/character-select.js';
+const root=document.querySelector('#app'),result=document.querySelector('#result'),pause=ms=>new Promise(r=>setTimeout(r,ms));let starts=[],backs=0;
+const check=(v,m)=>{if(!v)throw Error(m)};
+try{
+ const dispose=mountCharacterSelect(root,{onStart:id=>starts.push(id),onBack:()=>backs++});
+ await document.fonts.ready;
+ await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode()));
+ check(!root.querySelector('.selection-yes'),'initial confirmation hidden');
+ for(const c of selectionCharacters){root.querySelector(`[data-character="${c.id}"]`).click();check(root.querySelectorAll('[aria-pressed="true"]').length===1,'single selection');check(root.querySelector('figcaption').textContent===c.name,'name '+c.id);check(root.querySelector('.selection-tactics p').textContent===c.tactics.replaceAll('\n',''),'tactics '+c.id);check(root.querySelector('.selection-profile img').getAttribute('src')===c.image,'image '+c.id)}
+ root.querySelector('.selection-no').click();check(!root.querySelector('.selection-yes')&&!root.querySelector('.selected'),'cancel clears');
+ root.querySelector('.selection-back').click();check(backs===1,'back');
+ root.querySelector('[data-character="6"]').click();
+ check(document.documentElement.scrollWidth<=innerWidth,'no horizontal overflow');
+ const yes=root.querySelector('.selection-yes');yes.click();yes.click();await pause(450);check(starts.length===1&&starts[0]===6,'one battle start with selected ID');dispose();
+ mountCharacterSelect(root,{onStart:()=>{},onBack:()=>{}});root.querySelector('[data-character="6"]').click();await pause(200);
+ result.textContent='PASS: seven selections, images, tactics, initial state, cancel, back, duplicate start guard, selected AI ID, no overflow. '+innerWidth+'px';
+}catch(e){result.textContent='FAIL: '+e.stack}
+</script></body></html>

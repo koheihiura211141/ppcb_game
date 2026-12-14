@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><pre id="result">Running</pre><iframe src="../index.html" style="width:1100px;height:850px"></iframe><script type="module">
+import {reachMenu} from './startup-helper.js';
+const frame=document.querySelector('iframe'),out=document.querySelector('#result'),pause=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async(fn)=>{for(let i=0;i<600;i++){if(fn())return;await pause(50)}throw Error('timeout')};
+try{
+ await reachMenu(frame);const doc=frame.contentDocument;
+ doc.querySelector('[data-menu="free"]').click();await wait(()=>doc.querySelector('.selection-card'));
+ if([...doc.querySelectorAll('.selection-card img')].some(img=>!img.complete||!img.naturalWidth))throw Error('selection opened before images were ready');
+ doc.querySelector('.selection-back').click();if(!doc.querySelector('.chalk-menu'))throw Error('back did not reach menu');
+ doc.querySelector('[data-menu="free"]').click();await wait(()=>doc.querySelector('.selection-card'));
+ doc.querySelector('[data-character="1"]').click();doc.querySelector('.selection-yes').click();
+ await wait(()=>doc.querySelector('#app').dataset.phase==='play');
+ if(!doc.body.querySelector('.battle-stage'))throw Error('battle missing');
+ if(doc.body.classList.contains('selection-screen'))throw Error('selection styles leaked');
+ if(JSON.parse(frame.contentWindow.localStorage.getItem('panpan-settings')).sound!==false)throw Error('sound setting changed');
+ out.textContent='PASS: real menu → selection → back → selection → Jinta battle command phase; selection styles removed.';
+}catch(e){out.textContent='FAIL: '+e.stack}
+</script>

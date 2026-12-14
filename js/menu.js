@@ -1,3 +1,4 @@
+import {preloadSelectionImages} from './character-select.js';
 import {menuIcons as icons,crayonDefinitions,freeBattleIcon} from './menu-icons.js';
 import {menuCharacters as characters,menuItems} from './menu-config.js';
 import {sound} from './audio.js';
@@ -40,7 +41,7 @@ export function mountMenu(root,navigate){
  board.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';stopIntro();if(!e.target.closest('[data-menu]'))restart()},opts);
  board.addEventListener('focusin',e=>{const b=e.target.closest('[data-menu]');if(b&&b.matches(':focus-visible')){touch=false;preview(b.dataset.menu)}},opts);
  board.addEventListener('focusout',e=>{if(!locked&&!e.relatedTarget?.closest?.('[data-menu]'))present('guide')},opts);
- board.addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(!b||locked)return;locked=true;stopIntro();present(b.dataset.menu,true);sound('button');b.classList.add('confirmed');board.setAttribute('aria-busy','true');later(()=>board.classList.add('leaving'),reduced.matches?0:400);later(()=>navigate(b.dataset.menu),reduced.matches?0:700)},opts);
+ board.addEventListener('click',async e=>{const b=e.target.closest('[data-menu]');if(!b||locked)return;locked=true;stopIntro();present(b.dataset.menu,true);sound('button');b.classList.add('confirmed');board.setAttribute('aria-busy','true');if(b.dataset.menu==='free'){try{await preloadSelectionImages()}catch{if(disposed)return;locked=false;b.classList.remove('confirmed');board.removeAttribute('aria-busy');speech.textContent='画像を読み込めませんでした。もういちど選んでね。';fitSpeech();restart();return;}if(disposed)return;}later(()=>board.classList.add('leaving'),reduced.matches?0:400);later(()=>navigate(b.dataset.menu),reduced.matches?0:700)},opts);
  document.addEventListener('visibilitychange',()=>{stopIntro();if(!document.hidden&&!locked){present('guide',true);restart()}},opts);
  coarse.addEventListener('change',()=>{touch=coarse.matches;restart()},opts);
  draw('guide');restart();menuReady.then(()=>{if(!disposed)draw(current)});
