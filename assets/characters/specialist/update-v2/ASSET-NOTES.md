@@ -6,7 +6,7 @@ The twelve poses replace only specialist (AI 4). Cell labels and small disconnec
 
 Special attack: built-in image_gen edit of the new supplied special, with the former `specialist/07_special.png` as facial-expression and back-of-hand reference. The final hand has five digits with nails and no palm creases. The expression uses the former determined eyebrows, focused eyes and shouting mouth. Final generated source: `exec-9a9b1053-5162-4e7b-804c-d94186170ff6.png` in the image generation library. Earlier hand-only iterations were discarded.
 
-Clap: built-in image_gen derives three complete cels from the supplied new clap pose, retaining its collar, buttons and sleeve hems. Final generated source: `exec-b97bfd22-a5c7-40fd-ac47-ad51e41db770.png`. Shared scale and position; no head/chest clipping. Slots remain [open, open, approaching, approaching, contact, open], two repetitions, 90 ms slots, contact in slot 5. Idle uses the supplied open-eyed idle pose. No changes to game rules, AI, sounds, background behavior or layout.
+Clap: built-in image_gen derives three complete cels from the supplied new clap pose, retaining its collar, buttons and sleeve hems. Final generated source: `exec-b97bfd22-a5c7-40fd-ac47-ad51e41db770.png`. Shared scale and position; no head/chest clipping. Slots remain [open, open, approaching, approaching, contact, open], two repetitions, 90 ms slots, contact in slot 5. Idle uses clap-1.png, the final frame of the clap animation (updated 2026-12-14), retaining the exact transparent stage and alignment. No changes to game rules, AI, sounds, background behavior or layout.
 
 All consumed assets are in this directory. Import/normalization scripts: `scripts/import-specialist-update.ps1`, `scripts/finish-specialist-update.ps1`.
 

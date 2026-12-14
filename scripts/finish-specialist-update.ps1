@@ -16,7 +16,7 @@ for($i=0;$i -lt 3;$i++){
 $src.Dispose()
 $manifestPath=Join-Path $root 'data/character-assets.json';$m=[IO.File]::ReadAllText($manifestPath)|ConvertFrom-Json;$c=$m.characters.specialist
 for($i=0;$i -lt 12;$i++){$sheet=$c.sheets."pose$i";$sheet.image="assets/characters/specialist/update-v2/$($names[$i]).png";$sheet.PSObject.Properties.Remove('offsetY');$sheet.PSObject.Properties.Remove('offsetX')}
-$c.poses.idle.sheet='pose0'
+$c.poses.idle.sheet='clap1'
 $c.clap | Add-Member -NotePropertyName fullFrames -NotePropertyValue $true -Force
 $c.sheets.PSObject.Properties.Remove('clap')
 for($i=1;$i -le 3;$i++){$c.sheets | Add-Member -NotePropertyName "clap$i" -NotePropertyValue ([pscustomobject]@{columns=1;rows=1;image="assets/characters/specialist/update-v2/clap-$i.png"}) -Force}

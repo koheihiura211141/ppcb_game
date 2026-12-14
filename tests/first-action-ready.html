@@ -11,7 +11,9 @@ try{
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();
  doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="4"]').click();
  await until(()=>calls>0);await delay(150);
- assert(app.dataset.phase==='clapping','locked while first-action images decode');
+ assert(app.dataset.phase==='loading','preparation screen while first-action images decode');
+ assert(!!app.querySelector('[role=status][aria-busy=true]'),'accessible preparation message');
+ assert(!app.querySelector('.character')&&!app.querySelector('.arena'),'no partial character or arena before decode');
  assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'cannot select before decode');
  assert(finished===0,'decode gate actually held');release();
  await until(()=>app.dataset.phase==='play');assert(finished===calls,'all active sprites and backgrounds decoded before first choice');

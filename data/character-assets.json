@@ -619,7 +619,7 @@
                                                      },
                                           "poses":  {
                                                         "idle":  {
-                                                                     "sheet":  "pose0",
+                                                                     "sheet":  "clap1",
                                                                      "cell":  0
                                                                  },
                                                         "clap":  {
