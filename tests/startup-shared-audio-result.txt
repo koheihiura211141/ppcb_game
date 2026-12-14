@@ -1,0 +1,1 @@
+﻿PASS 105 startup assertions / ON OFF / natural and skips / loop / resize / repeat / media failure

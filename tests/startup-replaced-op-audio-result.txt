@@ -1,0 +1,1 @@
+﻿PASS OP audio: duration=5.418s channels=2 peak=0.344 RMS=0.047

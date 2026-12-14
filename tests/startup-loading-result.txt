@@ -1,0 +1,1 @@
+﻿PASS 9 loading/fade checks: delayed image decode, song synchronization, no header flash, menu restoration

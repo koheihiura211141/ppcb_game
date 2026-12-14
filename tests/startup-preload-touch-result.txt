@@ -1,0 +1,1 @@
+﻿PASS touch OFF hitbox, disclaimer/opening skip, landscape resize, title to menu, sound option integration

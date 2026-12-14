@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/startup.css"><main id="app"></main><script type="module">
+const Native=window.AudioContext;window.audioContexts=[];window.AudioContext=class extends Native{constructor(...args){super(...args);audioContexts.push(this)}createGain(){const g=super.createGain();(this.gains??=[]).push(g);return g;}};
+const {startStartup}=await import('./js/startup.js');const {settings}=await import('./js/settings.js');settings.volume=.4;window.boot=startStartup({onMenu:()=>{}});
+window.measure=async()=>{const v=document.querySelector('video'),ctx=audioContexts.find(c=>c.gains?.length>=2),g=ctx.gains[0],a=ctx.createAnalyser();a.fftSize=2048;g.connect(a);const data=new Float32Array(a.fftSize);let peak=0;for(let n=0;n<100;n++){a.getFloatTimeDomainData(data);for(const x of data)peak=Math.max(peak,Math.abs(x));await new Promise(r=>setTimeout(r,20));}g.disconnect(a);return JSON.stringify({state:ctx.state,volume:settings.volume,muted:v.muted,paused:v.paused,time:v.currentTime,gain:g.gain.value,outputPeak:peak});};
+</script>

@@ -1,0 +1,18 @@
+﻿<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/startup.css"><body class="startup-active"><header class="top" style="background:green">HEADER</header><main id="app">CONTENT</main><footer>FOOTER</footer><pre id="result">RUNNING</pre><script type="module">
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let checks=0;const assert=(ok,label)=>{checks++;if(!ok)throw Error(label)};
+async function until(fn){for(let n=0;n<2500;n++){if(fn())return;await wait(10);}throw Error('timeout '+fn)}
+let release;const gate=new Promise(r=>release=r),decode=Image.prototype.decode,play=HTMLMediaElement.prototype.play;let song;
+Image.prototype.decode=async function(){await decode.call(this);if(this.src.endsWith('/title.png'))await gate;};
+HTMLMediaElement.prototype.play=function(){if(this.tagName==='AUDIO')song=this;return play.call(this);};
+try{
+ const hidden=()=>['header','#app','footer'].every(s=>getComputedStyle(document.querySelector(s)).visibility==='hidden');assert(hidden(),'background hidden before JS initialization');
+ const {startStartup}=await import('./js/startup.js?loading-test');let menus=0;const boot=startStartup({onMenu:()=>menus++});await until(()=>document.querySelector('.startup-art img').style.visibility==='visible');
+ document.querySelector('.startup-on').click();await wait(300);assert(hidden(),'background hidden during sound fade');
+ await until(()=>boot.state==='DISCLAIMER');document.querySelector('.startup').click();await wait(200);assert(hidden(),'background hidden during disclaimer fade');
+ await until(()=>boot.state==='OPENING');document.querySelector('.startup').click();await wait(200);assert(hidden(),'background hidden during video fade');
+ await until(()=>boot.state==='TITLE_INTRO');await wait(200);assert(!document.querySelector('.startup img'),'black screen while title decode is delayed');assert(song.paused&&song.currentTime<.02,'song waits for title image decode');
+ release();await until(()=>boot.state==='TITLE');assert(document.querySelector('.startup img').style.visibility==='visible','title appears fully decoded');
+ document.querySelector('.startup-start').click();await wait(200);assert(hidden(),'background hidden during title fade');await until(()=>menus===1);assert(!hidden(),'background restored at menu');
+ document.querySelector('#result').textContent=`PASS ${checks} loading/fade checks: delayed image decode, song synchronization, no header flash, menu restoration`;
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack;}finally{Image.prototype.decode=decode;HTMLMediaElement.prototype.play=play;release();}
+</script>

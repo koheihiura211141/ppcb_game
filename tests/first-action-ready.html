@@ -1,9 +1,10 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:100%;height:900px;border:0"></iframe><script type="module">
+import {reachMenu} from './startup-helper.js';
 const frame=document.querySelector('iframe'),delay=ms=>new Promise(r=>setTimeout(r,ms));let checks=0;
 const assert=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
 async function until(fn){for(let i=0;i<2000;i++){if(fn())return;await delay(10)}throw Error('timeout')}
 try{
- await until(()=>frame.contentDocument?.querySelector('[data-nav="menu"]'));
+ await reachMenu(frame);
  const w=frame.contentWindow,doc=w.document,app=doc.querySelector('#app'),original=w.Image.prototype.decode;
  let release,calls=0,finished=0;const gate=new Promise(r=>release=r);
  w.Image.prototype.decode=async function(){calls++;await gate;await original.call(this);finished++};

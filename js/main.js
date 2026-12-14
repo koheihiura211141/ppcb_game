@@ -5,6 +5,7 @@ import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
 import {assets,animation,preload,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound} from './audio.js';
+import {startStartup} from './startup.js?v=preload4';
 import {$,fighter} from './ui.js';
 const descriptions=['','まずは気軽に。いろいろな技を試してくる。','チャージをためて、通常攻撃をくり返す。','こちらのチャージを警戒して、ガード多め。','じっくりためて必殺技。追い込まれると戦法が変化。','強攻撃を中心に、力強く攻めてくる。','技ごとの期待評価から、堅実な一手を選ぶ。','8ターン先読みと混合戦略。過去の行動にも適応。'];
 const icons=['⚡','◆','✊','✹','★'],colors=['#ffd34e','#225f9e','#b83a32','#a84b09','#68419b'];
@@ -21,7 +22,7 @@ function arrangeBattleOverlays(){
 }
 mobileBattle.addEventListener('change',arrangeBattleOverlays);
 function show(html,battlePage=false){document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;if(battlePage)arrangeBattleOverlays();window.scrollTo(0,0)}
-function title(){phase='title';show(`<section class="title-art" aria-label="パンパンチャージバトル タイトル画面"><img src="assets/ui/title-screen.png" alt="パンパンチャージバトル" width="1671" height="941" fetchpriority="high"><button class="title-start" data-nav="menu" aria-label="ゲームをはじめる"></button></section>`)}
+function title(){phase='title';startStartup({onMenu:menu,titleOnly:true})}
 function menu(){setCharacter(1);phase='menu';show(`<section class="hero"><div><p class="eyebrow">あの放課後の、読み合いをもう一度。</p><h1>パン、パン。<br>ためて、守って、<br><em>一発逆転。</em></h1><p>おなじみの手遊びが、チャージバトルに。<br>相手の一手を読んで、2ラウンド先取を目指そう。</p><div class="menu"><button class="primary" data-nav="select">対戦をはじめる →</button><button data-nav="help">遊び方</button></div><p class="note" style="margin-top:20px">HP 4 ／ チャージ最大 5 ／ 2本先取</p></div><div class="hero-art">${characterMarkup("idle")}</div></section>`)}
 function select(){phase='select';show(`<div class="section-heading"><h2>どの相手と、勝負する？</h2><button data-nav="title">戻る</button></div><p class="note">7種類のAIから選ぼう。元気少女・眼鏡少年・必殺技少女・ガキ大将・白衣の理論型が、それぞれの戦い方で挑みます。</p><div class="cards">${stages.slice(1).map((n,i)=>`<button class="ai-card" data-ai="${i+1}"><span class="number">0${i+1}</span><span><strong>${n.replace('姉・','')}</strong><small>${descriptions[i+1]}</small></span></button>`).join('')}</div>`)}
 function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="title">タイトルへ</button></section>`)}
@@ -62,7 +63,8 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update()});
 function fatal(e){phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
-try{await preload();title()}catch(e){fatal(e)}
+preload().catch(console.error);
+startStartup({onMenu:menu});
 
 
 

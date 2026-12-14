@@ -1,0 +1,1 @@
+﻿{"state":"running","volume":0.4,"muted":false,"paused":false,"time":2.107535,"gain":0.4000000059604645,"outputPeak":0.1360001415014267}

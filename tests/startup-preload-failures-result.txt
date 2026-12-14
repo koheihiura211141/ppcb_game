@@ -1,0 +1,1 @@
+﻿PASS 2 failure scenarios: real HTTP 404 video/audio and 12s+12s stalled playback reach menu

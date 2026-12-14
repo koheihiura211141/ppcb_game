@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Desktop viewport layout</title>
 <pre id="result">RUNNING</pre><iframe title="Game layout preview" style="border:0"></iframe>
 <script type="module">
+import {reachMenu} from './startup-helper.js';
 const frame=document.querySelector('iframe');
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const mobile=new URLSearchParams(location.search).has('mobile');
@@ -11,7 +12,7 @@ try{
   frame.src='../index.html?layout='+width+'x'+height;
   await new Promise(resolve=>frame.onload=resolve);
   const doc=frame.contentDocument;
-  for(let n=0;n<500&&!doc.querySelector('[data-nav="menu"]');n++)await delay(20);
+  await reachMenu(frame);
   doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();
   doc.querySelector('[data-ai="7"]').click();
   for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(10);

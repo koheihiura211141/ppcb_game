@@ -1,10 +1,9 @@
+import {reachMenu} from './startup-helper.js';
 const frame=document.querySelector('iframe'),output=document.querySelector('pre');const params=new URLSearchParams(location.search);frame.style.width=(Number(params.get('width'))||(params.has('mobile')?390:1280))+'px';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));async function ready(doc){for(let n=0;n<500&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5)}let checks=0;const assert=(x,s)=>{checks++;if(!x)throw Error(s)};
 try{
  for(let n=0;n<500&&!frame.contentDocument?.querySelector("#app");n++)await delay(20);const doc=frame.contentDocument,w=frame.contentWindow;const errors=[];w.addEventListener('error',e=>errors.push(e.message));w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
- for(let n=0;n<200&&!doc.querySelector('[data-nav="menu"]');n++)await delay(20);
- for(let n=0;n<200&&!doc.querySelector('.title-art img')?.naturalWidth;n++)await delay(20);
- assert(doc.querySelector('.title-art img')?.naturalWidth>0,'タイトル画像表示');doc.querySelector('[data-nav="menu"]').click();assert(doc.querySelector('#app').dataset.phase==='menu','開始ボタンからメニューへ');
+ await reachMenu(frame);assert(doc.querySelector('#app').dataset.phase==='menu','startup reaches menu');
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='none';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();await delay(30);
  let completed=0;
  for(let id=1;id<=7;id++){
@@ -19,7 +18,7 @@ try{
    const enabled=[...doc.querySelectorAll('[data-action]:not(:disabled)')];assert(enabled.length>0,'入力受付');const attacks=enabled.filter(b=>+b.dataset.action>=2);const b=attacks.length?attacks.at(-1):enabled[0];b.click();b.click();assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'演出中ロック');
    for(let n=0;n<200&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5);
   }
-  assert(doc.querySelector('[data-next="rematch"]'),'対戦結果まで進行');doc.querySelector('[data-next="rematch"]').click();await ready(doc);assert(doc.querySelector('#hud').textContent.includes('TURN 1'),'再戦リセット');doc.querySelector('[data-nav="title"]').click();
+  assert(doc.querySelector('[data-next="rematch"]'),'対戦結果まで進行');doc.querySelector('[data-next="rematch"]').click();await ready(doc);assert(doc.querySelector('#hud').textContent.includes('TURN 1'),'再戦リセット');doc.querySelector('[data-nav="title"]').click();await reachMenu(frame);
  }
  assert(completed===7,'7AI対戦完了');assert(errors.length===0,'ブラウザエラーなし: '+errors.join());
  doc.querySelector('[data-nav="menu"]')?.click();doc.querySelector('[data-nav="select"]').click();doc.querySelector('[data-ai="1"]').click();await ready(doc);
