@@ -29,7 +29,7 @@ export function mountCharacterSelect(root,{onStart,onBack}){
  function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);}
  function draw(){
   if(!selected){detail.innerHTML='<div class="selection-empty"><h2>だれと たいせんする？</h2><p>すきなキャラクターを<br>えらんでね！</p></div>';return;}
-  detail.innerHTML=`<div class="selection-profile"><figure><img src="${selected.image}" alt="${selected.name}"><figcaption>${selected.name}</figcaption></figure><div class="selection-tactics"><h2>せんぽう</h2><p>${selected.tactics.replaceAll('\n','<br>')}</p></div></div><div class="selection-confirm"><p>このキャラと<br>たいせんしますか？</p><div class="selection-answers"><button type="button" class="selection-yes">はい</button><button type="button" class="selection-no">いいえ</button></div></div>`;
+  detail.innerHTML=`<div class="selection-profile"><figure><img src="${selected.image}" alt="${selected.name}"><figcaption>${selected.name}</figcaption></figure><div class="selection-tactics"><h2>とくちょう</h2><p>${selected.tactics.replaceAll('\n','<br>')}</p></div></div><div class="selection-confirm"><p>このキャラと<br>たいせんしますか？</p><div class="selection-answers"><button type="button" class="selection-yes">はい</button><button type="button" class="selection-no">いいえ</button></div></div>`;
  }
  function choose(c){selected=c;cards.forEach(b=>{const active=Number(b.dataset.character)===c?.id;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});draw();detail.getAnimations().forEach(a=>a.cancel());if(!reduced)detail.animate([{opacity:0},{opacity:1}],{duration:180});}
  screen.addEventListener('click',e=>{

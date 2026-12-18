@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:1100px;height:850px"></iframe><script type="module">
+import {reachMenu} from './startup-helper.js';
+const frame=document.querySelector('iframe'),pause=ms=>new Promise(r=>setTimeout(r,ms));
+const wait=async fn=>{for(let i=0;i<600;i++){if(fn())return;await pause(50)}throw Error('timeout')};
+try{
+ await reachMenu(frame);const doc=frame.contentDocument;
+ doc.querySelector('[data-menu="story"]').click();await wait(()=>doc.querySelector('[data-nav="normal"]'));doc.querySelector('[data-nav="normal"]').click();
+ await wait(()=>doc.querySelector('.dialogue-scene'));
+ if(doc.querySelector('.dialogue-name').textContent!=='ジンタ')throw Error('sample not shown');
+ doc.querySelector('.dialogue-controls button').click();await wait(()=>doc.querySelector('#app').dataset.phase==='play');
+ if(doc.body.classList.contains('dialogue-screen')||doc.querySelector('.dialogue-scene'))throw Error('dialogue cleanup failed');
+ doc.querySelector('[data-nav="title"]').click();await reachMenu(frame);
+ doc.querySelector('[data-menu="story"]').click();await wait(()=>doc.querySelector('[data-nav="roguelite"]'));doc.querySelector('[data-nav="roguelite"]').click();
+ await wait(()=>doc.querySelector('.dialogue-scene'));doc.querySelector('.dialogue-controls button').click();
+ await wait(()=>doc.querySelector('#app').dataset.phase==='play');
+ if(JSON.parse(frame.contentWindow.localStorage.getItem('panpan-settings')).sound!==false)throw Error('sound changed');
+ document.querySelector('#result').textContent='PASS: normal and roguelite → sample dialogue → skip → battle; cleanup and sound preserved';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>

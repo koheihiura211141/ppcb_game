@@ -138,3 +138,5 @@ Node.jsとChromeがある環境では `npm test` でも実行可能です（8080
 - 拍手は少年と同じ `[0,1,2,3,4,0]` の6コマ×2回、通常90ms/コマ、5コマ目に効果音。高速・演出なし・入力ロックも共通処理です。少女の笑顔・閉じ目オーバーレイはありません。
 - `tests/theorist.html`：7AI割り当て、12ポーズ、高解像度、12フレーム順序、顔と背景固定、無表情、待機復帰、演出なしを検証。`tests/turn-order.html?ai=6` で少女の実対戦の拍手→選択→結果→次ターンを確認。少年の既存拍手、背景、PC1280px／スマホ390pxの7AI対戦・再戦もPASS。
 - 確認画面：`tests/theorist-gallery.html`。画像：`previews/theorist-neutral-gallery.png`。検証結果：`tests/theorist-result.txt`。
+
+会話シーン・背景・立ち絵の編集方法は [会話データ編集README](data/story/README.md) を参照してください。

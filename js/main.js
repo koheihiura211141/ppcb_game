@@ -1,3 +1,4 @@
+import {loadStory,mountDialogue} from './dialogue.js';
 import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.js';
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {whenBattleResumed} from './battle-pause.js';
@@ -49,13 +50,47 @@ function arrangeBattleOverlays(){
 }
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
-function show(html,battlePage=false){resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function title(){phase='title';startStartup({onMenu:menu,titleOnly:true})}
-function menu(){tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
+function title(){storyRun=null;storyRequest++;phase='title';startStartup({onMenu:menu,titleOnly:true})}
+function menu(){storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){phase='story';show(`<section class="help"><h1>ストーリー</h1><div class="menu"><button data-nav="normal">通常モード</button><button data-nav="roguelite">ローグライトモード</button><button data-nav="menu">もどる</button></div></section>`)}
-function storyMode(mode){phase='story-mode';show(`<section class="help"><h1>${mode}</h1><p>このモードは準備中です。</p><button data-nav="story">もどる</button></section>`)}
+let disposeDialogue,storyRun=null,storyData,storyRequest=0;
+async function playStoryScene(sceneId,next){
+ const request=++storyRequest;
+ try{
+  storyData??=await loadStory();if(request!==storyRequest)return;
+  const scene=storyData.scenes[sceneId??storyData.prologue];
+  if(!scene?.dialogues?.some(d=>d.text)){next();return}
+  phase='dialogue';show('');
+  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()});
+ }catch(error){fatal(error)}
+}
+async function storyMode(mode){
+ tutorial=null;storyRun={mode,index:0};
+ await playStoryScene(null,storyBeforeBattle);
+}
+function storyBeforeBattle(){
+ if(!storyRun)return;
+ const stage=storyData.stages[storyRun.index];
+ playStoryScene(stage.before,()=>start(stage.opponent));
+}
+function storyAfterBattle(won){
+ if(!storyRun)return;const stage=storyData.stages[storyRun.index];
+ playStoryScene(won?stage.win:stage.lose,()=>{
+  if(!won){phase='story-result';show('<section class="help"><h1>もう一度挑戦しよう</h1><button data-story="retry">再挑戦</button><button data-nav="menu">メニューへ</button></section>');return}
+  const next=()=>{if(++storyRun.index<storyData.stages.length)storyBeforeBattle();else playStoryScene(storyData.endingBefore,()=>playStoryScene(storyData.ending,storyEnding))};
+  if(storyRun.mode==='ローグライトモード'&&storyRun.index<storyData.stages.length-1){
+   const run=storyRun;let resumed=false;const resume=()=>{if(resumed||storyRun!==run)return;resumed=true;next()};
+   const event=new CustomEvent('panpan-story-reward',{cancelable:true,detail:{stage:storyRun.index+1,resume}});
+   if(!window.dispatchEvent(event))return;
+   phase='story-reward';show('<section class="help"><h1>対戦クリア！</h1><p>報酬選択機能は準備中です。</p><button data-story="continue">次の対戦へ</button><button data-nav="menu">メニューへ</button></section>');
+   document.querySelector('[data-story="continue"]').onclick=resume;
+  }else next();
+ });
+}
+function storyEnding(){phase='story-ending';show('<section class="help"><h1>全対戦クリア！</h1><button data-nav="menu">メニューへ</button></section>')}
 function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><button data-nav="menu">もどる</button></section>`)}
-async function select(){
+async function select(){storyRun=null;
  const request=++selectionRequest;
  try{
   await preloadSelectionImages();
@@ -190,9 +225,9 @@ async function act(a){if(isRulebookOpen())return;if(phase!=='play'||!legal(s[1])
 function resultScreen(v,finished){if(tutorial){
  if(finished){tutorial.complete({outcome:v,finished});phase='tutorial-after';update();tutorialMessage(v===1?'正良ジンタに勝利！ 2本先取で対戦の勝利です。':'実践バトル終了。下のボタンから実践を再挑戦できます。',true);return}
  phase='tutorial-round';update();tutorialMessage(v===0?'引き分け。同じラウンドをやり直します。':'ラウンド終了。現在 '+score[0]+' 対 '+score[1]+'。次はHP4・チャージ0からです。',true);return;
- }const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
+ }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isRulebookOpen())return;
- if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
+ if(b.dataset.story==='retry'){storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
  if(b.dataset.tutorial==='exit'){menu();return}
  if(b.dataset.tutorial==='previous'){tutorialPrevious();return}
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}
@@ -203,7 +238,7 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update();if(phase==='settings')menu()});
-function fatal(e){phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
+function fatal(e){disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
 preload().catch(console.error);
 preloadRoundCutins().catch(console.error);
 startStartup({onMenu:menu});

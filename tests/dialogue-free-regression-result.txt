@@ -1,0 +1,1 @@
+﻿PASS: real menu → selection → back → selection → Jinta battle command phase; selection styles removed.
