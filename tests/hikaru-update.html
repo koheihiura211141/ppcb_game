@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-background.css">
+<style>body{background:#dce7ed}#gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.character{width:300px;height:225px}section{background:#fff8;border-radius:12px}p{margin:4px 12px}</style>
+<pre id="result">RUNNING</pre><div id="gallery"></div><div class="arena"></div>
+<script type="module">
+import {assets,setCharacter,prepareSprites,characterMarkup,renderFrame,clap,pose} from './js/animation.js';
+import {settings} from './js/settings.js';
+try{
+ const assert=(ok,message)=>{if(!ok)throw Error(message)};
+ setCharacter(2);settings.sound=false;settings.speed='fast';await prepareSprites();
+ assert(assets.label==='日向ヒカル','Hikaru mapping');
+ assert(Object.keys(assets.poses).length===12,'12 battle poses');
+ for(const [name,frame] of Object.entries(assets.poses)){
+  assert(frame.sheet===(name==='idle'?'idleVideo':'poses')&&frame.offsetY===undefined,'new pose without legacy offsets: '+name);
+  gallery.insertAdjacentHTML('beforeend',`<section><p>${name}</p>${characterMarkup(name)}</section>`);
+ }
+ assert(new Set(assets.clap.frames.map(f=>f.cell)).size===6,'six video cels');
+ for(const frame of assets.clap.frames){
+  const section=document.createElement('section');section.innerHTML=`<p>clap ${frame.cell+1}</p>${characterMarkup()}`;
+  gallery.append(section);renderFrame(frame,section.querySelector('.character'));
+ }
+ document.querySelector('.arena').innerHTML=characterMarkup('idle','boy');
+ await clap();pose('charge');assert(document.querySelector('#boy').dataset.fullClap==='false','restore poses after clap');
+ document.querySelector('#result').textContent='PASS: Hikaru 12 replacement poses, six video cels, clap and pose restoration';
+}catch(e){document.querySelector('#result').textContent='FAIL: '+e.stack}
+</script>

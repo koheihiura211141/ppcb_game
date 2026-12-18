@@ -1,0 +1,1 @@
+﻿PASS: all seven AI mappings, 12 poses each, image preload, two clap cycles per character

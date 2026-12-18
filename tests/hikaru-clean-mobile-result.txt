@@ -1,0 +1,2 @@
+﻿FAIL TypeError: Cannot read properties of null (reading 'click')
+    at http://localhost:8080/tests/ui-tests.js:10:91

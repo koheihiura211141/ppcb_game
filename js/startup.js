@@ -16,7 +16,7 @@ function prepareImage(name){
   const done=ok=>{if(finished)return;finished=true;clearTimeout(timeout);img.onload=img.onerror=null;img.style.visibility=ok?'visible':'hidden';resolve(ok);};
   const timeout=setTimeout(()=>done(false),STARTUP_CONFIG.mediaTimeoutMs);
   img.onload=()=>img.decode().then(()=>done(true),()=>done(false));img.onerror=()=>done(false);
-  img.src=base+name;
+  img.src=base+name+(name==='title.png'?'?v=9918':'');
  });
  preparedImages.set(name,asset);return asset;
 }
@@ -29,7 +29,7 @@ export function startStartup({onMenu,titleOnly=false}){
  background.forEach(([el])=>el.inert=true);
  document.body.append(root);document.body.classList.add('startup-active');
  const video=document.createElement('video'),theme=document.createElement('audio');
- video.src=base+'opening-cutin-full.mp4?v=audio2';theme.src=base+'theme.mp3';video.preload=theme.preload='auto';
+ video.src=base+'opening-cutin-full.mp4?v=9919';theme.src=base+'theme.mp3';video.preload=theme.preload='auto';
  video.playsInline=true;video.setAttribute('webkit-playsinline','');video.disablePictureInPicture=true;video.controls=false;theme.loop=true;
  let state,locked=false,disposed=false,timers=[],frames=[],listeners=[],gain=1,lastProgress=performance.now(),lastTime=-1;
  const preparations=[];

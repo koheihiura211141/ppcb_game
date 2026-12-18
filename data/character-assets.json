@@ -391,152 +391,102 @@
                                                     "fullFrames":  true
                                                 }
                                    },
-                       "sporty":  {
-                                      "label":  "通常攻撃型の元気少女",
-                                      "kind":  "sporty",
-                                      "sheets":  {
-                                                     "poses":  {
-                                                                   "columns":  3,
-                                                                   "rows":  4,
-                                                                   "image":  "assets/characters/sporty/poses.png"
-                                                               },
-                                                     "clap1":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_01-full-v3.png",
-                                                                   "transform":  [
-                                                                                     1.09,
-                                                                                     -4.5,
-                                                                                     -3.9
-                                                                                 ]
-                                                               },
-                                                     "clap2":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_02-full-v3.png",
-                                                                   "transform":  [
-                                                                                     1.09,
-                                                                                     -4.5,
-                                                                                     -3.9
-                                                                                 ]
-                                                               },
-                                                     "clap3":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_03-full-v3.png",
-                                                                   "transform":  [
-                                                                                     1.09,
-                                                                                     -4.5,
-                                                                                     -3.9
-                                                                                 ]
-                                                               },
-                                                     "clap4":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_04.png"
-                                                               },
-                                                     "clap5":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_05.png"
-                                                               },
-                                                     "clap6":  {
-                                                                   "columns":  1,
-                                                                   "rows":  1,
-                                                                   "image":  "assets/characters/sporty/clap_06.png"
-                                                               }
-                                                 },
-                                      "poses":  {
-                                                    "idle":  {
-                                                                 "sheet":  "clap1",
-                                                                 "cell":  0
-                                                             },
-                                                    "clap":  {
+                       "sporty": {
+                           "label":  "日向ヒカル",
+                           "kind":  "sporty",
+                           "sheets":  {"idleVideo":{"columns":1,"rows":1,"image":"assets/characters/sporty/update-v2/idle-video-last-v4.png"},
+                                          "poses":  {
+                                                        "columns":  3,
+                                                        "rows":  4,
+                                                        "image":  "assets/characters/sporty/update-v2/poses.png"
+                                                    },
+                                          "clap":  {
+                                                       "columns":  3,
+                                                       "rows":  2,
+                                                       "image":  "assets/characters/sporty/update-v2/clap-clean-v4.png"
+                                                   }
+                                      },
+                           "poses":  {
+                                         "idle":  {
+                                                      "sheet":  "idleVideo",
+                                                      "cell":  0
+                                                  },
+                                         "clap":  {
+                                                      "sheet":  "poses",
+                                                      "cell":  1
+                                                  },
+                                         "charge":  {
+                                                        "sheet":  "poses",
+                                                        "cell":  2
+                                                    },
+                                         "guard":  {
+                                                       "sheet":  "poses",
+                                                       "cell":  3
+                                                   },
+                                         "attack":  {
+                                                        "sheet":  "poses",
+                                                        "cell":  4
+                                                    },
+                                         "heavy-attack":  {
+                                                              "sheet":  "poses",
+                                                              "cell":  5
+                                                          },
+                                         "special":  {
+                                                         "sheet":  "poses",
+                                                         "cell":  6
+                                                     },
+                                         "victory":  {
+                                                         "sheet":  "poses",
+                                                         "cell":  7
+                                                     },
+                                         "defeat":  {
+                                                        "sheet":  "poses",
+                                                        "cell":  8
+                                                    },
+                                         "damage-small":  {
+                                                              "sheet":  "poses",
+                                                              "cell":  9
+                                                          },
+                                         "damage-large":  {
+                                                              "sheet":  "poses",
+                                                              "cell":  10
+                                                          },
+                                         "damage-critical":  {
                                                                  "sheet":  "poses",
-                                                                 "cell":  1,
-                                                                 "offsetY":  0.78125
-                                                             },
-                                                    "charge":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  2
-                                                               },
-                                                    "guard":  {
-                                                                  "sheet":  "poses",
-                                                                  "cell":  3,
-                                                                  "offsetY":  5.46875
-                                                              },
-                                                    "attack":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  4,
-                                                                   "offsetY":  5.46875
-                                                               },
-                                                    "heavy-attack":  {
-                                                                         "sheet":  "poses",
-                                                                         "cell":  5,
-                                                                         "offsetY":  4.6875
-                                                                     },
-                                                    "special":  {
-                                                                    "sheet":  "poses",
-                                                                    "cell":  6,
-                                                                    "offsetY":  4.427083
-                                                                },
-                                                    "victory":  {
-                                                                    "sheet":  "poses",
-                                                                    "cell":  7,
-                                                                    "offsetY":  4.427083
-                                                                },
-                                                    "defeat":  {
-                                                                   "sheet":  "poses",
-                                                                   "cell":  8,
-                                                                   "offsetY":  4.427083
-                                                               },
-                                                    "damage-small":  {
-                                                                         "sheet":  "poses",
-                                                                         "cell":  9,
-                                                                         "offsetY":  2.864583
-                                                                     },
-                                                    "damage-large":  {
-                                                                         "sheet":  "poses",
-                                                                         "cell":  10,
-                                                                         "offsetY":  2.864583
-                                                                     },
-                                                    "damage-critical":  {
-                                                                            "sheet":  "poses",
-                                                                            "cell":  11,
-                                                                            "offsetY":  2.994792
-                                                                        }
-                                                },
-                                      "clap":  {
-                                                   "frames":  [
-                                                                  {
-                                                                      "sheet":  "clap1",
-                                                                      "cell":  0
-                                                                  },
-                                                                  {
-                                                                      "sheet":  "clap1",
-                                                                      "cell":  0
-                                                                  },
-                                                                  {
-                                                                      "sheet":  "clap3",
-                                                                      "cell":  0
-                                                                  },
-                                                                  {
-                                                                      "sheet":  "clap3",
-                                                                      "cell":  0
-                                                                  },
-                                                                  {
-                                                                      "sheet":  "clap2",
-                                                                      "cell":  0
-                                                                  },
-                                                                  {
-                                                                      "sheet":  "clap1",
-                                                                      "cell":  0
-                                                                  }
-                                                              ],
-                                                   "lockedLayers":  true,
-                                                   "fullFrames":  true
-                                               }
-                                  },
+                                                                 "cell":  11
+                                                             }
+                                     },
+                           "clap":  {
+                                        "frames":  [
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  0
+                                                       },
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  1
+                                                       },
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  2
+                                                       },
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  3
+                                                       },
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  4
+                                                       },
+                                                       {
+                                                           "sheet":  "clap",
+                                                           "cell":  5
+                                                       }
+                                                   ],
+                                        "lockedLayers":  true,
+                                        "fullFrames":  true
+                                    }
+                       },
                        "specialist":  {
                                           "label":  "必殺技型の少女",
                                           "kind":  "specialist",
