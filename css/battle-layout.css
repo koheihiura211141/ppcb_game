@@ -175,3 +175,6 @@ main.battle-page{max-width:1480px}
 /* Keep battle navigation together at the right of the heading. */
 .battle-navigation{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
 .battle-navigation .settings-shortcut{margin:0}
+/* Absolute overlay stays inside the arena border and above the character. */
+.battle-stage .arena{--round-cutin-bottom:0px}
+.battle-stage .arena .round-cutin{position:absolute;left:0;bottom:var(--round-cutin-bottom);width:100%;height:auto;aspect-ratio:6/1;max-width:none;z-index:3;pointer-events:none;transform:translateX(-100%);will-change:transform}

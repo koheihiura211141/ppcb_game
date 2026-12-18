@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/battle-layout.css"><pre id="result">RUNNING</pre><div class="battle-stage" style="width:600px"><div class="arena" style="height:450px"></div></div><script type="module">
+import {playRoundCutin,preloadRoundCutins,resetRoundCutin} from '../js/round-cutin.js';
+const arena=document.querySelector('.arena');let checks=0;
+const assert=(v,m)=>{checks++;if(!v)throw Error(m)},delay=ms=>new Promise(r=>setTimeout(r,ms));
+try{
+await preloadRoundCutins();
+for(const round of [1,2,3]){
+arena.parentElement.style.width=round===2?'320px':'600px';
+const start=performance.now(),done=playRoundCutin(arena,round);await delay(100);
+const img=arena.querySelector('img');assert(img?.src.endsWith(`round${round}.png`),'round asset '+round);
+assert(await playRoundCutin(arena,round)===false,'duplicate blocked');
+const a=img.getAnimations()[0];a.pause();a.currentTime=700;
+const rect=img.getBoundingClientRect(),parent=arena.getBoundingClientRect();
+assert(Math.abs(rect.width/rect.height-6)<.01,'aspect');assert(Math.abs(rect.bottom-(parent.bottom-arena.clientTop))<2,'bottom alignment');
+assert(Math.abs(new DOMMatrix(getComputedStyle(img).transform).m41)<1,'stationary hold');
+a.currentTime=100;a.play();assert(await done,'completed');
+assert(performance.now()-start>=1400,'full duration');assert(!arena.querySelector('img'),'removed');
+}
+const cancelled=playRoundCutin(arena,1);await delay(100);resetRoundCutin();assert(await cancelled===false,'cancel stops continuation');
+assert(!arena.querySelector('img'),'reset removes overlay');assert(await playRoundCutin(arena,1),'replay after reset');
+document.querySelector('#result').textContent='PASS '+checks+' checks';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>

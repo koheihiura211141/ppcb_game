@@ -1,3 +1,4 @@
+import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.js';
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {whenBattleResumed} from './battle-pause.js';
 import {Tutorial} from './tutorial.js';
@@ -48,7 +49,7 @@ function arrangeBattleOverlays(){
 }
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
-function show(html,battlePage=false){const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
+function show(html,battlePage=false){resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
 function title(){phase='title';startStartup({onMenu:menu,titleOnly:true})}
 function menu(){tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){phase='story';show(`<section class="help"><h1>ストーリー</h1><div class="menu"><button data-nav="normal">通常モード</button><button data-nav="roguelite">ローグライトモード</button><button data-nav="menu">もどる</button></div></section>`)}
@@ -73,12 +74,17 @@ async function beginTurn(){
  await prepareSprites();await whenBattleResumed();await clap();await whenBattleResumed();
  pose('idle');phase='play';$('app').dataset.turnStage='command';$('callout').textContent='コマンドを選ぼう！';update();
 }
+async function beginRound(){
+ phase='round-cutin';$('app').dataset.turnStage='round-cutin';
+ pose('idle');$('callout').textContent='';update();
+ if(await playRoundCutin(document.querySelector('.battle-stage .arena'),round))await beginTurn();
+}
 async function start(n=id){
  id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
-  await prepareSprites();
-  phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginTurn();
+  await Promise.all([prepareSprites(),...(tutorial?[]:[preloadRoundCutins()])]);
+  phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }
 async function startTutorial(){tutorial=new Tutorial();await start(1)}
@@ -194,11 +200,12 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='tutorial-round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal);tutorialMessage('自由にコマンドを選んで、2本先取を目指そう。');return}
  if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);return}
  tutorialNext().catch(fatal);return}return}
- if(phase==='loading'||phase==='animating'||phase==='clapping')return;if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal)}});
+ if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update();if(phase==='settings')menu()});
 function fatal(e){phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
 preload().catch(console.error);
+preloadRoundCutins().catch(console.error);
 startStartup({onMenu:menu});
 
 
