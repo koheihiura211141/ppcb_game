@@ -2,3 +2,9 @@
 tests/*.log
 tests/dom.html
 panpan-charge-battle-test-v1.3.zip
+.apk-tools/
+*.jks
+*.keystore
+*.apk
+*.apk.idsig
+/ppcb-pwa.zip

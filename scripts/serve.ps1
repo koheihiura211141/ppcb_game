@@ -12,7 +12,7 @@ try { while ($listener.IsListening) {
   $file=[IO.Path]::GetFullPath((Join-Path $root $relative))
   if (!$file.StartsWith($root+[IO.Path]::DirectorySeparatorChar)) {throw 'Invalid path'}
   $bytes=[IO.File]::ReadAllBytes($file)
-  $types=@{'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.json'='application/json';'.css'='text/css';'.webp'='image/webp';'.svg'='image/svg+xml';'.png'='image/png';'.mp4'='video/mp4';'.mp3'='audio/mpeg'}
+  $types=@{'.webmanifest'='application/manifest+json';'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.json'='application/json';'.css'='text/css';'.webp'='image/webp';'.svg'='image/svg+xml';'.png'='image/png';'.mp4'='video/mp4';'.mp3'='audio/mpeg'}
   $context.Response.ContentType=$types[[IO.Path]::GetExtension($file)]
     $context.Response.Headers.Add('Accept-Ranges','bytes')
   $start=0L; $end=$bytes.LongLength-1

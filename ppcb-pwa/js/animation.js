@@ -1,0 +1,102 @@
+import {battleDelay,whenBattleResumed} from './battle-pause.js';
+
+import {settings} from './settings.js';
+import {sound} from './audio.js';
+export const animation=await fetch(new URL('../data/animation-config.json',import.meta.url)).then(r=>r.json());
+export const manifest=await fetch(new URL('../data/character-assets.json',import.meta.url)).then(r=>r.json());
+export let assets=manifest.characters.boy;
+export function setCharacter(id){const name=manifest.aiCharacterMap[id];if(!manifest.characters[name])throw Error('未登録キャラクター: '+name);assets=manifest.characters[name]}
+const battleBackgrounds={'guard':'guard','charge':'charge','attack':'attack','heavy-attack':'strong-attack','special':'special','damage-small':'damage','damage-large':'damage','damage-critical':'damage'};
+// The authored alpha matte follows the original atlas exactly. No color keys or
+// hand-traced clipping: the displayed character RGB still comes from the original.
+let chargeMaskReady;
+// Keep the active opponent's decoded images alive until the opponent changes.
+// Download completion alone does not guarantee a first CSS paint is ready.
+let preparedAssets,preparedImages=[],preparedReady;
+export function prepareSprites(){
+ if(preparedAssets===assets)return preparedReady;
+ preparedAssets=assets;
+ const selected=assets;
+ preparedReady=(async()=>{
+  const mask=await loadChargeMask();
+  const paths=[...new Set(['assets/backgrounds/bg-classroom.png',mask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(selected.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean)),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];
+  const images=paths.map(src=>{const image=new Image();image.src=src;return image});
+  if(preparedAssets===selected)preparedImages=images;
+  await Promise.all(images.map(image=>image.decode()));
+  if(preparedAssets===selected)await warmBattlePaint();
+ })();
+ return preparedReady;
+}
+// Image.decode() does not prepare CSS masks, scaled atlases or compositing.
+// Paint each authored pose at battle size before enabling the first turn.
+async function warmBattlePaint(){
+ const selected=assets;
+ const arena=document.createElement('div');
+ arena.className='arena';arena.dataset.spriteWarmup='true';
+ arena.setAttribute('aria-hidden','true');arena.inert=true;
+ arena.style.cssText='position:fixed;top:0;left:0;pointer-events:none;opacity:0.001;z-index:2147483647;margin:0';
+ arena.innerHTML=characterMarkup();document.body.append(arena);
+ const character=arena.querySelector('.character');
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ try{
+  for(const [name,frame] of Object.entries(selected.poses)){
+   if(assets!==selected)return;
+   renderFrame(frame,character);character.dataset.pose=name;backgroundPose(name,character);
+   // Warm the static resources without running action animations.
+   arena.querySelector('.battle-background').dataset.motion='false';
+   await paint();
+  }
+  character.dataset.pose='clap';backgroundPose('clap',character);
+  for(let i=0;i<selected.clap.frames.length;i++){
+   if(assets!==selected)return;
+   if(selected.clap.lockedLayers)renderLockedClap(i,character);
+   else renderFrame(selected.clap.frames[i],character);
+   await paint();
+  }
+ }finally{arena.remove()}
+}
+// Some existing static servers send SVG as application/octet-stream. Decode
+// the fetched document with its explicit image type, shared by CSS and preload.
+function loadChargeMask(){return chargeMaskReady??=(async()=>{
+ const response=await fetch(new URL('../assets/characters/boy/aligned/charge-repair-mask.svg',import.meta.url));
+ if(!response.ok)throw Error('チャージ補修マスクを読み込めません: '+response.status);
+ const url=URL.createObjectURL(new Blob([await response.text()],{type:'image/svg+xml'}));
+ document.documentElement.style.setProperty('--charge-repair-mask',`url("${url}")`);
+ return url;
+})()}
+export async function preload(){const chargeMask=await loadChargeMask();const paths=[...new Set(['assets/backgrounds/bg-classroom.png',chargeMask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(manifest.characters).flatMap(a=>Object.values(a.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean))),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];await Promise.all(paths.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=resolve;i.onerror=()=>reject(Error('画像を読み込めません: '+src));i.src=src})));await prepareSprites();}
+function backgroundPose(name,el){
+ const arena=el.closest('.arena');if(!arena)return;
+ let layer=arena.querySelector('.battle-background');
+ if(!layer){layer=document.createElement('div');layer.className='battle-background';layer.setAttribute('aria-hidden','true');arena.prepend(layer)}
+ // Replacing the visual layers restarts even consecutive identical actions.
+ layer.replaceChildren();arena.dataset.backgroundPose=name;
+ if(!battleBackgrounds[name])return;
+ const image=document.createElement('div'),energy=document.createElement('div');
+ image.className='battle-background-image';image.style.backgroundImage=`url("assets/backgrounds/bg-${battleBackgrounds[name]}.webp")`;
+ energy.className='battle-background-energy';layer.append(image,energy);
+ layer.dataset.motion=String(settings.motion&&settings.speed!=='none');
+ layer.style.setProperty('--background-duration',`${(name.startsWith('damage-')?animation.damageMs:animation.revealMs)*(settings.speed==='fast'?animation.fastMultiplier:1)}ms`);
+}
+export const wait=ms=>battleDelay(settings.speed==='none'?0:ms*(settings.speed==='fast'?animation.fastMultiplier:1));
+function clapLayers(){return assets.clap.lockedLayers?assets.clap.frames.map((frame,i)=>`<div class="sprite-clap-frame" data-clap-index="${i}" aria-hidden="true" style="${spriteStyle(frame)}"></div>`).join(''):''}
+function renderLockedClap(index,element){
+ if(!element)return;
+ element.dataset.lockedClap='true';element.dataset.fullClap=String(!!assets.clap.fullFrames);
+ element.querySelector('.sprite-base').style.cssText=spriteStyle(assets.poses.idle);
+ element.querySelector('.sprite-hands').hidden=true;
+ element.querySelector('.sprite-eyes').hidden=true;
+ element.querySelectorAll('.sprite-clap-frame').forEach((layer,i)=>{layer.style.visibility=i===index?'visible':'hidden'});
+ const frame=assets.clap.frames[index];element.dataset.frame=`${frame.sheet}:${frame.cell}`;
+}
+function spriteStyle(frame){
+ const sheet=assets.sheets[frame.sheet],x=frame.cell%sheet.columns,y=Math.floor(frame.cell/sheet.columns),scale=sheet.scale||1,position=sheet.position||[sheet.columns===1?0:100*x/(sheet.columns-1),sheet.rows===1?0:100*y/(sheet.rows-1)];
+ // Percentage offsets align authored sprite registration at every viewport size.
+ // A sheet offset keeps the idle pose and all clap cels on the same baseline.
+ const offsetX=frame.offsetX??sheet.offsetX??0,offsetY=frame.offsetY??sheet.offsetY??0,transform=sheet.transform||[1,0,0];
+ return `transform-origin:0 0;transform:${sheet.transform||offsetX||offsetY?`translate(${transform[1]+offsetX}%,${transform[2]+offsetY}%) scale(${transform[0]})`:"none"};--character-matte:${sheet.matte?`url('${new URL(sheet.matte,document.baseURI).href}')`:'none'};--character-matte-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;--character-matte-position:${position[0]}% ${position[1]}%;background-image:url('${sheet.image}');background-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;background-position:${position[0]}% ${position[1]}%`;
+}
+export function characterMarkup(name='idle',id=''){return `<div ${id?`id="${id}"`:''} class="character" role="img" aria-label="${assets.label||'赤い帽子の対戦相手の少年'}" data-character="${assets.kind||'boy'}" data-pose="${name}" data-expression="normal"><div class="sprite-charge-cleanup" aria-hidden="true"></div><div class="sprite-base" style="${spriteStyle(assets.poses[name])}"></div>${clapLayers()}<div class="sprite-hands" hidden></div><div class="sprite-eyes" hidden></div></div>`;}
+export function renderFrame(frame,element=document.querySelector('#boy')){if(!element)return;element.dataset.lockedClap='false';element.dataset.fullClap='false';element.querySelectorAll('.sprite-clap-frame').forEach(n=>n.style.visibility='hidden');element.dataset.movingHands=String(!!frame.handsOnly&&frame.cell!==0);const base=element.querySelector('.sprite-base'),hands=element.querySelector('.sprite-hands');if(frame.handsOnly){base.style.cssText=spriteStyle(assets.poses.idle);hands.style.cssText=spriteStyle(frame);hands.hidden=frame.cell===0}else{base.style.cssText=spriteStyle(frame);hands.hidden=true}const eyes=element.querySelector(".sprite-eyes"),smile=frame.handsOnly&&assets.clap.expression;if(eyes){eyes.hidden=!smile;if(smile)eyes.style.cssText=spriteStyle(assets.clap.expression)}element.dataset.expression=smile?"smile":"normal";element.dataset.frame=`${frame.sheet}:${frame.cell}`;}
+export function pose(name){const el=document.querySelector('#boy');if(!el)return;renderFrame(assets.poses[name],el);el.dataset.pose=name;backgroundPose(name,el);}
+export async function clap(){await whenBattleResumed();const el=document.querySelector('#boy');if(!el)return;el.dataset.pose='clap';backgroundPose('clap',el);if(settings.speed==='none')return;for(let n=0;n<animation.repetitions;n++)for(let i=0;i<assets.clap.frames.length;i++){if(assets.clap.lockedLayers)renderLockedClap(i,el);else renderFrame(assets.clap.frames[i],el);if(i+1===animation.contactFrame)sound();await wait(animation.frameDurationMs)}}

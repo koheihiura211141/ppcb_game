@@ -1,0 +1,242 @@
+{
+    "prologue":  "prologue",
+    "endingBefore":  "ending_before",
+    "stages":  [
+                   {
+                       "lose":  "stage01_lose",
+                       "before":  "stage01_before",
+                       "name":  "正良ジンタ",
+                       "opponent":  1,
+                       "win":  "stage01_win"
+                   },
+                   {
+                       "lose":  "stage02_lose",
+                       "before":  "stage02_before",
+                       "name":  "日向ヒカル",
+                       "opponent":  2,
+                       "win":  "stage02_win"
+                   },
+                   {
+                       "lose":  "stage03_lose",
+                       "before":  "stage03_before",
+                       "name":  "藤本シゲオ",
+                       "opponent":  3,
+                       "win":  "stage03_win"
+                   },
+                   {
+                       "lose":  "stage04_lose",
+                       "before":  "stage04_before",
+                       "name":  "瀬村ツキコ",
+                       "opponent":  4,
+                       "win":  "stage04_win"
+                   },
+                   {
+                       "lose":  "stage05_lose",
+                       "before":  "stage05_before",
+                       "name":  "柴山タケシ",
+                       "opponent":  5,
+                       "win":  "stage05_win"
+                   },
+                   {
+                       "lose":  "stage06_lose",
+                       "before":  "stage06_before",
+                       "name":  "白原クリス",
+                       "opponent":  6,
+                       "win":  "stage06_win"
+                   },
+                   {
+                       "lose":  "stage07_lose",
+                       "before":  "stage07_before",
+                       "name":  "姉",
+                       "opponent":  7,
+                       "win":  "stage07_win"
+                   }
+               ],
+    "scenes":  {
+                   "prologue":  {
+                                    "dialogues":  [
+                                                      {
+                                                          "text":  "なあ、昼休みだし、\nパンパンチャージバトルしようぜ！",
+                                                          "activeSpeaker":  null,
+                                                          "speaker":  "ジンタ",
+                                                          "right":  null,
+                                                          "left":  null,
+                                                          "center":  null
+                                                      },
+                                                      {
+                                                          "text":  "いいよ！　やろう！",
+                                                          "speaker":  "守"
+                                                      },
+                                                      {
+                                                          "text":  "よーし、ぜったい負けないからな！",
+                                                          "speaker":  "ジンタ"
+                                                      }
+                                                  ],
+                                    "sceneId":  "prologue",
+                                    "background":  "classroom_day",
+                                    "characterMs":  35
+                                },
+                   "stage01_before":  {
+                                          "sceneId":  "stage01_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage01_win":  {
+                                       "sceneId":  "stage01_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage01_lose":  {
+                                        "sceneId":  "stage01_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage02_before":  {
+                                          "sceneId":  "stage02_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage02_win":  {
+                                       "sceneId":  "stage02_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage02_lose":  {
+                                        "sceneId":  "stage02_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage03_before":  {
+                                          "sceneId":  "stage03_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage03_win":  {
+                                       "sceneId":  "stage03_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage03_lose":  {
+                                        "sceneId":  "stage03_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage04_before":  {
+                                          "sceneId":  "stage04_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage04_win":  {
+                                       "sceneId":  "stage04_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage04_lose":  {
+                                        "sceneId":  "stage04_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage05_before":  {
+                                          "sceneId":  "stage05_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage05_win":  {
+                                       "sceneId":  "stage05_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage05_lose":  {
+                                        "sceneId":  "stage05_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage06_before":  {
+                                          "sceneId":  "stage06_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage06_win":  {
+                                       "sceneId":  "stage06_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage06_lose":  {
+                                        "sceneId":  "stage06_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "stage07_before":  {
+                                          "sceneId":  "stage07_before",
+                                          "background":  "classroom_day",
+                                          "dialogues":  [
+
+                                                        ]
+                                      },
+                   "stage07_win":  {
+                                       "sceneId":  "stage07_win",
+                                       "background":  "classroom_day",
+                                       "dialogues":  [
+
+                                                     ]
+                                   },
+                   "stage07_lose":  {
+                                        "sceneId":  "stage07_lose",
+                                        "background":  "classroom_day",
+                                        "dialogues":  [
+
+                                                      ]
+                                    },
+                   "ending_before":  {
+                                         "sceneId":  "ending_before",
+                                         "background":  "classroom_day",
+                                         "dialogues":  [
+
+                                                       ]
+                                     },
+                   "ending":  {
+                                  "sceneId":  "ending",
+                                  "background":  "classroom_day",
+                                  "dialogues":  [
+
+                                                ]
+                              }
+               },
+    "ending":  "ending"
+}

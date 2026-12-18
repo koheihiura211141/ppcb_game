@@ -1,0 +1,31 @@
+body.startup-active{overflow:hidden;background:#000}
+/* Keep fades over black, including the first paint before JavaScript starts. */
+body.startup-active>.top,body.startup-active>footer,body.startup-active>#app{visibility:hidden}
+.startup{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#000;touch-action:manipulation;overflow:hidden}
+/* Hold the opening's white fade while the title image and music get ready. */
+.startup[data-state="TITLE_INTRO"]::before{content:"";display:block;width:min(100vw,150vh);width:min(100vw,150svh);aspect-ratio:3 / 2;background:#fff}
+.startup-white-fade{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,150vh);width:min(100vw,150svh);aspect-ratio:3 / 2;background:#fff;opacity:0;pointer-events:none}
+.startup-art{position:relative;aspect-ratio:var(--ratio);width:min(100vw,150vh);width:min(100vw,150svh);max-height:100%;line-height:0}
+.startup[data-state="DISCLAIMER"] .startup-art{width:min(100vw,133.333vh);width:min(100vw,133.333svh)}
+.startup-art>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+/* OP and title share a 3:2 frame, so the cut never changes its size or origin. */
+.startup>video{display:block;width:min(100vw,150vh);width:min(100vw,150svh);height:auto;aspect-ratio:3 / 2;object-fit:contain;pointer-events:none}
+.startup-button{position:absolute;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer;transform:none!important;isolation:isolate}
+.startup-button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
+.startup-button:hover:enabled{background:transparent;box-shadow:0 0 12px #fff8}
+.startup-button:focus-visible{outline:3px solid white;outline-offset:3px}
+.startup-on{left:11%;top:34.5%;width:78%;height:28.5%;border-radius:999px}
+.startup-off{left:10.5%;top:64.7%;width:79%;height:28.5%;border-radius:999px}
+.startup-start{left:31.7%;top:84.3%;width:34.9%;height:10.6%;border-radius:999px}
+.startup-start::after{animation:startup-pulse 2.4s ease-in-out infinite}
+.startup-button.selected::after{animation:none;opacity:.72}
+.startup-button.selected{pointer-events:none}
+.startup-sound-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.startup-sound-glow path{fill:#fff;opacity:0}
+.startup-art[data-sound-choice="on"] .startup-sound-glow [data-choice="on"],
+.startup-art[data-sound-choice="off"] .startup-sound-glow [data-choice="off"]{animation:startup-sound-flash 320ms ease-in-out both}
+.startup[data-state="SOUND_SELECT"] .startup-button::after{display:none}
+.startup[data-state="SOUND_SELECT"] .startup-button:hover:enabled{box-shadow:none}
+@keyframes startup-sound-flash{0%,100%{opacity:0}35%{opacity:.18}}
+@keyframes startup-pulse{0%,100%{opacity:.03}50%{opacity:.28}}
+@media(prefers-reduced-motion:reduce){.startup-start::after{animation:none;opacity:.15}}

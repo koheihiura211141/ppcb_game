@@ -1,0 +1,5 @@
+/* Preserve existing character matte and pixel cleanup. */
+.character[data-pose="charge"] .sprite-base,.character[data-pose="guard"] .sprite-base{mask-image:var(--character-matte);mask-size:var(--character-matte-size);mask-position:var(--character-matte-position);mask-repeat:no-repeat;mask-mode:alpha}/* Repair only the old colored streak pixels; all other character pixels stay original. */
+.sprite-charge-cleanup{display:none}
+.character[data-character="boy"][data-pose="charge"] .sprite-charge-cleanup{display:block;position:absolute;inset:0;z-index:1;background:url('../assets/characters/boy/aligned/charge-cleanup.png') 100% 0/300% 400% no-repeat;mask-image:var(--charge-repair-mask);mask-size:100% 100%;mask-repeat:no-repeat}
+.character[data-character="boy"][data-pose="charge"] .sprite-base{mask-image:var(--character-matte),var(--charge-repair-mask);mask-size:var(--character-matte-size),100% 100%;mask-position:var(--character-matte-position),0 0;mask-composite:subtract}

@@ -11,6 +11,14 @@
 - Pythonがある場合：`python -m http.server 8080` → 同URL
 - GitHub Pages：このフォルダーをリポジトリの公開ルートに設定。ビルド・外部CDN・ログイン・DBは不要です。
 
+## スマホ配布（PWA）
+
+ゲームの更新後はルートで `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-pwa.ps1` を実行します。生成した `ppcb-pwa.zip` を展開し、中身を同じ階層構成のまま HTTPS サイトに配置します。公開用 ZIP には開発者画面も含みます。生成物の `sw.js` は直接編集せず、処理は `scripts/worker-template.js` で変更します。
+
+公開 URL を iPhone の Safari または Android の Chrome で開き、共有またはメニューから「ホーム画面に追加」を選びます。ホーム画面から初回起動するときは Wi-Fi を推奨します。設定の「スマホに追加・オフライン保存」で保存完了を確認してください。端末が保存データを削除した場合は再接続が必要です。更新の保存後はゲームを開いているタブとアプリをすべて閉じて再起動します。
+
+通常開発用の localhost:8080 では登録を停止しています。PC での確認には `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/serve.ps1 -Port 8377` で起動し、`http://localhost:8377/` を開きます。
+
 ## 実装済み
 
 - タイトル、7種類のAI選択、遊び方、対戦、ラウンド結果、対戦結果、設定ダイアログ、開発者画面。

@@ -1,0 +1,28 @@
+﻿<!doctype html><meta charset="utf-8"><pre>Running</pre><iframe></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'),out=document.querySelector('pre');
+frame.srcdoc=`<html><head><base href="../"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/character-select.css"></head><body class="selection-screen"><main id="app"></main><script type="module">
+import {mountCharacterSelect} from './js/character-select.js';
+mountCharacterSelect(document.querySelector('main'),{});
+<\/script></body></html>`;
+await new Promise(resolve=>frame.onload=resolve);
+const doc=frame.contentDocument, get=s=>doc.querySelector(s);
+await doc.fonts.load('20px "Menu Yomogi"');
+const errors=[];
+for(const [w,h] of [[320,568],[375,667],[360,760],[390,844],[430,932],[568,320],[844,390],[1100,850]]){
+ frame.width=w;frame.height=h;
+ const check=(s,shown=true)=>{
+  const el=get(s),r=el.getBoundingClientRect();
+  if(Boolean(r.width)!==shown||r.bottom>h+1||r.right>w+1||el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)errors.push([w,s,r.bottom,el.scrollHeight-el.clientHeight]);
+ };
+ check('.selection-back');check('.selection-paper',w>900);
+ for(const card of doc.querySelectorAll('.selection-card')){
+  check('[data-character="'+card.dataset.character+'"]');
+  card.click();
+  check('.selection-board',w>900);check('.selection-paper');check('.selection-no');
+  get('.selection-no').click();check('.selection-board');
+ }
+}
+out.textContent=errors.length?JSON.stringify(errors):'PASS';
+</script>
+
