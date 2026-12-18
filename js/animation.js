@@ -13,6 +13,43 @@ let chargeMaskReady;
 // Keep the active opponent's decoded images alive until the opponent changes.
 // Download completion alone does not guarantee a first CSS paint is ready.
 let preparedAssets,preparedImages=[],preparedReady;
+// These two atlases have 418px cells beside 591px clap frames. Resample
+// once before battle so the browser never stretches them during a turn.
+const enhancedSheets=new WeakMap();
+async function preparePoseSheet(character,source){
+ const sheet=character.sheets.poses;
+ if(!sheet || enhancedSheets.has(sheet) ||
+    (character!==manifest.characters.boy && character!==manifest.characters.theorist) ||
+    source.naturalWidth/sheet.columns>=590)return;
+ const canvas=document.createElement('canvas');
+ canvas.width=sheet.columns*592;
+ canvas.height=sheet.rows*444;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+ const out=pixels.data, stride=canvas.width*4;
+ // Restore fine ink lines after interpolation. Limit overshoot to avoid
+ // bright halos and preserve the original alpha around hair and fingers.
+ const luma=new Uint8Array(out.length/4);
+ for(let i=0,j=0;i<out.length;i+=4,j++)
+  luma[j]=(out[i]*3+out[i+1]*6+out[i+2])/10;
+ const w=canvas.width;
+ for(let i=stride+4;i<out.length-stride-4;i+=4){
+  if(out[i+3]<250)continue;
+  const j=i/4;
+  const edge=luma[j]-(luma[j-w]+luma[j+w]+luma[j-1]+luma[j+1])/4;
+  const gain=Math.max(-18,Math.min(18,edge*.65));
+  out[i]+=gain;out[i+1]+=gain;out[i+2]+=gain;
+ }
+ ctx.putImageData(pixels,0,0);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve));
+ if(!blob)return;
+ const image=new Image();
+ image.src=URL.createObjectURL(blob);
+ try{await image.decode()}catch(error){URL.revokeObjectURL(image.src);throw error}
+ enhancedSheets.set(sheet,image);
+}
 export function prepareSprites(){
  if(preparedAssets===assets)return preparedReady;
  preparedAssets=assets;
@@ -23,6 +60,9 @@ export function prepareSprites(){
   const images=paths.map(src=>{const image=new Image();image.src=src;return image});
   if(preparedAssets===selected)preparedImages=images;
   await Promise.all(images.map(image=>image.decode()));
+  const poses=selected.sheets.poses;
+  if(poses)await preparePoseSheet(selected,images[paths.indexOf(poses.image)])
+   .catch(error=>console.warn('元のポーズ画像を使用します',error));
   if(preparedAssets===selected)await warmBattlePaint();
  })();
  return preparedReady;
@@ -94,7 +134,7 @@ function spriteStyle(frame){
  // Percentage offsets align authored sprite registration at every viewport size.
  // A sheet offset keeps the idle pose and all clap cels on the same baseline.
  const offsetX=frame.offsetX??sheet.offsetX??0,offsetY=frame.offsetY??sheet.offsetY??0,transform=sheet.transform||[1,0,0];
- return `transform-origin:0 0;transform:${sheet.transform||offsetX||offsetY?`translate(${transform[1]+offsetX}%,${transform[2]+offsetY}%) scale(${transform[0]})`:"none"};--character-matte:${sheet.matte?`url('${new URL(sheet.matte,document.baseURI).href}')`:'none'};--character-matte-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;--character-matte-position:${position[0]}% ${position[1]}%;background-image:url('${sheet.image}');background-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;background-position:${position[0]}% ${position[1]}%`;
+ return `transform-origin:0 0;transform:${sheet.transform||offsetX||offsetY?`translate(${transform[1]+offsetX}%,${transform[2]+offsetY}%) scale(${transform[0]})`:"none"};--character-matte:${sheet.matte?`url('${new URL(sheet.matte,document.baseURI).href}')`:'none'};--character-matte-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;--character-matte-position:${position[0]}% ${position[1]}%;background-image:url('${enhancedSheets.get(sheet)?.src??sheet.image}');background-size:${sheet.columns*100*scale}% ${sheet.rows*100*scale}%;background-position:${position[0]}% ${position[1]}%`;
 }
 export function characterMarkup(name='idle',id=''){return `<div ${id?`id="${id}"`:''} class="character" role="img" aria-label="${assets.label||'赤い帽子の対戦相手の少年'}" data-character="${assets.kind||'boy'}" data-pose="${name}" data-expression="normal"><div class="sprite-charge-cleanup" aria-hidden="true"></div><div class="sprite-base" style="${spriteStyle(assets.poses[name])}"></div>${clapLayers()}<div class="sprite-hands" hidden></div><div class="sprite-eyes" hidden></div></div>`;}
 export function renderFrame(frame,element=document.querySelector('#boy')){if(!element)return;element.dataset.lockedClap='false';element.dataset.fullClap='false';element.querySelectorAll('.sprite-clap-frame').forEach(n=>n.style.visibility='hidden');element.dataset.movingHands=String(!!frame.handsOnly&&frame.cell!==0);const base=element.querySelector('.sprite-base'),hands=element.querySelector('.sprite-hands');if(frame.handsOnly){base.style.cssText=spriteStyle(assets.poses.idle);hands.style.cssText=spriteStyle(frame);hands.hidden=frame.cell===0}else{base.style.cssText=spriteStyle(frame);hands.hidden=true}const eyes=element.querySelector(".sprite-eyes"),smile=frame.handsOnly&&assets.clap.expression;if(eyes){eyes.hidden=!smile;if(smile)eyes.style.cssText=spriteStyle(assets.clap.expression)}element.dataset.expression=smile?"smile":"normal";element.dataset.frame=`${frame.sheet}:${frame.cell}`;}
