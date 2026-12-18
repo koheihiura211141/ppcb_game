@@ -13,6 +13,16 @@
 .arena .character{width:min(100%,434.6667px)}
 .hero-art .character{display:block}
 .result-screen .character{width:min(100%,480px);height:auto;margin:0 auto;border:5px solid var(--wood);border-radius:8px}
+#return-title{
+ box-sizing:border-box;width:min(420px,92vw);max-width:92vw;padding:clamp(20px,5vw,32px);
+ border:3px solid var(--ink);border-radius:20px;color:var(--cream);text-align:center;
+ background:var(--board);box-shadow:inset 0 0 0 6px var(--wood),inset 0 0 0 8px var(--ink),0 6px 0 var(--ink),0 16px 32px #172b434d;
+}
+#return-title::backdrop{background:#172b4399}
+#return-title h2{margin:0 0 22px;color:inherit;font-size:clamp(17px,5.6vw,25px);line-height:1.5}
+.return-actions{display:flex;gap:16px}
+.return-actions button{flex:1;padding:10px 4px;font-size:18px;border-radius:12px}
+.return-actions button:focus-visible{outline-color:var(--cream)}
 @media(max-width:650px){.arena .character{width:min(100%,368px)}}
 /* The classroom fills the illustration area; no solid side panels. */
 .arena{box-sizing:content-box;width:min(calc(100% - 14px),600px);height:auto;aspect-ratio:4/3;margin:18px auto 0}

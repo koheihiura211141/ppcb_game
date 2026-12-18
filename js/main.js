@@ -227,6 +227,17 @@ function resultScreen(v,finished){if(tutorial){
  phase='tutorial-round';update();tutorialMessage(v===0?'引き分け。同じラウンドをやり直します。':'ラウンド終了。現在 '+score[0]+' 対 '+score[1]+'。次はHP4・チャージ0からです。',true);return;
  }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isRulebookOpen())return;
+ if(b.dataset.nav==='title'&&b.closest('.result-screen')){
+  const dialog=$('return-title');
+  dialog.onclick=event=>{
+   const choice=event.target.closest('button');
+   if(!choice)return;
+   dialog.close();
+   if(choice.value==='yes')title();
+  };
+  dialog.showModal();
+  return;
+ }
  if(b.dataset.story==='retry'){storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
  if(b.dataset.tutorial==='exit'){menu();return}
  if(b.dataset.tutorial==='previous'){tutorialPrevious();return}
