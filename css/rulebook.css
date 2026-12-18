@@ -1,0 +1,21 @@
+.rulebook-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#rulebook{box-sizing:border-box;width:min(920px,94vw);max-width:94vw;max-height:90dvh;padding:22px;color:#fff9e8;background:#203f36;border:6px solid #987349;border-radius:8px;box-shadow:0 12px 50px #0008;overflow:auto;line-height:1.7}
+#rulebook::backdrop{background:#0009}
+#rulebook header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-22px;background:#203f36;z-index:1;padding:8px 0}
+#rulebook h2{margin:0;font-size:24px;color:inherit}
+#rulebook h3{margin:0 0 8px;font-size:18px;color:#ffe8a3}
+#rulebook button,#rulebook select{font:inherit;background:#f9f2dd;color:#243d33;border:1px solid #d2c6a7;border-radius:6px;padding:8px 12px;cursor:pointer}
+#rulebook :focus-visible{outline:3px solid #ffda70;outline-offset:3px}
+#rulebook nav{display:flex;gap:8px;margin:16px 0}
+#rulebook [aria-selected="true"]{background:#ffe09b;border-color:#ffe09b;font-weight:bold}
+#rulebook article{border-bottom:1px solid #ffffff38;padding:16px 0}
+#rulebook p{margin:6px 0 12px}
+#rulebook .rulebook-pause{font-size:13px;color:#d9e7d5;margin-top:12px}
+#rulebook dl{display:grid;grid-template-columns:130px 1fr;gap:7px 16px;margin:0}
+#rulebook dt{font-weight:bold}#rulebook dd{margin:0}
+.rulebook-charges{display:flex;flex-wrap:wrap;gap:16px}#rulebook .rulebook-charges label{display:flex;align-items:center;gap:8px;margin:0}.rulebook-table{overflow-x:auto;margin-top:14px}
+#rulebook table{border-collapse:collapse;min-width:760px;width:100%;font-size:13px;color:inherit;background:transparent}
+#rulebook th,#rulebook td{border:1px solid #ffffff55;padding:10px;vertical-align:top;text-align:left;background:transparent;color:inherit}
+#rulebook th{background:#ffffff0c}#rulebook caption{text-align:left;padding:6px;font-weight:bold}
+body.rulebook-paused{overflow:hidden}body.rulebook-paused #app *,body.rulebook-paused #app *::before,body.rulebook-paused #app *::after{animation-play-state:paused!important}
+@media(max-width:600px){#rulebook{padding:14px;border-width:4px}#rulebook h2{font-size:20px}#rulebook nav{gap:5px}#rulebook nav button{flex:1;padding:8px 4px;font-size:14px}#rulebook dl{grid-template-columns:100px 1fr;gap:8px;font-size:14px}.battle-page .battle-navigation .rulebook-open{display:inline-flex}}

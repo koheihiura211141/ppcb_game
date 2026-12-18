@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>ルールブック検証</title><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:100%;height:900px;border:0"></iframe><script type="module">
+import {reachMenu} from './startup-helper.js';
+import {mountRulebook} from '../js/rulebook.js';
+import {resolve,legal,rules} from '../js/battle-engine.js';
+const delay=ms=>new Promise(r=>setTimeout(r,ms)),assert=(v,m)=>{if(!v)throw Error(m)};
+async function until(fn){for(let n=0;n<2000;n++){if(fn())return;await delay(10)}throw Error('timeout')}
+try{
+ // Verify every legal table entry, including all special-charge combinations.
+ const nav=document.createElement('nav');document.body.append(nav);mountRulebook(nav,['⚡','●','✦','✹','★']);nav.querySelector('button').click();
+ const book=document.querySelector('#rulebook'),selectors=book.querySelectorAll('[data-charge]');
+ for(let c=0;c<=rules.maxCharge;c++)for(let f=0;f<=rules.maxCharge;f++){
+  selectors[0].value=c;selectors[1].value=f;selectors[0].dispatchEvent(new Event('change'));
+  const rows=book.querySelectorAll('tbody tr');
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){
+   const text=rows[a].querySelectorAll('td')[b].textContent;
+   if(!legal(c).includes(a)||!legal(f).includes(b)){assert(text==='選択不可','illegal');continue}
+   const r=resolve([4,c,4,f],a,b);assert(text.includes(`自分 ${r.x} / 相手 ${r.y}`)&&text.includes(`自分 ${c}→${r.s[1]}`)&&text.includes(`相手 ${f}→${r.s[3]}`),'matchup');
+  }
+ }
+ book.close();
+ const frame=document.querySelector('iframe');await reachMenu(frame);const doc=frame.contentDocument,app=doc.querySelector('#app');doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='normal';doc.querySelector('#settings').close();
+ doc.querySelector('[data-menu="tutorial"]').click();
+ await until(()=>app.dataset.phase==='tutorial-before');
+ const snapshot=()=>[app.dataset.phase,doc.querySelector('#hud').textContent,doc.querySelector('#player-status').textContent,doc.querySelector('#opponent-status').textContent,doc.querySelector('#log').textContent,doc.querySelector('#boy').dataset.frame].join('|');
+ async function checkPause(){
+  const before=snapshot();doc.querySelector('.rulebook-open').click();assert(doc.querySelector('#rulebook').open,'open');
+  doc.querySelector('[data-action="0"]').click();await delay(1500);assert(snapshot()===before,'state changed while paused '+before+' AFTER '+snapshot());
+  doc.querySelector('#rulebook [data-close]').click();await until(()=>!doc.querySelector('#rulebook').open);
+ }
+ await checkPause();assert(app.dataset.phase==='tutorial-before','intro retained');
+ doc.querySelector('[data-tutorial="next"]').click();await until(()=>app.dataset.phase==='clapping');await checkPause();
+ await until(()=>app.dataset.phase==='play');await checkPause();
+ doc.querySelector('[data-action="0"]').click();assert(app.dataset.phase==='animating','animating');await checkPause();
+ await until(()=>app.dataset.phase==='tutorial-after');assert(doc.querySelector('#log').children.length===1,'duplicate turn');
+ doc.querySelector('.rulebook-open').click();doc.querySelector('#rulebook').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ await until(()=>!doc.querySelector('#rulebook').open);await delay(30);assert(doc.activeElement===doc.querySelector('.rulebook-open'),'focus return');
+ doc.querySelector('[data-tutorial="exit"]').click();await until(()=>doc.querySelector('[data-menu="free"]'));
+ doc.querySelector('[data-menu="free"]').click();await until(()=>doc.querySelector('.selection-card'));
+ doc.querySelector('[data-character="1"]').click();doc.querySelector('.selection-yes').click();
+ await until(()=>app.dataset.phase==='play');await checkPause();
+ doc.querySelector('[data-action="0"]').click();await checkPause();await until(()=>app.dataset.phase==='play');
+ assert(doc.querySelector('#log').children.length===1,'free battle duplicate turn');assert(doc.querySelector('#hud').textContent.includes('TURN 2'),'free battle resume');
+ doc.querySelector('.rulebook-open').click();doc.querySelector('#rule-tab-2').click();
+ assert(!doc.querySelector('#rule-panel-2').hidden,'tab');assert(doc.querySelector('#rulebook').scrollWidth<=doc.querySelector('#rulebook').clientWidth+1,'dialog overflow');
+ document.querySelector('#result').textContent='PASS 全チャージ組み合わせ900マス / 導入・拍手・選択・攻撃演出の停止と復帰 / 背後入力防止 / 状態保持 / 重複ターンなし / タブ・画面幅 / Esc・フォーカス復帰 / フリーバトル';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+</script>
