@@ -13,6 +13,11 @@ const a=img.getAnimations()[0];a.pause();a.currentTime=700;
 const rect=img.getBoundingClientRect(),parent=arena.getBoundingClientRect();
 assert(Math.abs(rect.width/rect.height-6)<.01,'aspect');assert(Math.abs(rect.bottom-(parent.bottom-arena.clientTop))<2,'bottom alignment');
 assert(Math.abs(new DOMMatrix(getComputedStyle(img).transform).m41)<1,'stationary hold');
+a.currentTime=1375;
+const exit=img.getBoundingClientRect();
+assert(exit.height>0&&exit.height<rect.height,'vertical collapse');
+assert(Math.abs(exit.left-rect.left)<1&&Math.abs(exit.width-rect.width)<1,'fixed horizontal bounds');
+assert(Math.abs(exit.top+exit.bottom-rect.top-rect.bottom)<1,'fixed vertical center');
 a.currentTime=100;a.play();assert(await done,'completed');
 assert(performance.now()-start>=1400,'full duration');assert(!arena.querySelector('img'),'removed');
 }

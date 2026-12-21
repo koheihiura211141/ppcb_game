@@ -1,0 +1,37 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<base href="../">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/battle-layout.css">
+<link rel="stylesheet" href="css/battle-background.css">
+<style>
+body{display:grid;grid-template-columns:repeat(4,244px);gap:6px;padding:5px}
+.arena{width:240px;margin:0;border:0}
+</style>
+<script type="module">
+import {manifest,setCharacter,characterMarkup,pose} from './js/animation.js';
+for(const id of Object.keys(manifest.aiCharacterMap)){
+ setCharacter(id);
+ for(const attack of ['attack','heavy-attack']){
+  const arena=document.createElement('div');
+  arena.className='arena';
+  arena.innerHTML=characterMarkup('idle','boy');
+  document.body.append(arena);
+  pose(attack,'guard');
+  const actor=arena.querySelector('#boy');
+  actor.removeAttribute('id');
+  const sprite=actor.querySelector('.sprite-base');
+  const background=arena.querySelector('.battle-background-image');
+  const character=manifest.characters[manifest.aiCharacterMap[id]];
+  const matte=character.sheets[character.poses[attack].sheet].matte;
+  if(actor.dataset.pose!==attack ||
+     !getComputedStyle(background).backgroundImage.includes('bg-guard.webp') ||
+     getComputedStyle(actor).backgroundColor!=='rgba(0, 0, 0, 0)' ||
+     (matte && getComputedStyle(sprite).maskImage==='none')){
+   document.body.append('FAIL '+id+' '+attack);
+   throw Error('Guard scenery hidden');
+  }
+ }
+}
+document.body.append('PASS');
+</script>

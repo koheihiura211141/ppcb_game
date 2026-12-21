@@ -4,7 +4,20 @@ import {menuCharacters as characters,menuItems} from './menu-config.js';
 import {sound} from './audio.js';
 const loaded=new Map();
 function imageFor(key){const src=characters[key].image;return src&&loaded.get(src)!==false?src:characters.guide.image;}
-export const menuReady=Promise.all([...Object.values(characters),{image:freeBattleIcon}].filter(c=>c.image).map(c=>new Promise(resolve=>{const img=new Image();img.onload=()=>{loaded.set(c.image,true);img.decode().catch(()=>{}).then(resolve)};img.onerror=()=>{loaded.set(c.image,false);resolve()};img.src=c.image;})));
+const menuSources=new Set([
+ ...Object.values(characters).map(c=>c.image).filter(Boolean),freeBattleIcon,
+ 'assets/menu/logo.png','assets/menu/story-art.webp','assets/story/backgrounds/classroom_day.png'
+]);
+async function prepareMenuImage(src){
+ const img=new Image();
+ img.src=src;
+ try{await img.decode();loaded.set(src,img)}
+ catch{loaded.set(src,false)}
+}
+export const menuReady=Promise.all([
+ ...Array.from(menuSources,prepareMenuImage),
+ document.fonts.load('16px "Menu Yomogi"').catch(()=>{})
+]);
 function crayonLetters(text){return [...text].map(letter=>'<span class="crayon-letter">'+letter+'</span>').join('')} 
 export function mountMenu(root,navigate){
  root.innerHTML=`<section class="chalk-menu" aria-label="メインメニュー"><img class="menu-logo" src="assets/menu/logo.png" alt="パンパンチャージバトル"><h1 class="chalk-heading">${crayonLetters('メニュー')}</h1><div class="menu-guide"><p class="menu-speech" aria-live="polite"></p><div class="menu-portrait"><img alt="" draggable="false"></div></div><nav class="paper-grid" aria-label="あそびを選ぶ">${menuItems.map(([key,label,icon,color,magnet])=>`<button class="paper-card" data-menu="${key}" style="--crayon:${color};--magnet:${magnet}"><i class="magnet" aria-hidden="true"></i><svg viewBox="0 0 100 100" aria-hidden="true">${icons[icon]}</svg><span class="crayon-label">${crayonLetters(label)}</span></button>`).join('')}</nav><div class="chalk-tray" aria-hidden="true"><i></i><i></i><i></i><b></b></div></section>`;

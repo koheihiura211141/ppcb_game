@@ -9,11 +9,9 @@
 .arena[data-background-pose="heavy-attack"] .character,
 .arena[data-background-pose="special"] .character,
 .arena[data-background-pose^="damage-"] .character{background:transparent}
-/* High-resolution alpha follows every finger, hair tip and enclosed gap. */
-.arena[data-background-pose="attack"] .sprite-base,
-.arena[data-background-pose="heavy-attack"] .sprite-base,
-.arena[data-background-pose="special"] .sprite-base,
-.arena[data-background-pose^="damage-"] .sprite-base{mask-image:var(--character-matte);mask-size:var(--character-matte-size);mask-position:var(--character-matte-position);mask-repeat:no-repeat;mask-mode:alpha}
+/* A successful player guard changes the scenery while the attacker keeps
+   its pose. The cutout belongs to the sprite, independent of the scenery. */
+.arena .character:is([data-pose="attack"],[data-pose="heavy-attack"],[data-pose="special"],[data-pose^="damage-"]) .sprite-base{mask-image:var(--character-matte);mask-size:var(--character-matte-size);mask-position:var(--character-matte-position);mask-repeat:no-repeat;mask-mode:alpha}
 .arena[data-background-pose="attack"]{--background-scale:1.05;--shake:0px}
 .arena[data-background-pose="heavy-attack"]{--background-scale:1.10;--shake:5px}
 .arena[data-background-pose="special"]{--background-scale:1.15;--shake:0px}

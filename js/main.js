@@ -4,13 +4,13 @@ import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {battleDelay,whenBattleResumed} from './battle-pause.js';
 import {Tutorial} from './tutorial.js';
 import {mountCharacterSelect,preloadSelectionImages} from './character-select.js';
-import {mountMenu} from './menu.js';
+import {mountMenu,menuReady} from './menu.js';
 
 import {resolve,legal,end,flip} from './battle-engine.js';
 import {ai,record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
-import {assets,animation,preload,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
+import {assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound,unlockAudio,battleCue,specialReady,actionSoundsReady} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
@@ -51,9 +51,21 @@ function arrangeBattleOverlays(){
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
 function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function title(){storyRun=null;storyRequest++;phase='title';startStartup({onMenu:menu,titleOnly:true})}
+function title(){storyRun=null;storyRequest++;phase='title';startStartup({menuReady,onMenu:menu,titleOnly:true})}
 function menu(){storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
-function story(){phase='story';show(`<section class="help"><h1>ストーリー</h1><div class="menu"><button data-nav="normal">通常モード</button><button data-nav="roguelite">ローグライトモード</button><button data-nav="menu">もどる</button></div></section>`)}
+function story(){
+ phase='story';
+ show(`<section class="story-picker" aria-label="ストーリーモード">
+  <h1 aria-label="ストーリーモード"></h1>
+  <button data-nav="normal" aria-label="ノーマル" aria-describedby="normal-description"></button>
+  <button data-nav="roguelite" aria-label="ローグライト" aria-describedby="roguelite-description"></button>
+  <div class="story-note">
+   <div id="normal-description"><b>ノーマル：</b>勝ち進んでストーリーを楽しもう！</div>
+   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！</div>
+  </div>
+  <button data-nav="menu" aria-label="戻る"></button>
+ </section>`);
+}
 let disposeDialogue,storyRun=null,storyData,storyRequest=0;
 async function playStoryScene(sceneId,next){
  const request=++storyRequest;
@@ -118,7 +130,7 @@ async function start(n=id){
  id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
-  await Promise.all([prepareSprites(),...(tutorial?[]:[preloadRoundCutins()])]);
+  await Promise.all([prepareSprites(true),imageReady,...(tutorial?[]:[preloadRoundCutins()])]);
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }
@@ -290,9 +302,9 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
 function fatal(e){disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
-preload().catch(console.error);
+prepareSprites().catch(console.error);
 preloadRoundCutins().catch(console.error);
-startStartup({onMenu:menu});
+startStartup({menuReady,onMenu:menu});
 
 
 

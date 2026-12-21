@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre>
+<iframe src="../index.html" width="900" height="800"></iframe>
+<script type="module">
+import {reachMenu} from './startup-helper.js';
+const frame=document.querySelector('iframe'),result=document.querySelector('pre');
+async function until(check){
+ for(let i=0;i<750;i++){if(check())return;await new Promise(r=>setTimeout(r,20))}
+ throw Error('timeout '+check);
+}
+try{
+ await reachMenu(frame);
+ const w=frame.contentWindow,find=s=>w.document.querySelector(s);
+ if(!find('.menu-logo').naturalWidth||!find('.menu-portrait img').naturalWidth)throw Error('menu images missing');
+ find('[data-menu="free"]').click();
+ await until(()=>find('.selection-card'));
+ find('.selection-card[data-character="1"]').click();
+ await until(()=>find('.selection-yes'));
+ find('.selection-yes').click();
+ const playing=()=>find('#app').dataset.phase==='play';
+ await until(playing);
+ const decode=w.Image.prototype.decode,late=[];
+ w.Image.prototype.decode=function(){late.push(this.src);return decode.call(this)};
+ w.performance.clearResourceTimings();
+ find('[data-action="1"]').click();
+ await until(()=>!playing());
+ await until(playing);
+ w.Image.prototype.decode=decode;
+ for(const entry of w.performance.getEntriesByType('resource')){
+  if(/\.(png|webp|svg)(\?|$)/.test(entry.name))late.push(entry.name);
+ }
+ if(late.length)throw Error('late images '+late.join(', '));
+ result.textContent='PASS menu and Jinta first turn';
+}catch(e){result.textContent='FAIL '+e.stack}
+</script>

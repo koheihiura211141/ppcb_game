@@ -84,13 +84,18 @@ async function cacheSheet(sheet,canvas){
  try{await image.decode()}catch(error){URL.revokeObjectURL(image.src);throw error}
  enhancedSheets.set(sheet,image);
 }
-export function prepareSprites(){
- if(preparedAssets===assets)return preparedReady;
+export function prepareSprites(refresh=false){
+ if(preparedAssets===assets){
+  // Startup may be several screens ago. Refresh decoded pixels once per
+  // match, never in the turn loop.
+  if(refresh&&preparedImages.length)return preparedReady.then(()=>Promise.all(preparedImages.map(img=>img.decode())));
+  return preparedReady;
+ }
  preparedAssets=assets;
  const selected=assets;
  preparedReady=(async()=>{
   const mask=await loadChargeMask();
-  const paths=[...new Set(['assets/backgrounds/bg-classroom.png',mask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(selected.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean)),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];
+  const paths=[...new Set(['assets/ui/vs_retro.png','assets/ui/health-hearts.png','assets/backgrounds/bg-classroom.png',mask,'assets/characters/boy/aligned/charge-cleanup.png',...Object.values(selected.sheets).flatMap(s=>[s.image,s.matte].filter(Boolean)),...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)])];
   const images=paths.map(src=>{const image=new Image();image.src=src;return image});
   if(preparedAssets===selected)preparedImages=images;
   await Promise.all(images.map(image=>image.decode()));
