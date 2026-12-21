@@ -1,5 +1,5 @@
-2026/12/21-14:40:14.988 ea8 Recovering log #3
-2026/12/21-14:40:14.988 ea8 Level-0 table #5: started
-2026/12/21-14:40:14.998 ea8 Level-0 table #5: 253 bytes OK
-2026/12/21-14:40:15.018 ea8 Delete type=0 #3
-2026/12/21-14:40:15.019 ea8 Delete type=3 #2
+2026/12/21-14:44:04.159 18dc Recovering log #6
+2026/12/21-14:44:04.160 18dc Level-0 table #8: started
+2026/12/21-14:44:04.175 18dc Level-0 table #8: 124 bytes OK
+2026/12/21-14:44:04.219 18dc Delete type=0 #6
+2026/12/21-14:44:04.219 18dc Delete type=3 #4

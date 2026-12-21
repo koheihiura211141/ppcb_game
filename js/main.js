@@ -1,4 +1,5 @@
 import {prepareCutins,revealPose} from './special-cutin.js';
+import {playEnding} from './ending.js';
 import {loadStory,mountDialogue} from './dialogue.js';
 import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.js';
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
@@ -75,7 +76,7 @@ async function playStoryScene(sceneId,next){
   const scene=storyData.scenes[sceneId??storyData.prologue];
   if(!scene?.dialogues?.some(d=>d.text)){next();return}
   phase='dialogue';show('');
-  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()});
+  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>playEnding(settings,2000)}:{});
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
@@ -89,8 +90,9 @@ function storyBeforeBattle(){
 }
 function storyAfterBattle(won){
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
- playStoryScene(won?stage.win:stage.lose,()=>{
-  if(!won){phase='story-result';show('<section class="help"><h1>もう一度挑戦しよう</h1><button data-story="retry">再挑戦</button><button data-nav="menu">メニューへ</button></section>');return}
+ if(!won)return playStoryScene(stage.lose,()=>{
+  phase='story-result';show('<section class="help"><h1>もう一度挑戦しよう</h1><button data-story="retry">再挑戦</button><button data-nav="menu">メニューへ</button></section>');
+ });
   const next=()=>{if(++storyRun.index<storyData.stages.length)storyBeforeBattle();else playStoryScene(storyData.endingBefore,()=>playStoryScene(storyData.ending,storyEnding))};
   if(storyRun.mode==='ローグライトモード'&&storyRun.index<storyData.stages.length-1){
    const run=storyRun;let resumed=false;const resume=()=>{if(resumed||storyRun!==run)return;resumed=true;next()};
@@ -99,7 +101,6 @@ function storyAfterBattle(won){
    phase='story-reward';show('<section class="help"><h1>対戦クリア！</h1><p>報酬選択機能は準備中です。</p><button data-story="continue">次の対戦へ</button><button data-nav="menu">メニューへ</button></section>');
    document.querySelector('[data-story="continue"]').onclick=resume;
   }else next();
- });
 }
 function storyEnding(){phase='story-ending';show('<section class="help"><h1>全対戦クリア！</h1><button data-nav="menu">メニューへ</button></section>')}
 function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><button data-nav="menu">もどる</button></section>`)}
@@ -282,6 +283,7 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
  if(['title','menu'].includes(b.dataset.nav))sound('back');
  if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
+$('watch-ending').onclick=()=>playEnding({sound:$('sound').checked,volume:+$('volume').value});
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
 function fatal(e){disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}

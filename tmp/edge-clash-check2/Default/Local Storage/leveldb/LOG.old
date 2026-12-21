@@ -1,2 +1,5 @@
-2026/12/21-14:24:05.157 3104 Creating DB C:\project\ppcb_game\tmp\edge-clash-check2\Default\Local Storage\leveldb since it was missing.
-2026/12/21-14:24:05.766 3104 Delete type=3 #1
+2026/12/21-14:40:14.817 2f70 Recovering log #3
+2026/12/21-14:40:14.817 2f70 Level-0 table #5: started
+2026/12/21-14:40:14.827 2f70 Level-0 table #5: 120 bytes OK
+2026/12/21-14:40:14.854 2f70 Delete type=0 #3
+2026/12/21-14:40:14.854 2f70 Delete type=3 #2

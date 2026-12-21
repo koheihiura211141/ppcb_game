@@ -1,2 +1,5 @@
-2026/12/21-14:24:06.009 1950 Creating DB C:\project\ppcb_game\tmp\edge-clash-check2\Default\Extension State since it was missing.
-2026/12/21-14:24:06.060 1950 Delete type=3 #1
+2026/12/21-14:40:15.045 49b0 Recovering log #3
+2026/12/21-14:40:15.046 49b0 Level-0 table #5: started
+2026/12/21-14:40:15.046 49b0 Level-0 table #5: 0 bytes OK
+2026/12/21-14:40:15.077 49b0 Delete type=0 #3
+2026/12/21-14:40:15.077 49b0 Delete type=3 #2

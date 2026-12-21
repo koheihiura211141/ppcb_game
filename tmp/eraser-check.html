@@ -1,0 +1,10 @@
+﻿<meta charset="utf-8"><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/menu.css">
+<body style="margin:0"><div class="menu-frame" style="width:360px"><section class="chalk-menu"><div class="chalk-tray"><i></i><i></i><i></i><a class="menu-eraser" href="developer.html" aria-label="開発者モード"></a></div></section></div>
+<script>
+const a=document.querySelector('.menu-eraser');
+document.title=[360,720].map(w=>{
+document.querySelector('.menu-frame').style.width=w+'px';
+const b=a.getBoundingClientRect();
+return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===a && a.pathname.endsWith('/developer.html');
+}).join(',');
+</script>

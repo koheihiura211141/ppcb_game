@@ -1,2 +1,5 @@
-2026/12/21-14:24:05.359 3e20 Creating DB C:\project\ppcb_game\tmp\edge-clash-check2\Default\shared_proto_db since it was missing.
-2026/12/21-14:24:05.471 3e20 Delete type=3 #1
+2026/12/21-14:40:15.064 1364 Recovering log #3
+2026/12/21-14:40:15.065 1364 Level-0 table #5: started
+2026/12/21-14:40:15.065 1364 Level-0 table #5: 0 bytes OK
+2026/12/21-14:40:15.091 1364 Delete type=0 #3
+2026/12/21-14:40:15.091 1364 Delete type=3 #2

@@ -14,7 +14,12 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
  root.innerHTML='<div class="dialogue-background"></div><div class="dialogue-portraits"></div><div class="dialogue-box"><p class="dialogue-text"></p></div><div class="dialogue-name"></div><span class="dialogue-next" aria-hidden="true">▼</span><nav class="dialogue-controls"><button type="button">スキップ ▶▶</button></nav>';
  const el=s=>root.querySelector(s),text=el('.dialogue-text'),name=el('.dialogue-name'),mark=el('.dialogue-next');
  function dispose(){if(disposed)return;disposed=true;clearTimeout(timer);abort.abort();observer.disconnect();root.remove();if(previousFocus?.isConnected)previousFocus.focus()}
- function finish(){if(disposed||finished)return;finished=true;dispose();onComplete()}
+ async function finish(){
+  if(disposed||finished)return;
+  finished=true;clearTimeout(timer);
+  if(options.beforeClose)await options.beforeClose();
+  if(!disposed){dispose();onComplete()}
+ }
  const observer=new ResizeObserver(()=>{if(!disposed&&lines[index])paginate(true)});
  if(!lines.length){queueMicrotask(finish);return dispose}
  host.append(root);root.focus({preventScroll:true});
@@ -41,16 +46,17 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
  }
  function paint(){text.textContent=pages[page].slice(0,shown).join('');mark.hidden=shown<pages[page].length;root.dataset.typing=String(mark.hidden)}
  function tick(){clearTimeout(timer);if(disposed||shown>=pages[page].length)return;timer=setTimeout(()=>{shown++;paint();tick()},Math.max(0,options.characterMs??scene.characterMs??35))}
- function imagePath(slot){const character=assets.characters?.[slot.character];return character?.expressions?.[slot.expression||'normal']}
+ function imagePath(slot){const character=assets.characters?.[slot.character];const key=String(slot.expression??'normal');return character?.expressions?.[/^[1-9]$/.test(key)?key.padStart(2,'0'):key]}
  function portraits(line){
   const layer=el('.dialogue-portraits');
   for(const position of ['left','center','right']){
    const slot=line[position],old=layer.querySelector('[data-position="'+position+'"]');
    const src=slot&&imagePath(slot);
    if(old&&old.dataset.src===src){old.style.filter=line.activeSpeaker&&line.activeSpeaker!==position?'brightness(.65)':'';const defaults=assets.characters[slot.character];old.style.setProperty('--portrait-scale',Math.max(.1,Math.min(2,slot.scale??defaults.scale??1)));old.style.setProperty('--portrait-x',(slot.x??defaults.x??0)+'%');old.style.setProperty('--portrait-y',Math.max(0,slot.y??defaults.y??0)+'%');continue}
-   if(old){old.style.opacity=0;old.addEventListener('transitionend',()=>old.remove(),{once:true,signal});old.dataset.position='leaving'}
+   if(old){old.style.left=getComputedStyle(old).left;old.style.opacity=0;old.addEventListener('transitionend',()=>old.remove(),{once:true,signal});old.dataset.position='leaving';if(!old.getAnimations().length)old.remove()}
    if(!src)continue;
    const img=document.createElement('img');img.alt='';img.dataset.position=position;img.dataset.src=src;
+   if(position==='left'||slot.character==='takeshi')img.style.transform='translateX(calc(-50% + var(--portrait-x,0%))) scaleX(-1)';
    const defaults=assets.characters[slot.character];
    img.style.setProperty('--portrait-scale',Math.max(.1,Math.min(2,slot.scale??defaults.scale??1)));
    img.style.setProperty('--portrait-x',(slot.x??defaults.x??0)+'%');img.style.setProperty('--portrait-y',Math.max(0,slot.y??defaults.y??0)+'%');

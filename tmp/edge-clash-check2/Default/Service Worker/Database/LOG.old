@@ -1,2 +1,5 @@
-2026/12/21-14:24:05.663 1950 Creating DB C:\project\ppcb_game\tmp\edge-clash-check2\Default\Service Worker\Database since it was missing.
-2026/12/21-14:24:05.724 1950 Delete type=3 #1
+2026/12/21-14:40:14.739 1364 Recovering log #3
+2026/12/21-14:40:14.742 1364 Level-0 table #5: started
+2026/12/21-14:40:14.751 1364 Level-0 table #5: 1089 bytes OK
+2026/12/21-14:40:14.781 1364 Delete type=0 #3
+2026/12/21-14:40:14.781 1364 Delete type=3 #2

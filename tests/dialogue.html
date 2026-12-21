@@ -2,12 +2,17 @@
 import {mountDialogue,loadStory} from './js/dialogue.js';
 const host=document.querySelector('#app'),sleep=ms=>new Promise(r=>setTimeout(r,ms));let count=0;const assert=(v,m)=>{if(!v)throw Error(m);count++};
 try{
- const data=await loadStory();assert(data.stages.map(s=>s.opponent).join()==='1,2,3,4,5,6,7','stage order');assert(data.scenes.prologue.dialogues.length===3,'sample lines');
+ const data=await loadStory();assert(data.stages.map(s=>s.opponent).join()==='1,2,3,4,5,6,7','stage order');assert(data.scenes.stage01_before.dialogues.length===27,'first chapter');
+ for(const stage of data.stages){
+  assert(data.scenes[stage.before].dialogues.length && data.scenes[stage.lose].dialogues.length && !data.scenes[stage.win].dialogues.length,'battle branches');
+ }
+ const intro=data.scenes.stage02_before.dialogues;
+ assert(intro.find(d=>d.text.startsWith('まえに1回')).left.character==='jinta','Jinta explains from left');
  let done=0;let dispose=mountDialogue(host,{dialogues:[]},{},()=>done++);await sleep(0);assert(done===1&&!host.children.length,'empty scene');dispose();
- dispose=mountDialogue(host,data.scenes.prologue,data.assets,()=>done++);await sleep(300);
+ dispose=mountDialogue(host,data.scenes.stage01_before,data.assets,()=>done++);await sleep(300);
  const root=host.firstElementChild,txt=root.querySelector('.dialogue-text'),mark=root.querySelector('.dialogue-next');
  assert(txt.textContent.length>0&&mark.hidden,'typing');root.click();assert(!mark.hidden,'reveal current page');assert(root.querySelector('.dialogue-name').textContent==='ジンタ','one action does not advance');root.click();assert(root.querySelector('.dialogue-name').textContent==='ジンタ','duplicate input ignored');
- await sleep(180);root.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));assert(root.querySelector('.dialogue-name').textContent==='守','keyboard next');
+ await sleep(180);root.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));assert(root.querySelector('.dialogue-name').textContent==='カケル','keyboard next');
  root.querySelector('button').click();root.click();assert(done===2&&!host.children.length,'skip once and cleanup');await sleep(70);assert(!host.children.length,'timer cleanup');
  const long='「長い文章も、画面の幅に合わせて読みやすく表示します。」'.repeat(15)+'\n明示改行も使えます。';
  dispose=mountDialogue(host,{dialogues:[{text:long}]},{},()=>done++,{characterMs:10000});await sleep(60);
@@ -15,7 +20,7 @@ try{
  while(host.firstElementChild&&guard++<100){const r=host.firstElementChild;r.click();const t=r.querySelector('.dialogue-text');collected+=t.textContent;assert(t.scrollHeight<=t.clientHeight+1,'text fits');await sleep(155);r.click();await sleep(155)}
  assert(collected===long,'pagination preserves all text');assert(done===3,'long scene finishes once');dispose();
  mountDialogue(host,{background:'missing',dialogues:[{speaker:'確認',text:'未設定の画像でも表示できます。',left:{character:'missing'}}]},data.assets,()=>{});await sleep(50);assert(!host.querySelector('img'),'missing portrait omitted');host.querySelector('button').click();
- mountDialogue(host,data.scenes.prologue,data.assets,()=>{}, {characterMs:0});await sleep(150);
+ mountDialogue(host,data.scenes.stage01_before,data.assets,()=>{}, {characterMs:0});await sleep(150);
  document.querySelector('#result').textContent='PASS '+count+' assertions';
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
 </script></body></html>

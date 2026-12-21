@@ -1,8 +1,163 @@
 {
-    "backgrounds":  {
-                        "classroom_day":  "assets/story/backgrounds/classroom_day.png"
-                    },
-    "characters":  {
-
-                   }
+  "backgrounds": {
+    "classroom_day": "assets/story/backgrounds/classroom_day.png"
+  },
+  "characters": {
+    "mamoru": {
+      "name": "川上守",
+      "expressions": {
+        "10": "assets/story/portraits/mamoru/10.png",
+        "11": "assets/story/portraits/mamoru/11.png",
+        "12": "assets/story/portraits/mamoru/12.png",
+        "13": "assets/story/portraits/mamoru/13.png",
+        "01": "assets/story/portraits/mamoru/01.png",
+        "02": "assets/story/portraits/mamoru/02.png",
+        "03": "assets/story/portraits/mamoru/03.png",
+        "04": "assets/story/portraits/mamoru/04.png",
+        "05": "assets/story/portraits/mamoru/05.png",
+        "06": "assets/story/portraits/mamoru/06.png",
+        "07": "assets/story/portraits/mamoru/07.png",
+        "08": "assets/story/portraits/mamoru/08.png",
+        "09": "assets/story/portraits/mamoru/09.png",
+        "normal": "assets/story/portraits/mamoru/01.png"
+      }
+    },
+    "jinta": {
+      "name": "正良ジンタ",
+      "expressions": {
+        "10": "assets/story/portraits/jinta/10.png",
+        "11": "assets/story/portraits/jinta/11.png",
+        "12": "assets/story/portraits/jinta/12.png",
+        "01": "assets/story/portraits/jinta/01.png",
+        "02": "assets/story/portraits/jinta/02.png",
+        "03": "assets/story/portraits/jinta/03.png",
+        "04": "assets/story/portraits/jinta/04.png",
+        "05": "assets/story/portraits/jinta/05.png",
+        "06": "assets/story/portraits/jinta/06.png",
+        "07": "assets/story/portraits/jinta/07.png",
+        "08": "assets/story/portraits/jinta/08.png",
+        "09": "assets/story/portraits/jinta/09.png",
+        "normal": "assets/story/portraits/jinta/01.png"
+      }
+    },
+    "hikaru": {
+      "name": "日向ヒカル",
+      "expressions": {
+        "10": "assets/story/portraits/hikaru/10.png",
+        "11": "assets/story/portraits/hikaru/11.png",
+        "12": "assets/story/portraits/hikaru/12.png",
+        "13": "assets/story/portraits/hikaru/13.png",
+        "14": "assets/story/portraits/hikaru/14.png",
+        "01": "assets/story/portraits/hikaru/01.png",
+        "02": "assets/story/portraits/hikaru/02.png",
+        "03": "assets/story/portraits/hikaru/03.png",
+        "04": "assets/story/portraits/hikaru/04.png",
+        "05": "assets/story/portraits/hikaru/05.png",
+        "06": "assets/story/portraits/hikaru/06.png",
+        "07": "assets/story/portraits/hikaru/07.png",
+        "08": "assets/story/portraits/hikaru/08.png",
+        "09": "assets/story/portraits/hikaru/09.png",
+        "normal": "assets/story/portraits/hikaru/01.png"
+      }
+    },
+    "shigeo": {
+      "name": "藤本シゲオ",
+      "expressions": {
+        "10": "assets/story/portraits/shigeo/10.png",
+        "11": "assets/story/portraits/shigeo/11.png",
+        "12": "assets/story/portraits/shigeo/12.png",
+        "13": "assets/story/portraits/shigeo/13.png",
+        "14": "assets/story/portraits/shigeo/14.png",
+        "15": "assets/story/portraits/shigeo/15.png",
+        "01": "assets/story/portraits/shigeo/01.png",
+        "02": "assets/story/portraits/shigeo/02.png",
+        "03": "assets/story/portraits/shigeo/03.png",
+        "04": "assets/story/portraits/shigeo/04.png",
+        "05": "assets/story/portraits/shigeo/05.png",
+        "06": "assets/story/portraits/shigeo/06.png",
+        "07": "assets/story/portraits/shigeo/07.png",
+        "08": "assets/story/portraits/shigeo/08.png",
+        "09": "assets/story/portraits/shigeo/09.png",
+        "normal": "assets/story/portraits/shigeo/01.png"
+      }
+    },
+    "tsukiko": {
+      "name": "瀬村ツキコ",
+      "expressions": {
+        "10": "assets/story/portraits/tsukiko/10.png",
+        "11": "assets/story/portraits/tsukiko/11.png",
+        "12": "assets/story/portraits/tsukiko/12.png",
+        "01": "assets/story/portraits/tsukiko/01.png",
+        "02": "assets/story/portraits/tsukiko/02.png",
+        "03": "assets/story/portraits/tsukiko/03.png",
+        "04": "assets/story/portraits/tsukiko/04.png",
+        "05": "assets/story/portraits/tsukiko/05.png",
+        "06": "assets/story/portraits/tsukiko/06.png",
+        "07": "assets/story/portraits/tsukiko/07.png",
+        "08": "assets/story/portraits/tsukiko/08.png",
+        "09": "assets/story/portraits/tsukiko/09.png",
+        "normal": "assets/story/portraits/tsukiko/01.png"
+      }
+    },
+    "takeshi": {
+      "name": "柴山タケシ",
+      "expressions": {
+        "10": "assets/story/portraits/takeshi/10.png",
+        "11": "assets/story/portraits/takeshi/11.png",
+        "12": "assets/story/portraits/takeshi/12.png",
+        "13": "assets/story/portraits/takeshi/13.png",
+        "14": "assets/story/portraits/takeshi/14.png",
+        "15": "assets/story/portraits/takeshi/15.png",
+        "01": "assets/story/portraits/takeshi/01.png",
+        "02": "assets/story/portraits/takeshi/02.png",
+        "03": "assets/story/portraits/takeshi/03.png",
+        "04": "assets/story/portraits/takeshi/04.png",
+        "05": "assets/story/portraits/takeshi/05.png",
+        "06": "assets/story/portraits/takeshi/06.png",
+        "07": "assets/story/portraits/takeshi/07.png",
+        "08": "assets/story/portraits/takeshi/08.png",
+        "09": "assets/story/portraits/takeshi/09.png",
+        "normal": "assets/story/portraits/takeshi/01.png"
+      }
+    },
+    "chris": {
+      "name": "白原クリス",
+      "expressions": {
+        "10": "assets/story/portraits/chris/10.png",
+        "11": "assets/story/portraits/chris/11.png",
+        "12": "assets/story/portraits/chris/12.png",
+        "01": "assets/story/portraits/chris/01.png",
+        "02": "assets/story/portraits/chris/02.png",
+        "03": "assets/story/portraits/chris/03.png",
+        "04": "assets/story/portraits/chris/04.png",
+        "05": "assets/story/portraits/chris/05.png",
+        "06": "assets/story/portraits/chris/06.png",
+        "07": "assets/story/portraits/chris/07.png",
+        "08": "assets/story/portraits/chris/08.png",
+        "09": "assets/story/portraits/chris/09.png",
+        "normal": "assets/story/portraits/chris/01.png"
+      }
+    },
+    "sister": {
+      "name": "姉",
+      "expressions": {
+        "10": "assets/story/portraits/sister/10.png",
+        "11": "assets/story/portraits/sister/11.png",
+        "12": "assets/story/portraits/sister/12.png",
+        "13": "assets/story/portraits/sister/13.png",
+        "14": "assets/story/portraits/sister/14.png",
+        "15": "assets/story/portraits/sister/15.png",
+        "01": "assets/story/portraits/sister/01.png",
+        "02": "assets/story/portraits/sister/02.png",
+        "03": "assets/story/portraits/sister/03.png",
+        "04": "assets/story/portraits/sister/04.png",
+        "05": "assets/story/portraits/sister/05.png",
+        "06": "assets/story/portraits/sister/06.png",
+        "07": "assets/story/portraits/sister/07.png",
+        "08": "assets/story/portraits/sister/08.png",
+        "09": "assets/story/portraits/sister/09.png",
+        "normal": "assets/story/portraits/sister/01.png"
+      }
+    }
+  }
 }
