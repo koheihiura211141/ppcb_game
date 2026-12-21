@@ -1,6 +1,7 @@
 import {rules,legal,resolve} from './battle-engine.js';
 import {basics,commands,commandNames} from './rulebook-content.js';
 import {setBattlePaused} from './battle-pause.js';
+import {sound} from './audio.js';
 let book,opener;
 export const isRulebookOpen=()=>!!book?.open;
 export function mountRulebook(navigation,icons){
@@ -11,7 +12,7 @@ export function mountRulebook(navigation,icons){
   book.querySelector('#rule-panel-0').innerHTML=basics.map(([title,text])=>`<article><h3>${title}</h3><p>${text}</p></article>`).join('');
   book.querySelector('#rule-panel-1').innerHTML=commands.map((c,i)=>`<article><h3><span aria-hidden="true">${icons[i]}</span> ${commandNames[i]}</h3><dl><dt>必要チャージ</dt><dd>${c.need}</dd><dt>消費チャージ</dt><dd>${c.use}</dd><dt>効果</dt><dd>${c.effect}</dd><dt>ダメージ</dt><dd>${c.damage}</dd><dt>特殊条件</dt><dd>${c.special}</dd></dl></article>`).join('');
   book.querySelector('#rule-panel-2').innerHTML=`<p>行＝自分、列＝相手。各マスに受けるダメージとチャージの変化を表示します。HPは双方${rules.initialHP}として計算します。</p><div class="rulebook-charges">${['自分','相手'].map((n,i)=>`<label>${n}のチャージ <select data-charge="${i}">${Array.from({length:rules.maxCharge+1},(_,c)=>`<option ${c===rules.specialMinimum?'selected':''}>${c}</option>`).join('')}</select></label>`).join('')}</div><p>選べない組み合わせは「選択不可」と表示。チャージ妨害は被弾したチャージの増加失敗と蓄積分の減少です。</p><div class="rulebook-table" tabindex="0" aria-label="相性表（横スクロール可能）"></div>`;
-  book.querySelector('[data-close]').onclick=()=>book.close();
+  book.querySelector('[data-close]').onclick=()=>{sound('back');book.close();};
   book.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();book.close()}});
   book.addEventListener('close',()=>{if(book.open)return;setBattlePaused(false);document.body.classList.remove('rulebook-paused');if(opener?.isConnected)opener.focus()});
   function selectTab(index){book.querySelectorAll('[data-tab]').forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;book.querySelector(`#rule-panel-${i}`).hidden=i!==index})}

@@ -78,7 +78,9 @@ export function startStartup({onMenu,titleOnly=false}){
  async function opening(){await prepareMedia(video);if(disposed)return;enter('OPENING');root.append(video);video.currentTime=0;video.loop=false;const finish=()=>{if(state==='OPENING'&&!locked)fade(title,video,true);};interaction(finish);listen(video,'ended',()=>{if(!locked){video.pause();title();}});watch(video,finish);play(video,finish);}
  async function disclaimer(){await prepareImage('disclaimer.png').ready;if(disposed)return;enter('DISCLAIMER');image('disclaimer.png','1440 / 1080');root.style.opacity='0';root.style.transition='opacity 500ms linear';void root.offsetWidth;root.style.opacity='1';interaction(()=>fade(opening));later(()=>fade(opening),3500);}
  async function title(){video.pause();enter('TITLE_INTRO');locked=true;await Promise.all([prepareImage('title.png').ready,prepareMedia(theme)]);if(disposed||state!=='TITLE_INTRO')return;locked=false;theme.currentTime=0;let failureHandled=false;const failed=()=>{if(state==='TITLE_INTRO'&&!locked&&!failureHandled){failureHandled=true;theme.pause();later(reveal,STARTUP_CONFIG.vocalStart*1000);}};
-  function reveal(){if(state!=='TITLE_INTRO'||locked)return;enter('TITLE');const art=image('title.png','1536 / 1024');button(art,'ゲームをはじめる','startup-start',b=>{if(locked)return;b.classList.add('selected');sound('button');fade(finish,theme);});}
+  function reveal(){if(state!=='TITLE_INTRO'||locked)return;enter('TITLE');const art=image('title.png','1536 / 1024');const start=button(art,'ゲームをはじめる','startup-start',b=>{if(locked)return;b.classList.add('selected');sound('titleConfirm');fade(finish,theme);});
+   listen(start,'pointerenter',e=>{if(!locked&&e.pointerType==='mouse')sound('hover');});
+  }
   function tick(){if(state!=='TITLE_INTRO'||locked)return;if(theme.currentTime>=STARTUP_CONFIG.vocalStart&&!theme.paused)reveal();else frames.push(requestAnimationFrame(tick));}
   watch(theme,failed);play(theme,failed);frames.push(requestAnimationFrame(tick));
  }

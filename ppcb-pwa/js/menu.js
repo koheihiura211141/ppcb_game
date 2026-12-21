@@ -12,7 +12,7 @@ export function mountMenu(root,navigate){
  board.insertAdjacentHTML('afterbegin',crayonDefinitions);
  const frame=document.createElement('div');frame.className='menu-frame';root.append(frame);frame.append(board);
  const controller=new AbortController(),opts={signal:controller.signal},timers=new Set(),coarse=matchMedia('(hover: none), (pointer: coarse)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let disposed=false,locked=false,current='guide',switchTimer,introTimer,index=0,lastSound=-Infinity,touch=coarse.matches;
+ let disposed=false,locked=false,current='guide',switchTimer,introTimer,index=0,touch=coarse.matches;
  function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);if(!disposed)fn()},ms);timers.add(t);return t;}
  function cancel(t){clearTimeout(t);timers.delete(t);}
  const textMeasure=document.createElement('canvas').getContext('2d');
@@ -35,13 +35,13 @@ export function mountMenu(root,navigate){
  function present(key,immediate=false){cancel(switchTimer);buttons.forEach(b=>b.classList.toggle('highlight',b.dataset.menu===key));const same=portrait.getAttribute('src')===imageFor(key);current=key;if(immediate||same||reduced.matches){draw(key);return;}portrait.classList.add('changing');switchTimer=later(()=>draw(key),100);}
  function stopIntro(){cancel(introTimer);}
  function restart(){stopIntro();index=0;if(touch&&!locked&&!document.hidden){introTimer=later(function tick(){if(document.hidden||locked)return;const sequence=['guide','story','free','encyclopedia','tutorial','settings','guide'];present(sequence[index]);index=(index+1)%sequence.length;introTimer=later(tick,5000)},5000)}}
- function preview(key){if(locked)return;stopIntro();present(key);if(key!=='guide'&&performance.now()-lastSound>100){sound('button');lastSound=performance.now()}}
+ function preview(key){if(locked)return;stopIntro();present(key);sound('hover');}
  board.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||locked)return;touch=false;const b=e.target.closest('[data-menu]');if(b&&!b.contains(e.relatedTarget))preview(b.dataset.menu)},opts);
- board.addEventListener('pointerout',e=>{if(e.pointerType==='touch'||locked)return;const b=e.target.closest('[data-menu]');if(!b||b.contains(e.relatedTarget))return;const next=e.relatedTarget?.closest?.('[data-menu]');if(next)preview(next.dataset.menu);else if(!board.querySelector('[data-menu]:focus-visible'))present('guide')},opts);
+ board.addEventListener('pointerout',e=>{if(e.pointerType==='touch'||locked)return;const b=e.target.closest('[data-menu]');if(!b||b.contains(e.relatedTarget))return;const next=e.relatedTarget?.closest?.('[data-menu]');if(!next&&!board.querySelector('[data-menu]:focus-visible'))present('guide')},opts);
  board.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';stopIntro();if(!e.target.closest('[data-menu]'))restart()},opts);
  board.addEventListener('focusin',e=>{const b=e.target.closest('[data-menu]');if(b&&b.matches(':focus-visible')){touch=false;preview(b.dataset.menu)}},opts);
  board.addEventListener('focusout',e=>{if(!locked&&!e.relatedTarget?.closest?.('[data-menu]'))present('guide')},opts);
- board.addEventListener('click',async e=>{const b=e.target.closest('[data-menu]');if(!b||locked)return;locked=true;stopIntro();present(b.dataset.menu,true);sound('button');b.classList.add('confirmed');board.setAttribute('aria-busy','true');if(b.dataset.menu==='free'){try{await preloadSelectionImages()}catch{if(disposed)return;locked=false;b.classList.remove('confirmed');board.removeAttribute('aria-busy');speech.textContent='画像を読み込めませんでした。もういちど選んでね。';fitSpeech();restart();return;}if(disposed)return;}later(()=>board.classList.add('leaving'),reduced.matches?0:400);later(()=>navigate(b.dataset.menu),reduced.matches?0:700)},opts);
+ board.addEventListener('click',async e=>{const b=e.target.closest('[data-menu]');if(!b||locked)return;locked=true;stopIntro();present(b.dataset.menu,true);sound('menuConfirm');b.classList.add('confirmed');board.setAttribute('aria-busy','true');if(b.dataset.menu==='free'){try{await preloadSelectionImages()}catch{if(disposed)return;locked=false;b.classList.remove('confirmed');board.removeAttribute('aria-busy');speech.textContent='画像を読み込めませんでした。もういちど選んでね。';fitSpeech();restart();return;}if(disposed)return;}later(()=>board.classList.add('leaving'),reduced.matches?0:400);later(()=>navigate(b.dataset.menu),reduced.matches?0:700)},opts);
  document.addEventListener('visibilitychange',()=>{stopIntro();if(!document.hidden&&!locked){present('guide',true);restart()}},opts);
  coarse.addEventListener('change',()=>{touch=coarse.matches;restart()},opts);
  draw('guide');restart();menuReady.then(()=>{if(!disposed)draw(current)});

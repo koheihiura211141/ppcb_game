@@ -176,7 +176,7 @@ function tutorialPrevious(){
  phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);
 }
 async function tutorialNext(){
- if(phase==='tutorial-complete'){menu();return}
+ if(phase==='tutorial-complete'){sound('back');menu();return}
  if(phase==='tutorial-before'){await beginTurn();tutorialMessage(tutorial.step.before);return}
  if(phase!=='tutorial-after'||!tutorial.canAdvance)return;
  if(!tutorial.advance()){phase='tutorial-complete';update();tutorialMessage('チュートリアル完了！ 次へでメニューに戻ります。',true);return}
@@ -228,6 +228,7 @@ function resultScreen(v,finished){if(tutorial){
  }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isRulebookOpen())return;
  if(b.dataset.nav==='title'&&b.closest('.result-screen')){
+  sound('back');
   const dialog=$('return-title');
   dialog.onclick=event=>{
    const choice=event.target.closest('button');
@@ -239,16 +240,18 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   return;
  }
  if(b.dataset.story==='retry'){storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
- if(b.dataset.tutorial==='exit'){menu();return}
- if(b.dataset.tutorial==='previous'){tutorialPrevious();return}
+ if(b.dataset.tutorial==='exit'){sound('back');menu();return}
+ if(b.dataset.tutorial==='previous'){sound('back');tutorialPrevious();return}
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}
  if(b.dataset.tutorial==='next'){
  if(phase==='tutorial-round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal);tutorialMessage('自由にコマンドを選んで、2本先取を目指そう。');return}
  if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);return}
  tutorialNext().catch(fatal);return}return}
- if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
-$('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').showModal()};
-$('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();update();if(phase==='settings')menu()});
+ if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
+ if(['title','menu'].includes(b.dataset.nav))sound('back');
+ if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
+$('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
+$('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
 function fatal(e){disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
 preload().catch(console.error);
 preloadRoundCutins().catch(console.error);

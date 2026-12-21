@@ -37,7 +37,7 @@ export function mountCharacterSelect(root,{onStart,onBack}){
   const card=e.target.closest('[data-character]');
   if(card){sound('button');choose(selectionCharacters[Number(card.dataset.character)-1]);}
   if(e.target.closest('.selection-no')){sound('cancel');const previous=selected;choose(null);cards[previous.id-1].focus({preventScroll:true});}
-  if(e.target.closest('.selection-back')){sound('cancel');onBack();}
+  if(e.target.closest('.selection-back')){sound('back');onBack();}
   if(e.target.closest('.selection-yes')&&selected){locked=true;sound('button');screen.setAttribute('aria-busy','true');screen.querySelector('.selection-yes').classList.add('accepted');screen.querySelectorAll('button').forEach(b=>b.disabled=true);const id=selected.id;later(()=>screen.classList.add('leaving'),reduced?0:160);later(()=>onStart(id),reduced?0:380);}
  },{signal:controller.signal});
  draw();return ()=>{controller.abort();timers.forEach(clearTimeout)};
