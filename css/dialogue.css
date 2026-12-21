@@ -2,9 +2,9 @@ body.dialogue-screen #app{max-width:1200px;margin:0 auto;padding:0;min-height:0}
 body.dialogue-screen>footer{display:none}
 .dialogue-scene{--dialogue-ink:#283957;position:relative;isolation:isolate;width:100%;height:min(67.5vw,calc(100svh - 76px));min-height:300px;max-height:760px;overflow:hidden;background:#eee5d4;color:var(--dialogue-ink);container-type:size;outline:none;font-family:"Menu Yomogi","Hiragino Maru Gothic ProN","UD Digi Kyokasho N-R","Yu Gothic",Meiryo,sans-serif;touch-action:manipulation}
 .dialogue-background{position:absolute;inset:0;z-index:0;background-position:center;background-size:cover;background-repeat:no-repeat}
-.dialogue-portraits{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.dialogue-portraits img{position:absolute;bottom:var(--portrait-y,0%);height:min(calc(100% - var(--portrait-y,0%)),calc(88% * var(--portrait-scale,1)));max-width:100%;object-fit:contain;opacity:0;transition:opacity .18s,filter .18s;transform:translateX(calc(-50% + var(--portrait-x,0%)))}
-.dialogue-portraits [data-position=left]{left:25%}.dialogue-portraits [data-position=center]{left:50%}.dialogue-portraits [data-position=right]{left:75%}
+.dialogue-portraits{--portrait-base:min(72cqh,49cqw,420px);--portrait-bottom:max(15cqh,92px);position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.dialogue-portraits img{position:absolute;bottom:calc(var(--portrait-bottom) + var(--portrait-y,0%));height:calc(var(--portrait-base) * var(--portrait-scale,1));max-width:49%;object-fit:contain;object-position:center bottom;image-rendering:smooth;opacity:0;transition:opacity .18s,filter .18s;transform:translateX(calc(-50% + var(--portrait-x,0%)))}
+.dialogue-portraits [data-position=left]{left:22.5%;max-width:42%}.dialogue-portraits [data-position=center]{left:50%}.dialogue-portraits [data-position=right]{left:74%}
 .dialogue-box{position:absolute;z-index:2;left:4%;bottom:3%;width:92%;height:21%;min-height:112px;border:5px double var(--dialogue-ink);border-radius:24px;background:rgba(255,250,240,.92);box-shadow:0 3px 8px #14233b30}
 .dialogue-box:before{content:"";position:absolute;inset:6px;border:1px solid #28395788;border-radius:16px;pointer-events:none}
 .dialogue-text{position:absolute;inset:18px 40px 14px 24px;margin:0;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-break:strict;word-break:normal;font-size:clamp(16px,2.2cqw,26px);line-height:1.65;font-weight:600;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.65em - 1px),#28395712 calc(1.65em - 1px),#28395712 1.65em)}
@@ -13,7 +13,7 @@ body.dialogue-screen>footer{display:none}
 .dialogue-controls{position:absolute;z-index:5;right:3%;top:3%}.dialogue-controls button{font-size:14px;padding:5px 13px;border:2px solid #283957;border-radius:10px;background:#fffaf0eb;box-shadow:0 2px 0 #28395744}
 .dialogue-measure{visibility:hidden;height:auto;min-height:0;inset:auto;overflow:visible;pointer-events:none;background:none}
 @keyframes dialogue-bob{50%{transform:translateY(4px)}}
-@media(max-width:600px){.dialogue-scene{height:calc(100svh - 76px);min-height:350px}.dialogue-box{height:25%;min-height:150px;border-radius:20px}.dialogue-name{bottom:calc(3% + max(25%,150px) - 13px);left:8%}.dialogue-text{inset:23px 29px 14px 17px;font-size:17px}.dialogue-next{right:7%;bottom:5%}}
+@media(max-width:600px){.dialogue-portraits{--portrait-bottom:max(26cqh,146px)}.dialogue-scene{height:calc(100svh - 76px);min-height:350px}.dialogue-box{height:25%;min-height:150px;border-radius:20px}.dialogue-name{bottom:calc(3% + max(25%,150px) - 13px);left:8%}.dialogue-text{inset:23px 29px 14px 17px;font-size:17px}.dialogue-next{right:7%;bottom:5%}}
 @media(prefers-reduced-motion:reduce){.dialogue-next{animation:none}.dialogue-portraits img{transition:none}}
 
 #watch-ending{display:block;margin:12px 0 18px;width:100%}

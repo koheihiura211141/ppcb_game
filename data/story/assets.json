@@ -4,6 +4,8 @@
   },
   "characters": {
     "mamoru": {
+      "scale": 1,
+      "expressionZoom": {"01": 1.1},
       "name": "川上守",
       "expressions": {
         "10": "assets/story/portraits/mamoru/10.png",
@@ -23,6 +25,7 @@
       }
     },
     "jinta": {
+      "scale": 0.81,
       "name": "正良ジンタ",
       "expressions": {
         "10": "assets/story/portraits/jinta/10.png",
@@ -41,6 +44,7 @@
       }
     },
     "hikaru": {
+      "scale": 1,
       "name": "日向ヒカル",
       "expressions": {
         "10": "assets/story/portraits/hikaru/10.png",
@@ -61,6 +65,7 @@
       }
     },
     "shigeo": {
+      "scale": 0.96,
       "name": "藤本シゲオ",
       "expressions": {
         "10": "assets/story/portraits/shigeo/10.png",
@@ -82,6 +87,7 @@
       }
     },
     "tsukiko": {
+      "scale": 0.93,
       "name": "瀬村ツキコ",
       "expressions": {
         "10": "assets/story/portraits/tsukiko/10.png",
@@ -100,6 +106,7 @@
       }
     },
     "takeshi": {
+      "scale": 1.06,
       "name": "柴山タケシ",
       "expressions": {
         "10": "assets/story/portraits/takeshi/10.png",
@@ -121,6 +128,7 @@
       }
     },
     "chris": {
+      "scale": 0.93,
       "name": "白原クリス",
       "expressions": {
         "10": "assets/story/portraits/chris/10.png",
@@ -139,6 +147,7 @@
       }
     },
     "sister": {
+      "scale": 1,
       "name": "姉",
       "expressions": {
         "10": "assets/story/portraits/sister/10.png",

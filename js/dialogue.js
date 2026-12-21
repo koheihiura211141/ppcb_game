@@ -58,6 +58,9 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
    const img=document.createElement('img');img.alt='';img.dataset.position=position;img.dataset.src=src;
    if(position==='left'||slot.character==='takeshi')img.style.transform='translateX(calc(-50% + var(--portrait-x,0%))) scaleX(-1)';
    const defaults=assets.characters[slot.character];
+   // Some poses include more torso. Keep the crown at the same height when zooming.
+   const zoom=defaults.expressionZoom?.[String(slot.expression??'normal').padStart(2,'0')]??1;
+   if(zoom!==1){img.style.transformOrigin='center top';img.style.transform+=' scale('+zoom+')'}
    img.style.setProperty('--portrait-scale',Math.max(.1,Math.min(2,slot.scale??defaults.scale??1)));
    img.style.setProperty('--portrait-x',(slot.x??defaults.x??0)+'%');img.style.setProperty('--portrait-y',Math.max(0,slot.y??defaults.y??0)+'%');
    img.style.transitionDuration=Math.max(0,slot.fadeMs??180)+'ms';img.style.filter=line.activeSpeaker&&line.activeSpeaker!==position?'brightness(.65)':'';

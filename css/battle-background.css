@@ -30,6 +30,14 @@
 .arena[data-background-pose="guard"] .character,.arena[data-background-pose="charge"] .character{background:transparent}
 .arena:is([data-background-pose="guard"],[data-background-pose="charge"]) .battle-background-image{animation:none}
 
+/* Let the arena's action rules clear the sofa for dedicated scenery. */
+:where(.battle-stage .arena) .character[data-character="sister"]{
+ background:url('../assets/backgrounds/bg-sister.png') center/cover no-repeat;
+}
+.battle-stage .arena .character[data-character="sister"] :is(.sprite-base,.sprite-clap-frame){
+ translate:0 6%;
+}
+
 .special-cutin{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;animation:hero-special ease-out both}
 .hero-special{--direction:-1}
 .special-cutin.paired{height:49%}
