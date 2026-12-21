@@ -43,6 +43,40 @@ async function preparePoseSheet(character,source){
   out[i]+=gain;out[i+1]+=gain;out[i+2]+=gain;
  }
  ctx.putImageData(pixels,0,0);
+ await cacheSheet(sheet,canvas);
+}
+// The sister cutouts have hard alpha steps around hair and ribbons. Filter
+// premultiplied edge pixels only, keeping opaque linework and faces intact.
+async function prepareCutout(sheet,source){
+ if(enhancedSheets.has(sheet))return;
+ const canvas=document.createElement('canvas');
+ const w=canvas.width=sheet.columns*768,h=canvas.height=sheet.rows*576;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(source,0,0,w,h);
+ const pixels=ctx.getImageData(0,0,w,h),out=pixels.data;
+ const src=out.slice(),stride=w*4;
+ const kernel=[1,4,6,4,1];
+ for(let y=2;y<h-2;y++){
+  if(y%576<2||y%576>=574)continue;
+  for(let x=2;x<w-2;x++){
+   const i=y*stride+x*4,a=src[i+3];
+   if((a===0||a===255)&&src[i-1]===a&&src[i+7]===a&&
+      src[i-stride+3]===a&&src[i+stride+3]===a)continue;
+   if(x%768<2||x%768>=766)continue;
+   let alpha=0,r=0,g=0,b=0;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    const j=i+dy*stride+dx*4;
+    const weight=src[j+3]*kernel[dx+2]*kernel[dy+2];
+    alpha+=weight;r+=src[j]*weight;g+=src[j+1]*weight;b+=src[j+2]*weight;
+   }
+   out[i]=r/alpha;out[i+1]=g/alpha;out[i+2]=b/alpha;out[i+3]=alpha/256;
+  }
+ }
+ ctx.putImageData(pixels,0,0);
+ await cacheSheet(sheet,canvas);
+}
+async function cacheSheet(sheet,canvas){
  const blob=await new Promise(resolve=>canvas.toBlob(resolve));
  if(!blob)return;
  const image=new Image();
@@ -60,6 +94,12 @@ export function prepareSprites(){
   const images=paths.map(src=>{const image=new Image();image.src=src;return image});
   if(preparedAssets===selected)preparedImages=images;
   await Promise.all(images.map(image=>image.decode()));
+  if(selected===manifest.characters.sister){
+   for(const sheet of Object.values(selected.sheets)){
+    await prepareCutout(sheet,images[paths.indexOf(sheet.image)])
+     .catch(error=>console.warn('Using original cutout',error));
+   }
+  }
   const poses=selected.sheets.poses;
   if(poses)await preparePoseSheet(selected,images[paths.indexOf(poses.image)])
    .catch(error=>console.warn('元のポーズ画像を使用します',error));
@@ -138,5 +178,5 @@ function spriteStyle(frame){
 }
 export function characterMarkup(name='idle',id=''){return `<div ${id?`id="${id}"`:''} class="character" role="img" aria-label="${assets.label||'赤い帽子の対戦相手の少年'}" data-character="${assets.kind||'boy'}" data-pose="${name}" data-expression="normal"><div class="sprite-charge-cleanup" aria-hidden="true"></div><div class="sprite-base" style="${spriteStyle(assets.poses[name])}"></div>${clapLayers()}<div class="sprite-hands" hidden></div><div class="sprite-eyes" hidden></div></div>`;}
 export function renderFrame(frame,element=document.querySelector('#boy')){if(!element)return;element.dataset.lockedClap='false';element.dataset.fullClap='false';element.querySelectorAll('.sprite-clap-frame').forEach(n=>n.style.visibility='hidden');element.dataset.movingHands=String(!!frame.handsOnly&&frame.cell!==0);const base=element.querySelector('.sprite-base'),hands=element.querySelector('.sprite-hands');if(frame.handsOnly){base.style.cssText=spriteStyle(assets.poses.idle);hands.style.cssText=spriteStyle(frame);hands.hidden=frame.cell===0}else{base.style.cssText=spriteStyle(frame);hands.hidden=true}const eyes=element.querySelector(".sprite-eyes"),smile=frame.handsOnly&&assets.clap.expression;if(eyes){eyes.hidden=!smile;if(smile)eyes.style.cssText=spriteStyle(assets.clap.expression)}element.dataset.expression=smile?"smile":"normal";element.dataset.frame=`${frame.sheet}:${frame.cell}`;}
-export function pose(name){const el=document.querySelector('#boy');if(!el)return;renderFrame(assets.poses[name],el);el.dataset.pose=name;backgroundPose(name,el);}
+export function pose(name,scenery=name){const el=document.querySelector('#boy');if(!el)return;renderFrame(assets.poses[name],el);el.dataset.pose=name;backgroundPose(scenery,el);}
 export async function clap(){if(settings.sound)await clapReady;await whenBattleResumed();const el=document.querySelector('#boy');if(!el)return;el.dataset.pose='clap';backgroundPose('clap',el);if(settings.speed==='none')return;for(let n=0;n<animation.repetitions;n++)for(let i=0;i<assets.clap.frames.length;i++){if(assets.clap.lockedLayers)renderLockedClap(i,el);else renderFrame(assets.clap.frames[i],el);if(i+1===animation.contactFrame)sound();await wait(animation.frameDurationMs)}}
