@@ -1,0 +1,69 @@
+﻿<body><div><div id="layer"></div></div><script>
+window.onerror=m=>document.title=m;
+const settings={motion:true,sound:true,volume:0},animation={fastMultiplier:.5},unlockAudio=()=>new AudioContext();
+function playClash(layer){
+ sound('clash');
+ if(!settings.motion||settings.speed==='none')return;
+ const duration=300*(settings.speed==='fast'?animation.fastMultiplier:1);
+ layer.className='effect fx-clash';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  layer.parentElement.animate({translate:['0 0','-3px 1px','3px -1px','-1px 0','0 0']},duration*.42);
+ }
+ for(let i=0;i<26;i++){
+  const spark=document.createElement('i');
+  const angle=(i+Math.random()*.65)*360/26;
+  const distance=12+Math.random()*31;
+  spark.style.background=i%2?'#ff9022':'#ffe445';
+  layer.append(spark);
+  const ray='rotate('+angle+'deg) ';
+  const flight=spark.animate([
+   {transform:ray+'scaleX(.3)'},
+   {transform:ray+'translateX('+distance*.5+'vmin) scaleX(1)',offset:.32,opacity:1},
+   {transform:ray+'translateX('+distance+'vmin) scaleX(.1)',opacity:0}
+  ],{duration:duration*(.65+Math.random()*.35),easing:'ease-out',fill:'forwards'});
+  flight.onfinish=flight.oncancel=()=>spark.remove();
+ }
+}
+
+function sound(kind='clap'){
+ if(!settings.sound)return;
+ const audio=unlockAudio();
+ if(!audio)return;
+ const gain=audio.createGain(),now=audio.currentTime;
+ gain.connect(audio.destination);
+ if(kind==='clash'){
+  gain.gain.value=settings.volume;
+  for(const [hz,level,decay] of [[440,.19,.07],[1340,.14,.24],[2190,.1,.3],[3270,.08,.16],[4820,.06,.09]]){
+   const tone=audio.createOscillator(),envelope=audio.createGain();
+   tone.frequency.value=hz;
+   envelope.gain.setValueAtTime(level,now);
+   envelope.gain.exponentialRampToValueAtTime(.0001,now+decay);
+   tone.connect(envelope).connect(gain);
+   tone.start(now);
+   tone.stop(now+decay);
+  }
+  return 300;
+ }
+ if(samples.has(kind)){
+  if(!samples.get(kind))return;
+  const source=audio.createBufferSource();
+  source.buffer=samples.get(kind);
+  gain.gain.value=settings.volume;
+  source.connect(gain);
+  source.start(now,kind==='clap' ? .005 : 0); // Skip the quiet lead-in just before the attack.
+  return source.buffer.duration*1000;
+ }
+ const o=audio.createOscillator();
+ o.type='sine';
+ o.frequency.setValueAtTime(180,now);
+ o.frequency.exponentialRampToValueAtTime(70,now+.09);
+ gain.gain.setValueAtTime(settings.volume*.22,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+.12);
+ o.connect(gain);
+ o.start();
+ o.stop(now+.12);
+}
+
+playClash(layer);
+document.title='sparks-'+layer.childElementCount+'-animations-'+document.getAnimations().length;
+</script>

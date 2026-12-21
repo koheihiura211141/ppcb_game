@@ -1,3 +1,4 @@
+import {prepareCutins,revealPose} from './special-cutin.js';
 import {loadStory,mountDialogue} from './dialogue.js';
 import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.js';
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
@@ -10,8 +11,8 @@ import {resolve,legal,end,flip} from './battle-engine.js';
 import {ai,record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
-import {assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
-import {sound,unlockAudio,battleCue,specialReady,actionSoundsReady} from './audio.js';
+import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
+import {sound,unlockAudio,battleCue,actionSoundsReady} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
 const soundToggle=document.createElement('button');
@@ -130,7 +131,7 @@ async function start(n=id){
  id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
-  await Promise.all([prepareSprites(true),imageReady,...(tutorial?[]:[preloadRoundCutins()])]);
+  await Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]);
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }
@@ -226,34 +227,14 @@ function update(){
  highlightTutorialChanges();
  $('history-panel').hidden=!settings.history;$('log').innerHTML=logs.slice(0,30).map(l=>`<li>${l}</li>`).join('');
 }
-const specialImage=new Image();
-specialImage.alt='';
-specialImage.className='hero-special';
-specialImage.src='assets/ui/hero-special.png';
-const imageReady=specialImage.decode().catch(()=>false);
-
 async function revealAction(a,b,result){
  const cue=battleCue(a,b,result);
- const cutin=a===4&&settings.motion&&settings.speed!=='none';
  if(settings.sound)await actionSoundsReady;
  await whenBattleResumed();
- if(cutin){
-  await Promise.all([imageReady,settings.sound&&specialReady]);
-  await whenBattleResumed();
-  const effect=$('effect');
-  const duration=1200;
-  effect.classList.add('fx-4');
-  specialImage.style.animationDuration=(duration*(settings.speed==='fast'?animation.fastMultiplier:1))+'ms';
-  if(specialImage.naturalWidth)effect.append(specialImage);
-  sound('special');
-  await wait(duration);
-  await whenBattleResumed();
-  specialImage.remove();
- }
  const attackMs=cue&&sound(cue);
  const damage=result.x||result.y;
  await Promise.all([
-  !cutin&&wait(animation.revealMs),
+  wait(animation.revealMs),
   damage&&attackMs&&battleDelay(cue==='beam'?1500:attackMs)
  ]);
  await whenBattleResumed();
@@ -262,8 +243,10 @@ async function revealAction(a,b,result){
 async function act(a){if(isRulebookOpen())return;if(phase!=='play'||!legal(s[1]).includes(a)||(tutorial&&!tutorial.allowed(a)))return;phase='animating';update();const old=s.slice(),b=hidden.a;$('app').dataset.turnStage='reveal';$('callout').textContent=`あなた：${names[a]} ／ 相手：${names[b]}`;const r=resolve(old,a,b);
  const opponentPose=['charge','guard','attack','heavy-attack','special'][b];
  const playerBlocked=a===1&&(b===2||b===3)&&r.x===0;
- pose(opponentPose,playerBlocked?'guard':opponentPose);
- await revealAction(a,b,r);await whenBattleResumed();record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y;if(clash&&settings.motion&&settings.speed!=='none')$('effect').className='effect fx-clash';await wait(animation.damageMs);await whenBattleResumed();const extras=[];for(const [who,action,damage,c,nc] of [['あなた',a,r.x,old[1],s[1]],['相手',b,r.y,old[3],s[3]]]){if(action===0)extras.push(`${who}：${damage?'チャージ失敗'+(c?'・蓄積−1':''):nc===c?'チャージMAX':'チャージ成功＋1'}`);if(action===1&&[2,3].includes(who==='あなた'?b:a))extras.push(`${who}：ガード成功`);if(action===1&&(who==='あなた'?b:a)===4)extras.push(`${who}：ガードで1軽減`)}if(clash)extras.push('攻撃相殺');const message=`あなた ${names[a]} ／ 相手 ${names[b]} ｜ 与えたダメージ ${r.y}・受けたダメージ ${r.x}`;logs.unshift(`R${round} T${turn}　${message} ／ ${extras.join('・')} ／ CHG ${old[1]}→${s[1]}・相手 ${old[3]}→${s[3]}`);$('app').dataset.turnStage='result';$('message').textContent=message;$('detail').textContent=extras.join(' ／ ')||'双方のチャージ消費を反映しました。';update();await wait(animation.resultMs);await whenBattleResumed();const v=end(s);if(tutorial){tutorial.feedback=[
+ await revealPose({player:a===4,opponent:b===4},opponentPose,playerBlocked?'guard':opponentPose);
+ await revealAction(a,b,r);await whenBattleResumed();record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;
+ shakeDamage($('effect').parentElement,Math.max(r.x,r.y));
+ if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y;if(clash)playClash($('effect'));await wait(animation.damageMs);await whenBattleResumed();const extras=[];for(const [who,action,damage,c,nc] of [['あなた',a,r.x,old[1],s[1]],['相手',b,r.y,old[3],s[3]]]){if(action===0)extras.push(`${who}：${damage?'チャージ失敗'+(c?'・蓄積−1':''):nc===c?'チャージMAX':'チャージ成功＋1'}`);if(action===1&&[2,3].includes(who==='あなた'?b:a))extras.push(`${who}：ガード成功`);if(action===1&&(who==='あなた'?b:a)===4)extras.push(`${who}：ガードで1軽減`)}if(clash)extras.push('攻撃相殺');const message=`あなた ${names[a]} ／ 相手 ${names[b]} ｜ 与えたダメージ ${r.y}・受けたダメージ ${r.x}`;logs.unshift(`R${round} T${turn}　${message} ／ ${extras.join('・')} ／ CHG ${old[1]}→${s[1]}・相手 ${old[3]}→${s[3]}`);$('app').dataset.turnStage='result';$('message').textContent=message;$('detail').textContent=extras.join(' ／ ')||'双方のチャージ消費を反映しました。';update();await wait(animation.resultMs);await whenBattleResumed();const v=end(s);if(tutorial){tutorial.feedback=[
  {target:'#player-status .hp',label:'あなたのHP',before:old[0],after:s[0]},
  {target:'#player-status .ch',label:'あなたのチャージ',before:old[1],after:s[1]},
  {target:'#opponent-status .hp',label:'相手のHP',before:old[2],after:s[2]},

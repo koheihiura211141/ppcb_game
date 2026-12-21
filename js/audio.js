@@ -36,6 +36,19 @@ export function sound(kind='clap'){
  if(!audio)return;
  const gain=audio.createGain(),now=audio.currentTime;
  gain.connect(audio.destination);
+ if(kind==='clash'){
+  gain.gain.value=settings.volume;
+  for(const [hz,level,decay] of [[440,.19,.07],[1340,.14,.24],[2190,.1,.3],[3270,.08,.16],[4820,.06,.09]]){
+   const tone=audio.createOscillator(),envelope=audio.createGain();
+   tone.frequency.value=hz;
+   envelope.gain.setValueAtTime(level,now);
+   envelope.gain.exponentialRampToValueAtTime(.0001,now+decay);
+   tone.connect(envelope).connect(gain);
+   tone.start(now);
+   tone.stop(now+decay);
+  }
+  return 300;
+ }
  if(samples.has(kind)){
   if(!samples.get(kind))return;
   const source=audio.createBufferSource();

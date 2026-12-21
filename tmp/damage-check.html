@@ -1,0 +1,28 @@
+﻿<body><div id="arena"></div><script>
+const settings={motion:true,speed:'normal'},animation={fastMultiplier:.3};
+let reduced=false;
+const matchMedia=()=>({matches:reduced});
+function shakeDamage(arena,damage){
+ if(!damage||!settings.motion||settings.speed==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const strength=Math.min(damage,3);
+ const amplitude=[0,3,6,10][strength];
+ const duration=[0,150,230,320][strength]*(settings.speed==='fast'?animation.fastMultiplier:1);
+ const offsets=[[0,0],[-1,.45],[.8,-.5],[-.6,-.2],[.4,.3],[-.25,.1],[.12,-.1],[0,0]];
+ arena.animate({translate:offsets.map(([x,y])=>x*amplitude+'px '+y*amplitude+'px')},duration);
+}
+
+
+const results=[];
+function check(d){
+ shakeDamage(arena,d);
+ const a=arena.getAnimations()[0];
+ results.push(a?[a.effect.getTiming().duration,a.effect.getKeyframes()[1].translate]:'off');
+ if(a)a.cancel();
+}
+[0,1,2,3].forEach(check);
+settings.speed='fast';check(3);
+settings.speed='none';check(3);
+settings.speed='normal';settings.motion=false;check(3);
+settings.motion=true;reduced=true;check(3);
+document.title=JSON.stringify(results);
+</script>

@@ -30,12 +30,16 @@
 .arena[data-background-pose="guard"] .character,.arena[data-background-pose="charge"] .character{background:transparent}
 .arena:is([data-background-pose="guard"],[data-background-pose="charge"]) .battle-background-image{animation:none}
 
-.hero-special{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;animation:hero-special ease-out both}
+.special-cutin{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;animation:hero-special ease-out both}
+.hero-special{--direction:-1}
+.special-cutin.paired{height:49%}
+.opponent-special.paired{bottom:51%;object-position:center bottom}
+.hero-special.paired{top:51%;object-position:center top}
 @keyframes hero-special{
- 0%{transform:translateX(-105%)}
- 12%{transform:translateX(1%)}
+ 0%{transform:translateX(calc(-105% * var(--direction,1)))}
+ 12%{transform:translateX(calc(1% * var(--direction,1)))}
  17%{transform:translateX(0)}
  87%{transform:translateX(0);animation-timing-function:ease-in}
- 100%{transform:translateX(105%)}
+ 100%{transform:translateX(calc(105% * var(--direction,1)))}
 }
-@media(prefers-reduced-motion:reduce){.hero-special{animation:none}}
+@media(prefers-reduced-motion:reduce){.special-cutin{animation:none}}

@@ -2,6 +2,38 @@ import {battleDelay,whenBattleResumed} from './battle-pause.js';
 
 import {settings} from './settings.js';
 import {sound,clapReady} from './audio.js';
+export function shakeDamage(arena,damage){
+ if(!damage||!settings.motion||settings.speed==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const strength=Math.min(damage,3);
+ const amplitude=[0,3,6,10][strength];
+ const duration=[0,150,230,320][strength]*(settings.speed==='fast'?animation.fastMultiplier:1);
+ const offsets=[[0,0],[-1,.45],[.8,-.5],[-.6,-.2],[.4,.3],[-.25,.1],[.12,-.1],[0,0]];
+ arena.animate({translate:offsets.map(([x,y])=>x*amplitude+'px '+y*amplitude+'px')},duration);
+}
+
+export function playClash(layer){
+ sound('clash');
+ if(!settings.motion||settings.speed==='none')return;
+ const duration=300*(settings.speed==='fast'?animation.fastMultiplier:1);
+ layer.className='effect fx-clash';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  layer.parentElement.animate({translate:['0 0','-3px 1px','3px -1px','-1px 0','0 0']},duration*.42);
+ }
+ for(let i=0;i<26;i++){
+  const spark=document.createElement('i');
+  const angle=(i+Math.random()*.65)*360/26;
+  const distance=12+Math.random()*31;
+  spark.style.background=i%2?'#ff9022':'#ffe445';
+  layer.append(spark);
+  const ray='rotate('+angle+'deg) ';
+  const flight=spark.animate([
+   {transform:ray+'scaleX(.3)'},
+   {transform:ray+'translateX('+distance*.5+'vmin) scaleX(1)',offset:.32,opacity:1},
+   {transform:ray+'translateX('+distance+'vmin) scaleX(.1)',opacity:0}
+  ],{duration:duration*(.65+Math.random()*.35),easing:'ease-out',fill:'forwards'});
+  flight.onfinish=flight.oncancel=()=>spark.remove();
+ }
+}
 export const animation=await fetch(new URL('../data/animation-config.json',import.meta.url)).then(r=>r.json());
 export const manifest=await fetch(new URL('../data/character-assets.json',import.meta.url)).then(r=>r.json());
 export let assets=manifest.characters.boy;

@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre>
+<iframe src="../developer.html" width="390" height="740"></iframe>
+<script type="module">
+const result=document.querySelector('pre'),frame=document.querySelector('iframe');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(test,label){
+ for(let i=0;i<400;i++){if(test())return;await delay(30)}
+ throw Error(label);
+}
+try{
+ await until(()=>frame.contentDocument.querySelector('#actions button'),'developer');
+ const panel=frame.contentDocument.querySelector('#effects');
+ panel.open=true;
+ const doc=()=>panel.querySelector('iframe').contentDocument;
+ const find=id=>doc().getElementById(id);
+ const ready=()=>find('play')&&!find('play').disabled;
+ await until(ready,'load');
+ if(doc().documentElement.scrollWidth>doc().documentElement.clientWidth)throw Error('overflow');
+ for(const key of ['both','ai','hero','attack','clap','damage-large','1']){
+  find('scene').value=key;
+  find('play').click();
+  await until(()=>{
+   if(['both','hero','ai'].includes(key))return find('effect').children.length===(key==='both'?2:1);
+   if(key==='1')return doc().querySelector('.round-cutin');
+   return find('boy').dataset.pose===key;
+  },key);
+  if(['both','hero','ai'].includes(key)){
+   if(find('boy').dataset.pose!=='idle'||doc().querySelector('.arena').dataset.backgroundPose==='special')throw Error('early special');
+  }
+  for(const image of doc().querySelectorAll('.special-cutin')){
+   const animation=image.getAnimations()[0];
+   if(!animation)continue;
+   animation.currentTime=0;
+   const x=image.getBoundingClientRect().left-find('effect').getBoundingClientRect().left;
+   if(image.matches('.hero-special')?x<=0:x>=0)throw Error('entry direction '+key);
+  }
+  if(['both','hero','ai'].includes(key)){
+   await until(()=>doc().querySelector('.arena').dataset.backgroundPose==='special','special background');
+   if(find('effect').children.length||find('boy').dataset.pose!==(key==='hero'?'idle':'special'))throw Error('special order');
+  }
+  await until(ready,'finish '+key);
+  if(find('status').textContent!=='再生完了')throw Error(find('status').textContent);
+ }
+ find('actor').value=7;
+ find('actor').dispatchEvent(new Event('change'));
+ await until(ready,'actor');
+ find('scene').value='both';
+ find('loop').checked=true;
+ find('play').click();
+ await until(()=>doc().querySelector('.opponent-special')?.src.includes('ai-7-'),'sister');
+ const old=doc();
+ find('stop').click();
+ await until(()=>doc()!==old&&ready(),'stop');
+ if(find('actor').value!=='7'||find('loop').checked)throw Error('reset');
+ result.textContent='PASS effects preview';
+}catch(e){result.textContent='FAIL '+e.message}
+</script>
