@@ -16,6 +16,7 @@ async function loadLoop(name){
  const response=await fetch(new URL('../assets/audio/'+name+'.mp3',import.meta.url));
  if(!response.ok)throw Error(response.statusText);
  const buffer=await new OfflineAudioContext(2,1,32000).decodeAudioData(await response.arrayBuffer());
+ if(!loops[name])return buffer;
  const [start,end]=loops[name].map(t=>Math.round(t*buffer.sampleRate));
  // Blend into the audio immediately preceding the restart point.
  const length=Math.round(.035*buffer.sampleRate);
@@ -71,7 +72,7 @@ export async function music(name,{immediate=false,prepared}={}){
   const source=context.createBufferSource(),gain=context.createGain();
   source.buffer=buffer;
   source.loop=true;
-  [source.loopStart,source.loopEnd]=loops[name];
+  if(loops[name])[source.loopStart,source.loopEnd]=loops[name];
   source.connect(gain).connect(context.destination);
   gain.gain.value=0;
   gain.gain.setTargetAtTime(volume(),context.currentTime,.018);

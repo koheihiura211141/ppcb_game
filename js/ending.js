@@ -1,16 +1,42 @@
-﻿export function playEnding({sound,volume},fadeMs=0){
+import {unlockAudio} from './audio.js';
+
+export function playEnding({sound,volume},fadeMs=0){
  return new Promise(resolve=>{
   const dialog=document.createElement('dialog');
   dialog.className='ending-movie';
   dialog.setAttribute('aria-label','エンディング');
   dialog.innerHTML='<video playsinline preload="auto" hidden></video><button class="play" hidden>▶ 再生</button><button class="skip">スキップ ▶▶</button>';
   const video=dialog.querySelector('video'),play=dialog.querySelector('.play');
-  video.muted=!sound;
-  video.volume=volume;
+  const unmute=document.createElement('button');
+  unmute.className='unmute';
+  unmute.textContent='音をオン';
+  dialog.append(unmute);
+  let source,gain;
+  function syncAudio(){
+   const enabled=sound&&volume>0;
+   const context=enabled?unlockAudio():null;
+   if(context&&!source){
+    try{
+     const node=context.createGain();
+     source=context.createMediaElementSource(video);
+     source.connect(node).connect(context.destination);
+     gain=node;
+    }catch(error){console.warn('Using native video audio',error)}
+   }
+   video.muted=!enabled;
+   video.volume=gain?1:volume;
+   if(gain)gain.gain.value=volume;
+   unmute.hidden=enabled&&(!gain||gain.context.state==='running');
+   gain?.context.addEventListener('statechange',updateButton);
+  }
+  function updateButton(){unmute.hidden=gain.context.state==='running'}
+  unmute.onclick=()=>{sound=true;volume=volume||.4;syncAudio()};
   function finish(){
    if(!dialog.open)return;
-   clearTimeout(timer);
    video.pause();
+   gain?.context.removeEventListener('statechange',updateButton);
+   source?.disconnect();
+   gain?.disconnect();
    video.removeAttribute('src');
    video.load();
    dialog.close();
@@ -24,6 +50,7 @@
    play.onclick=()=>{video.load();start()};
   }
   async function start(){
+   syncAudio();
    play.hidden=true;
    video.hidden=false;
    try{await video.play()}
@@ -41,10 +68,10 @@
   document.body.append(dialog);
   dialog.showModal();
   video.src=new URL('../assets/story/ending.mp4',import.meta.url);
-  let timer;
   if(fadeMs){
    dialog.animate([{opacity:0},{opacity:1}],{duration:fadeMs,easing:'ease-in-out'});
-   timer=setTimeout(start,fadeMs);
-  }else start();
+  }
+  // Keep playback within the user gesture that closed the dialogue.
+  start();
  });
 }

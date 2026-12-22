@@ -12,7 +12,7 @@ import {Tutorial} from './tutorial.js';
 import {selectionCharacters,mountCharacterSelect,preloadSelectionImages} from './character-select.js';
 import {mountMenu,menuReady} from './menu.js';
 
-import {resolve,legal,end,flip} from './battle-engine.js';
+import {resolve,legal,end,flip,rules} from './battle-engine.js';
 import {record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
@@ -114,7 +114,7 @@ async function playStoryScene(sceneId,next){
   const scene=storyData.scenes[sceneId??storyData.prologue];
   if(!scene?.dialogues?.some(d=>d.text)){next();return}
   phase='dialogue';show('');
-  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>playEnding(settings,2000)}:{});
+  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>{music(null);return playEnding(settings,2000)}}:{});
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
@@ -127,7 +127,7 @@ function storyBeforeBattle(){
  playStoryScene(stage.before,()=>start(stage.opponent));
 }
 function storyAfterBattle(won){
- music(storyRun?.index===storyData.stages.length-1&&won?null:'menu');
+ music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu');
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
   phase='story-result';show('<section class="help"><h1>もう一度挑戦しよう</h1><button data-story="retry">再挑戦</button><button data-nav="menu">メニューへ</button></section>');
@@ -269,6 +269,23 @@ function battle(){
  ${match?'<dialog class="skill-paper" id="skill-panel"></dialog><div id="owned-skills"></div>':''}
  <div class="result" aria-live="polite"><p id="message">相手のチャージを見て、技を選ぼう。</p><small id="detail">拍手が終わるとコマンド選択。選択後、双方の技を同時公開。</small></div>
  <details class="history" id="history-panel"><summary>直近のバトル履歴</summary><ol id="log"></ol></details>`,true);mountTutorial();mountRulebook(document.querySelector('.battle-navigation'),icons);update();
+ if(storyRun&&!tutorial)bindStorySkip($('hud'));
+}
+function bindStorySkip(hud){
+ hud.style.touchAction='manipulation';
+ hud.style.userSelect='none';
+ let taps=0,firstTap=0,lastTurn;
+ hud.addEventListener('click',()=>{
+  if(phase!=='play'||!storyRun||tutorial)return;
+  const now=performance.now();
+  if(turn!==lastTurn||now-firstTap>2000){
+   firstTap=now;lastTurn=turn;taps=0;
+  }
+  if(++taps===5){
+   score[0]=rules.roundsToWin;
+   resultScreen(1,true);
+  }
+ });
 }
 function update(){
  $('app').dataset.phase=phase;if(!$('hud'))return;

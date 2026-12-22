@@ -1,4 +1,4 @@
-import {abilities,kits,describe} from './abilities.js'
+import {abilities,kits,describe,abilityInfo} from './abilities.js'
 
 const labels=['アクティブ','パッシブ①','パッシブ②']
 const groups=['固有能力','★ 汎用能力','★★ 汎用能力','★★★ 汎用能力']
@@ -11,12 +11,39 @@ const slots=(owned,editable=false)=>labels.map((label,i)=>{
 const card=id=>`<button class="ability-card" data-pick="${id}">${describe(id)}</button>`
 
 export function mountBook(root){
- root.innerHTML=`<select aria-label="分類"><option value="">すべて</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
- <select aria-label="種類"><option value="">すべての種類</option><option value="active">アクティブ</option><option value="passive">パッシブ</option></select><div></div>`
+ root.innerHTML=`<div class="book-filters"><select aria-label="分類"><option value="">すべての分類</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
+ <select aria-label="種類"><option value="">すべての種類</option><option value="active">アクティブ</option><option value="passive">パッシブ</option></select><output></output></div>
+ <div class="book-list"></div><article aria-live="polite"></article>`
  const [category,type]=root.querySelectorAll('select')
+ const list=root.querySelector('.book-list'),detail=root.querySelector('article')
+ const badge=d=>`<span class="book-tag ${d.type}">${d.type==='active'?'アクティブ':'パッシブ'}</span>`
+ function select(button){
+  list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false')
+  button.setAttribute('aria-pressed','true')
+  const id=button.value,d=abilities[id],{source,limit}=abilityInfo(id)
+  detail.innerHTML=`${badge(d)} ${d.category} ・ ${source}
+   <h2>${d.name}</h2><h3>条件・効果</h3><p>${d.effect}</p>
+   <dl><dt>消費チャージ</dt><dd>${d.cost??'なし'}</dd>
+   <dt>回数制限</dt><dd>${limit}</dd>
+   ${d.cooldown?`<dt>クールタイム</dt><dd>${d.cooldown}ターンに1回</dd>`:''}</dl>`
+  detail.scrollTop=0
+ }
+ list.onclick=e=>{
+  const button=e.target.closest('button')
+  if(button)select(button)
+ }
  root.onchange=()=>{
-  root.lastElementChild.innerHTML=ids.filter(id=>(!category.value||group(id)===+category.value)&&(!type.value||abilities[id].type===type.value))
-   .map(id=>`<details><summary>${abilities[id].name}　・ ${groups[group(id)]}</summary>${describe(id)}</details>`).join('')
+  const matches=ids.filter(id=>(!category.value||group(id)===+category.value)&&(!type.value||abilities[id].type===type.value))
+  root.querySelector('output').textContent=matches.length+'件'
+  list.innerHTML=matches.map(id=>{
+   const d=abilities[id]
+   return `<button value="${id}" data-rank="${group(id)}" aria-pressed="false">
+    ${badge(d)} <strong>${d.name}</strong> <small>${d.owner?'固有':abilityInfo(id).source}</small>
+    <span class="book-effect">${d.effect}</span></button>`
+  }).join('')
+  list.scrollTop=0
+  if(matches.length)select(list.firstElementChild)
+  else detail.textContent='該当する能力がありません。絞り込みを変更してください。'
  }
  root.onchange()
 }

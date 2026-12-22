@@ -106,7 +106,6 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
 .skill-paper{text-align:left;color:#574939;background:#fffdf5;line-height:1.65;font-size:16px}
 .skill-paper b,.skill-book b{color:#a43e2e}
 .skill-paper form{position:sticky;top:0;text-align:right}
-.skill-book summary{cursor:pointer;font-weight:bold;padding:10px;border-bottom:2px dashed #bc9c75}
 @media(max-width:900px),(pointer:coarse){.skill-choice button{min-height:42px;min-width:44px}.skill-choice{flex-wrap:wrap}}
 @media(min-width:901px) and (min-height:501px){
  .selection-detail{gap:0}
@@ -147,9 +146,7 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
  .reward-list button{padding:6px 16px;min-height:44px}
  .reward-info{font-size:14px;padding:7px 10px;min-height:6em;margin-bottom:10px}
 }
-.skill-paper button,.skill-book select{min-height:44px}
-.skill-book select{margin:12px 4px 8px 0;border:2px solid #906749;border-radius:8px;background:#fffdf5;color:#57391d}
-.skill-book details{line-height:1.65}
+.skill-paper button{min-height:44px}
 .skill-slots,#owned-skills:not(:empty){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#fff5d9;border:2px dashed #b58e58;border-radius:10px;margin:8px auto}
 .skill-slots{justify-content:space-around}
 .skill-editor form{display:flex;align-items:center;justify-content:space-between;background:#fffdf5;z-index:1}
@@ -238,4 +235,34 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
  .selection-confirm:has(.hero-loadout:not([hidden])) .skill-choice{row-gap:4px;margin-bottom:4px}
  .hero-loadout:not([hidden]){margin-bottom:4px}
  .hero-loadout button{min-height:34px}
+}
+
+.book-page{position:fixed;inset:2%;max-width:1120px;max-height:800px;margin:auto;display:grid;grid-template-rows:auto 1fr;padding:clamp(8px,2vmin,20px);background:#fff6df;border:3px solid #795134;border-radius:20px;box-shadow:0 5px #795134;color:#513624}
+.book-heading,.book-filters{display:flex;align-items:center;gap:8px}
+.book-heading{justify-content:space-between}
+.book-heading h1{margin:0;color:#743d94;font-size:clamp(21px,4vmin,32px)}
+.skill-book{display:grid;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:10px}
+.book-filters{grid-column:1/-1;padding-top:6px}
+.book-filters select{min-width:0;padding:6px;border:2px solid #906749;border-radius:9px;background:#fffdf5;color:inherit;font-weight:bold;min-height:36px}
+.book-filters output{font-weight:bold;white-space:nowrap}
+.book-list,.skill-book article{overflow:auto;overscroll-behavior:contain}
+.book-list{padding-right:4px}
+.book-list button{display:block;width:100%;text-align:left;font:inherit;font-size:clamp(14px,2vmin,17px);padding:9px 12px;margin:0 0 7px;background:#fffefa;border:2px solid #d8bea0;border-left:6px solid #a669bd;border-radius:12px;box-shadow:0 2px #e1cba8;color:inherit}
+.book-list [data-rank="1"]{border-left-color:#ba7946}
+.book-list [data-rank="2"]{border-left-color:#7094ae}
+.book-list [data-rank="3"]{border-left-color:#e6ac23}
+.book-list button[aria-pressed=true]{background:#f6ebff;border-color:#8950ab}
+.book-list button:focus-visible{outline-offset:-4px}
+.book-list small{color:#875300;font-weight:bold}
+.book-tag{display:inline-block;background:#23669c;color:white;border-radius:7px;padding:2px 7px;font-size:12px;font-weight:bold}
+.book-tag.active{background:#b33439}
+.book-effect{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:.92em}
+.skill-book article{background:#fffefa;border:2px solid #b78bcc;border-radius:14px;padding:clamp(12px,2.5vmin,26px);font-size:clamp(15px,2.3vmin,19px)}
+.skill-book h2{margin:6px 0 12px;border-bottom:2px dashed #cfafda;color:#743d94;font-size:1.4em}
+.skill-book h3,.skill-book p{margin:0 0 6px;font-size:1em}
+.skill-book dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;background:#fff4dc;border-radius:10px;padding:10px;margin:12px 0 0}
+.skill-book dt{font-weight:bold}
+.skill-book dd{margin:0}
+@media(max-width:600px) and (orientation:portrait){
+ .skill-book{grid-template-columns:1fr;grid-template-rows:auto 1fr 1fr}
 }

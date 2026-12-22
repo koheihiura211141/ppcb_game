@@ -56,7 +56,8 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
    if(old){old.style.left=getComputedStyle(old).left;old.style.opacity=0;old.addEventListener('transitionend',()=>old.remove(),{once:true,signal});old.dataset.position='leaving';if(!old.getAnimations().length)old.remove()}
    if(!src)continue;
    const img=document.createElement('img');img.alt='';img.dataset.position=position;img.dataset.src=src;
-   if(position==='left'||slot.character==='takeshi')img.style.transform='translateX(calc(-50% + var(--portrait-x,0%))) scaleX(-1)';
+   const questionMark=slot.character==='mamoru'&&Number(slot.expression)===5;
+   if((position==='left'&&!questionMark)||slot.character==='takeshi')img.style.transform='translateX(calc(-50% + var(--portrait-x,0%))) scaleX(-1)';
    const defaults=assets.characters[slot.character];
    // Some poses include more torso. Keep the crown at the same height when zooming.
    const zoom=defaults.expressionZoom?.[String(slot.expression??'normal').padStart(2,'0')]??1;

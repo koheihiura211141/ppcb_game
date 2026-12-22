@@ -88,10 +88,15 @@ for(const [id,d] of Object.entries(abilities)){
    surprise:(h,e,c,f)=>f>0,steal:(h,e,c,f)=>c>0&&f>0,gamble:(h,e,c,f)=>c>0&&f>0})[id]
  })
 }
-export function describe(id,compact=false){
+export function abilityInfo(id){
  const d=abilities[id]
  const limit=d.roundLimit?'各ラウンド'+d.roundLimit+'回':d.matchLimit?'対戦中1回':id==='pierce'?'通常攻撃を2回防がれるごとに1回':'なし'
  const source=d.owner?owners[d.owner]:'★'.repeat(d.rarity)
+ return {limit,source}
+}
+export function describe(id,compact=false){
+ const d=abilities[id]
+ const {limit,source}=abilityInfo(id)
  if(compact===true){
   const type=d.type==='active'?'アクティブ':'パッシブ'
   const cost=d.cost==null?'消費なし':'消費チャージ '+d.cost

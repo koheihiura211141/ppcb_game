@@ -10,11 +10,14 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms))
 try{
  const root=document.querySelector('section'),find=s=>root.querySelector(s)
  mountBook(root)
- check(root.querySelectorAll('details').length===41,'book')
+ check(root.querySelectorAll('.book-list button').length===41,'book')
+ const second=root.querySelectorAll('.book-list button')[1]
+ second.click()
+ check(root.querySelector('article h2').textContent===abilities[second.value].name,'book selection')
  const [group,type]=root.querySelectorAll('select')
  for(const t of ['active','passive'])for(let g=0;g<=3;g++){
   type.value=t;group.value=g;root.onchange()
-  check(root.querySelectorAll('details').length===Object.values(abilities).filter(d=>d.type===t&&(d.rarity??0)===g).length,'filter')
+  check(root.querySelectorAll('.book-list button').length===Object.values(abilities).filter(d=>d.type===t&&(d.rarity??0)===g).length,'filter')
  }
  root.onchange=null
  for(const key of ['roll','health','skip']){

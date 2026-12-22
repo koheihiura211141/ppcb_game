@@ -22,5 +22,6 @@ body.dialogue-screen>footer{display:none}
 .ending-movie video{display:block;width:100%;height:100%;object-fit:contain}
 .ending-movie button{position:absolute;color:white;background:#101522b8;border:1px solid #ffffff80;border-radius:24px;font-size:16px;padding:10px 18px;box-shadow:none}
 .ending-movie .skip{right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
+.ending-movie .unmute{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
 .ending-movie .play{left:50%;top:50%;transform:translate(-50%,-50%)}
 .ending-movie [hidden]{display:none}
