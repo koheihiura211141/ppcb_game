@@ -99,3 +99,33 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
  .character-select .selection-answers button{font-size:clamp(16px,3cqw,26px)!important;padding:4px}
 }
 @media(prefers-reduced-motion:reduce){.character-select,.selection-card{transition:none}.selection-yes.accepted{animation:none}}
+.selection-paper{min-height:0;overflow:auto}
+.skill-choice{display:flex;align-items:center;justify-content:center;gap:.4em;font-size:clamp(14px,1.45cqw,22px);margin-bottom:.4em}
+.skill-choice button,.skill-paper button{font:inherit;color:#665c52;background:#fffdf5;padding:.1em .55em;border:2px solid #9b8977;box-shadow:none;border-radius:5px}
+.skill-choice [aria-checked=true]{background:#ffe39a;border-color:#b44936;color:#952c1d;font-weight:bold;transform:rotate(-3deg)}
+.skill-paper{text-align:left;color:#574939;background:#fffdf5;line-height:1.65;font-size:16px}
+.skill-paper b,.skill-book b{color:#a43e2e}
+.skill-paper form{position:sticky;top:0;text-align:right}
+.skill-book summary{cursor:pointer;font-weight:bold;padding:10px;border-bottom:2px dashed #bc9c75}
+@media(max-width:900px),(pointer:coarse){.skill-choice button{min-height:42px;min-width:44px}.skill-choice{flex-wrap:wrap}}
+@media(min-width:901px) and (min-height:501px){
+ .selection-detail{gap:0}
+ .selection-confirm{display:flex;flex-direction:column;flex:1;margin-top:0;border:0;padding:0}
+ .selection-confirm .skill-choice{margin:auto 0;padding:1cqw 0;gap:.55em;font-size:2cqw;white-space:nowrap}
+ .selection-confirm .skill-choice button{padding:.16em .65em}
+ .selection-confirm>p{border-top:.1389cqw solid #a39a8a;padding-top:1cqw;font-size:2cqw;line-height:1.25;margin-bottom:.6cqw}
+}
+.selection-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:1.2cqw}
+.character-select .selection-footer .selection-back,.selection-footer .skill-choice{margin:0}
+.skill-choice [aria-checked=true]{box-shadow:inset 0 -3px #efa96a}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){
+ .character-select:has(.selected) .selection-footer{display:none}
+ .selection-footer{margin-top:6px}
+ .character-select .selection-footer .selection-back{padding:2px 8px;font-size:16px}
+ .skill-choice{font-size:16px;gap:5px;white-space:nowrap}
+ .skill-choice button{padding:2px 8px;min-height:44px}
+}
+@media(max-width:360px),(max-height:400px){
+ .skill-choice{font-size:14px;gap:3px}
+ .skill-choice button{padding:2px 5px}
+}

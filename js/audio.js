@@ -36,6 +36,22 @@ export function sound(kind='clap'){
  if(!audio)return;
  const gain=audio.createGain(),now=audio.currentTime;
  gain.connect(audio.destination);
+ if(kind==='passive'){
+  // A short ascending chime, with a soft attack to avoid clicks.
+  gain.gain.value=settings.volume
+  for(const [hz,offset,level] of [[880,0,.12],[1318.51,.055,.085]]){
+   const tone=audio.createOscillator(),envelope=audio.createGain()
+   const start=now+offset,end=start+.155
+   tone.frequency.value=hz
+   envelope.gain.setValueAtTime(0,start)
+   envelope.gain.linearRampToValueAtTime(level,start+.007)
+   envelope.gain.exponentialRampToValueAtTime(.0001,end)
+   tone.connect(envelope).connect(gain)
+   tone.start(start)
+   tone.stop(end)
+  }
+  return 210
+ }
  if(kind==='clash'){
   gain.gain.value=settings.volume;
   for(const [hz,level,decay] of [[440,.19,.07],[1340,.14,.24],[2190,.1,.3],[3270,.08,.16],[4820,.06,.09]]){

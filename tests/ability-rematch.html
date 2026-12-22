@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
+<iframe src="../index.html" style="width:1100px;height:850px"></iframe>
+<script type="module">
+import {reachMenu} from './startup-helper.js'
+const frame=document.querySelector('iframe'),out=document.querySelector('#result')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+try{
+ await reachMenu(frame)
+ const doc=frame.contentDocument,q=s=>doc.querySelector(s)
+ async function wait(selector){
+  for(let n=0;n<1000;n++){if(q(selector))return q(selector);await delay(20)}
+  throw Error(selector+' '+doc.body.innerText.slice(0,150))
+ }
+ q('#settings-open').click();q('#speed').value='none';q('#settings').close();await delay(80)
+ q('[data-menu="free"]').click()
+ ;(await wait('[data-character="1"]')).click()
+ q('[data-skill="0"]').click()
+ q('.selection-yes').click()
+ for(let n=0;n<120;n++){
+  await wait('[data-phase="play"],[data-next]')
+  if(q('[data-next="rematch"]'))break
+  if(q('[data-next="round"]'))q('[data-next="round"]').click()
+  else q('[data-action="0"]').click()
+ }
+ q('[data-next="rematch"]').click()
+ await wait('[data-phase="play"]')
+ q('#skill-open').click()
+ if(!q('#skill-panel').innerText.includes('残り 1回')||q('#log').innerText)throw Error('rematch state')
+ out.textContent='PASS free rematch with reset counters'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

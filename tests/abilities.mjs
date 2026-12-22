@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+globalThis.fetch=url=>({then:fn=>fn({json:async()=>JSON.parse((await readFile(url,'utf8')).trim())})})
+const {createMatch,resetRound,play,status}=await import('../js/ability-match.js')
+const {ai,simulateOne,record,flip,end,rngSeed,resolve,legal}=await import('../js/legacy-core.js')
+const {choose}=await import('../js/ability-ai.js')
+const {kits,abilities}=await import('../js/abilities.js')
+assert.equal(Object.keys(abilities).length,19)
+const free=id=>createMatch('free',id,true)
+let m
+function setup(id,loss=0){
+ m=free(id)
+ return resetRound(m,[loss,0],loss?1:null).s
+}
+const turn=(a,b,s=[4,2,4,2],chance=0)=>play(m,s,[a,b],()=>chance)
+const ok=(key,c=5,f=5)=>status(m[1],key,c,f).ok
+assert.deepEqual(setup(1),[4,0,4,0])
+assert(!ok('surprise',0,0))
+assert.equal(turn(0,'surprise',[4,1,4,0]).x,1)
+assert(!ok('surprise'))
+assert.equal(resetRound(m,[1,0],1).s[3],1)
+assert(ok('surprise'))
+setup(2)
+assert.equal(turn(1,2).s[3],1)
+assert(!ok('pierce'))
+turn(1,2)
+assert(!ok('pierce',0))
+assert.deepEqual(turn(1,'pierce').s,[3,1,4,2])
+assert(!ok('pierce'))
+setup(3)
+assert(!ok('counter',1))
+assert.deepEqual(turn(4,'counter',[4,5,4,2]).s,[1,0,4,0])
+assert.deepEqual(turn(2,'counter').s,[4,1,3,0])
+assert.equal(turn(2,1).s[3],2)
+assert.deepEqual(turn(4,1,[4,4,4,2]).s,[4,0,2,3])
+assert.equal(turn(4,0,[4,4,4,2]).y,4)
+setup(4)
+assert(!ok('gamble',1,0)&&!ok('gamble',0))
+assert.equal(turn(0,'gamble').s[3],4)
+resetRound(m,[0,1],0)
+assert(!ok('gamble'))
+setup(4)
+assert.deepEqual(turn(2,'gamble').s,[4,1,1,1])
+setup(4,1)
+assert.deepEqual(turn(2,'gamble').s,[4,1,1,4])
+assert.equal(turn(0,0).s[3],4)
+assert.equal(turn(0,0,undefined,.5).s[3],3)
+assert.equal(turn(2,0).s[3],0)
+assert.equal(turn(2,0,undefined,.5).s[3],1)
+setup(4)
+assert.equal(turn(0,0).s[3],3)
+setup(5)
+assert(!ok('smash',2))
+assert.throws(()=>turn(0,'smash'))
+assert.deepEqual(turn(0,'smash',[4,0,4,3]).s,[1,0,4,0])
+assert(!ok('smash'))
+assert.equal(turn(1,3).x,1)
+assert.equal(turn(1,2).x,0)
+assert.equal(turn(4,1,[4,5,3,2]).s[2],1)
+assert.equal(turn(2,0,[4,2,1,2]).s[2],0)
+setup(5)
+assert.equal(turn(4,0,[4,5,4,2]).s[2],0)
+for(const [a,b] of [[0,2],[1,0],[2,1],[3,1],[4,1]]){
+ setup(6)
+ assert(!ok('analyze',0))
+ assert.equal(turn(a,'analyze',[4,5,4,1]).actions[1],b)
+ for(let i=0;i<9;i++){assert(!ok('analyze'));turn(1,1)}
+ assert(ok('analyze'))
+}
+setup(6)
+assert.equal(turn(2,1,[4,2,3,2]).s[2],3)
+assert.equal(turn(2,1,[4,2,3,2]).s[2],4)
+assert.equal(turn(0,2).x,2)
+assert.equal(turn(0,2).x,1)
+assert.equal(turn(0,2,[2,2,4,2]).x,2)
+assert.equal(setup(7)[2],4)
+assert(!ok('steal',0))
+assert(!ok('steal',1,0))
+assert.deepEqual(turn(0,'steal').s,[4,1,4,3])
+assert.deepEqual(turn(2,'steal').s,[4,1,4,2])
+assert.deepEqual(turn(2,'steal').s,[4,1,3,1])
+assert.equal(resetRound(m,[1,0],1).s[2],7)
+assert.equal(resetRound(m,[1,1],0).s[2],7)
+for(const mode of ['通常モード','tutorial'])assert.equal(createMatch(mode,7,true),null)
+assert.equal(createMatch('free',7,false),null)
+assert.equal(createMatch('ローグライトモード',7,false)[0].ids.size,0)
+assert(createMatch('ローグライトモード',7,false,['iron'])[0].ids.has('iron'))
+setup(4);turn(0,'gamble');setup(4);assert(ok('gamble'))
+// Multiple learned skills share a match but retain independent limits.
+m=createMatch('ローグライトモード',1,false,['grit','denial','surprise','smash','siege','iron'])
+resetRound(m,[0,0])
+assert.equal(turn(0,3,[1,3,4,2]).x,0)
+assert.equal(turn(0,3,[1,3,4,2]).s[0],1)
+assert.equal(turn(0,3,[1,3,4,2]).s[0],0)
+turn(1,2)
+assert.deepEqual(turn(1,2,[2,1,4,1]).s,[3,2,4,0])
+assert.equal(turn('smash',0,[2,3,4,0]).y,4)
+assert.equal(turn('surprise',0,[2,0,4,1]).y,1)
+assert.throws(()=>turn('surprise',0))
+for(let c=0;c<=5;c++)for(let f=0;f<=5;f++)for(const a of legal(c))for(const b of legal(f)){
+ const state=[4,c,4,f]
+ setup(0)
+ assert.deepEqual(turn(a,b,state).s,resolve(state,a,b).s)
+ for(let id=1;id<=7;id++)assert.deepEqual(choose(id,state,0,[],rngSeed(9)),ai(id,state,0,[],rngSeed(9)))
+}
+console.log('PASS abilities, mode gates, base commands and AI')
+function battle(id,rng,counts,opponent){
+ const game=free(id),wins=[0,0],ha=[],hb=[]
+ let loser,turns=0
+ while(!wins.includes(2)){
+  let {s,events}=resetRound(game,wins,loser)
+  counts.events+=events.length
+  for(let t=1;t<=100;t++){
+   // Replay the original opponent policy on the closest supported HP.
+   const view=[s[0],s[1],Math.min(4,s[2]),s[3]]
+   const a=ai(opponent,view,wins[1],ha,rng).a
+   const b=choose(id,flip(s),wins[0],hb,rng,game[1]).a
+   const r=play(game,s,[a,b],rng)
+   if(typeof b==='string')counts.active++
+   counts.events+=r.events.length
+   record(ha,flip(s),r.actions[1]);record(hb,s,a)
+   s=r.s;turns++
+   assert(s[1]>=0&&s[3]>=0&&s[1]<=5&&s[3]<=5)
+   if(end(s)!==null){loser=s[0]===0?0:1;wins[1-loser]++;break}
+   if(t===100)return {winner:-1,turns}
+  }
+ }
+ return {winner:wins.indexOf(2),turns}
+}
+for(let id=1;id<kits.length;id++)for(const enabled of [false,true]){
+ const counts={active:0,events:0}
+ let wins=0,total=0,draws=0
+ for(let n=1;n<=350;n++){
+  const rng=rngSeed(n*7919)
+  const opponent=1+n%7
+  const r=enabled?battle(id,rng,counts,opponent):simulateOne(opponent,id,rng)
+  wins+=Number(r.winner===1);draws+=Number(r.winner===-1);total+=r.turns
+ }
+ console.log(id,enabled,wins,draws,(total/350).toFixed(2),counts.active,counts.events)
+}

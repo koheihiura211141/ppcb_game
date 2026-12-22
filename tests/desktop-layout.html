@@ -11,8 +11,8 @@ try{
   frame.style.width=width+'px';frame.style.height=height+'px';
   frame.src='../index.html?layout='+width+'x'+height;
   await new Promise(resolve=>frame.onload=resolve);
-  const doc=frame.contentDocument;
   await reachMenu(frame);
+  const doc=frame.contentDocument;
   doc.querySelector('[data-menu="free"]').click();
   for(let n=0;n<600&&!doc.querySelector('[data-character="7"]');n++)await delay(30);
   doc.querySelector('[data-character="7"]').click();

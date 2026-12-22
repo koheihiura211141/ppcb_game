@@ -10,8 +10,7 @@
                                                   "poses":  {
                                                                 "rows":  4,
                                                                 "columns":  3,
-                                                                "image":  "assets/characters/boy/aligned/poses.png",
-                                                                "matte":  "assets/characters/boy/aligned/poses-cutout-v2.png"
+                                                                "image":  "assets/characters/boy/aligned/poses-ready.png"
                                                             },
                                                   "strongAttack":  {
                                                                        "rows":  1,
@@ -132,7 +131,7 @@
                                                        "poses":  {
                                                                      "rows":  4,
                                                                      "columns":  3,
-                                                                     "image":  "assets/characters/theorist/poses-sharp-v3.png"
+                                                                     "image":  "assets/characters/theorist/poses-sharp-v3-ready.png"
                                                                  },
                                                        "clap":  {
                                                                     "rows":  2,
@@ -413,47 +412,47 @@
                                                   },
                                          "clap":  {
                                                       "sheet":  "poses",
-                                                      "cell":  1
+                                                      "cell":  1, "offsetY": 1.302083
                                                   },
                                          "charge":  {
                                                         "sheet":  "poses",
-                                                        "cell":  2
+                                                        "cell":  2, "offsetY": 1.302083
                                                     },
                                          "guard":  {
                                                        "sheet":  "poses",
-                                                       "cell":  3
+                                                       "cell":  3, "offsetY": 2.994792
                                                    },
                                          "attack":  {
                                                         "sheet":  "poses",
-                                                        "cell":  4
+                                                        "cell":  4, "offsetY": 3.125
                                                     },
                                          "heavy-attack":  {
                                                               "sheet":  "poses",
-                                                              "cell":  5
+                                                              "cell":  5, "offsetY": 2.994792
                                                           },
                                          "special":  {
                                                          "sheet":  "poses",
-                                                         "cell":  6
+                                                         "cell":  6, "offsetY": 2.34375
                                                      },
                                          "victory":  {
                                                          "sheet":  "poses",
-                                                         "cell":  7
+                                                         "cell":  7, "offsetY": 2.34375
                                                      },
                                          "defeat":  {
                                                         "sheet":  "poses",
-                                                        "cell":  8
+                                                        "cell":  8, "offsetY": 2.34375
                                                     },
                                          "damage-small":  {
                                                               "sheet":  "poses",
-                                                              "cell":  9
+                                                              "cell":  9, "offsetY": 0.78125
                                                           },
                                          "damage-large":  {
                                                               "sheet":  "poses",
-                                                              "cell":  10
+                                                              "cell":  10, "offsetY": 0.78125
                                                           },
                                          "damage-critical":  {
                                                                  "sheet":  "poses",
-                                                                 "cell":  11
+                                                                 "cell":  11, "offsetY": 0.78125
                                                              }
                                      },
                            "clap":  {
@@ -793,43 +792,43 @@
                                                              },
                                                     "charge":  {
                                                                    "sheet":  "poses",
-                                                                   "cell":  2
+                                                                   "cell":  2, "offsetY": 1.171875
                                                                },
                                                     "guard":  {
                                                                   "sheet":  "poses",
-                                                                  "cell":  3
+                                                                  "cell":  3, "offsetY": 1.302083
                                                               },
                                                     "attack":  {
                                                                    "sheet":  "poses",
-                                                                   "cell":  4
+                                                                   "cell":  4, "offsetY": 1.302083
                                                                },
                                                     "heavy-attack":  {
                                                                          "sheet":  "poses",
-                                                                         "cell":  5
+                                                                         "cell":  5, "offsetY": 1.302083
                                                                      },
                                                     "special":  {
                                                                     "sheet":  "poses",
-                                                                    "cell":  6
+                                                                    "cell":  6, "offsetY": 1.302083
                                                                 },
                                                     "victory":  {
                                                                     "sheet":  "poses",
-                                                                    "cell":  7
+                                                                    "cell":  7, "offsetY": 1.692708
                                                                 },
                                                     "defeat":  {
                                                                    "sheet":  "poses",
-                                                                   "cell":  8
+                                                                   "cell":  8, "offsetY": 1.953125
                                                                },
                                                     "damage-small":  {
                                                                          "sheet":  "poses",
-                                                                         "cell":  9
+                                                                         "cell":  9, "offsetY": 0.651042
                                                                      },
                                                     "damage-large":  {
                                                                          "sheet":  "poses",
-                                                                         "cell":  10
+                                                                         "cell":  10, "offsetY": 0.651042
                                                                      },
                                                     "damage-critical":  {
                                                                             "sheet":  "poses",
-                                                                            "cell":  11
+                                                                            "cell":  11, "offsetY": 0.651042
                                                                         }
                                                 },
                                       "clap":  {
@@ -866,12 +865,12 @@
                                                      "clap":  {
                                                                   "columns":  3,
                                                                   "rows":  2,
-                                                                  "image":  "assets/characters/sister/clap-v2.png"
+                                                                  "image":  "assets/characters/sister/clap-v2-ready.png", "offsetY": 1.302083
                                                               },
                                                      "poses":  {
                                                                    "columns":  3,
                                                                    "rows":  4,
-                                                                   "image":  "assets/characters/sister/poses.png"
+                                                                   "image":  "assets/characters/sister/poses-ready.png"
                                                                }
                                                  },
                                       "kind":  "sister"

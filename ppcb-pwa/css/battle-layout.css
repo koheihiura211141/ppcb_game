@@ -178,3 +178,8 @@ main.battle-page{max-width:1480px}
 /* Absolute overlay stays inside the arena border and above the character. */
 .battle-stage .arena{--round-cutin-bottom:0px}
 .battle-stage .arena .round-cutin{position:absolute;left:0;bottom:var(--round-cutin-bottom);width:100%;height:auto;aspect-ratio:6/1;max-width:none;z-index:3;pointer-events:none;transform:translateX(-100%);will-change:transform}
+#skill-open{pointer-events:auto;font-size:12px;padding:3px;color:#743c20;background:#ffe59b;white-space:nowrap;box-shadow:none}
+#skill-panel{pointer-events:auto}
+#opponent-status:has(#skill-open) h3{gap:2px;flex-wrap:wrap}
+#opponent-status .meter.hp .heart-icons:has(i:nth-child(7)) i.heart{width:clamp(13px,4vw,22px);height:clamp(13px,4vw,22px)}
+#owned-skills:empty{display:none}

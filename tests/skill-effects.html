@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:none;width:1280px;height:800px}pre{margin:0}</style>
+<iframe src="../index.html"></iframe><pre id="result">Running</pre>
+<script type="module">
+import {reachMenu} from './startup-helper.js'
+const frame=document.querySelector('iframe'),out=document.querySelector('#result')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+const assert=(ok,label)=>{if(!ok)throw Error(label)}
+try{
+ await reachMenu(frame)
+ const doc=frame.contentDocument,w=frame.contentWindow,q=s=>doc.querySelector(s)
+ const {settings}=await w.eval("import('/js/settings.js')")
+ const {showSkill,showPassives}=await w.eval("import('/js/special-cutin.js')")
+ const {resetRound,createMatch}=await w.eval("import('/js/ability-match.js')")
+ const until=async(fn,label)=>{for(let i=0;i<1000;i++){if(fn())return;await delay(15)}throw Error(label+' '+doc.body.innerText.slice(0,180))}
+ const ready=()=>until(()=>q('[data-phase="play"]'),'command')
+ const choose=a=>q('[data-action="'+a+'"]').click()
+ settings.speed='none'
+ w.Math.random=()=>0
+ q('[data-menu="free"]').click()
+ await until(()=>q('[data-character="5"]'),'selection')
+ q('[data-character="5"]').click()
+ q('[data-skill="0"]').click()
+ q('.selection-yes').click()
+ await ready()
+ choose(0);await ready()
+ // Charge twice, then avoid Takeshi's heavy-attack preference on turn three.
+ let draws=[0,.95]
+ w.Math.random=()=>draws.shift()??0
+ choose(0);await ready()
+ choose(0);await ready()
+ const arena=q('.arena'),hp=()=>q('#player-status .hp').getAttribute('aria-label')
+ const before=hp()
+ const tones=[]
+ const original=w.AudioContext.prototype.createOscillator
+ w.AudioContext.prototype.createOscillator=function(){
+  const oscillator=original.call(this)
+  tones.push(oscillator)
+  return oscillator
+ }
+ settings.speed='normal';settings.motion=true
+ choose(1)
+ await until(()=>q('.skill-active'),'A3')
+ assert(q('.skill-name').textContent==='ガキ大将の一撃'&&w.getComputedStyle(q('.skill-face')).backgroundImage.includes('ai-5-special.png'),'cut-in and name')
+ assert(q('#boy').dataset.pose==='idle'&&hp()===before,'before attack')
+ await delay(330)
+ q('.rulebook-open').click()
+ await delay(1100)
+ assert(q('.skill-active'),'pause A3')
+ q('#rulebook [data-close]').click()
+ await until(()=>q('.skill-passive'),'P1')
+ assert(q('.skill-name').textContent==='傍若無人'&&!q('.skill-active')&&hp()===before,'passive before damage')
+ assert(q('#boy').dataset.pose==='heavy-attack','attack follows active')
+ await until(()=>q('#callout .skill-result'),'skill results')
+ for(const selector of ['#callout','#detail','#log li:first-child']){
+  const lines=q(selector).querySelectorAll('.skill-result')
+  assert(lines.length===2&&lines[0].querySelector('.ability-active')&&lines[1].querySelector('.ability-passive'),selector+' rows')
+  assert(w.getComputedStyle(lines[0]).display==='block'&&w.getComputedStyle(lines[0].firstElementChild).color!==w.getComputedStyle(lines[1].firstElementChild).color,selector+' colors')
+ }
+ assert(!q('#callout').textContent.includes('／')&&!tones.length,'no slash or muted chime')
+ await ready()
+ assert(hp()==='HP 3/4'&&!q('.skill-flash'),'damage and cleanup')
+ const initial=resetRound(createMatch('free',7,true,['pride']),[1,1],0)
+ assert(initial.events.map(e=>e.id).join()==='pride,wall','round skills')
+ settings.speed='fast';settings.sound=true
+ const sequence=showPassives(arena,initial.events)
+ await until(()=>q('[data-skill-id="pride"]'),'first')
+ await until(()=>q('[data-skill-id="wall"]'),'second')
+ assert(doc.querySelectorAll('.skill-flash').length===1,'no overlapping names')
+ await sequence
+ assert(tones.length===4&&tones[0].frequency.value===880&&tones[1].frequency.value>1300,'one chime per passive')
+ settings.sound=false;w.AudioContext.prototype.createOscillator=original
+ frame.style.width='375px';frame.style.height='667px'
+ await delay(100)
+ for(const id of ['steal','denial']){
+  const effect=showSkill(arena,id,1)
+  await until(()=>q('.skill-name'),'mobile')
+  const title=q('.skill-name')
+  assert(title.clientWidth>0&&title.scrollWidth<=title.clientWidth+1,'long name fits '+id)
+  await effect
+ }
+ settings.speed='none'
+ await showSkill(arena,'smash',1)
+ assert(!q('.skill-flash'),'skip')
+ out.textContent='PASS A3 → attack → P1 → damage, colored rows, chime, mute, pause, round skills, mobile, skip'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

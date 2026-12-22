@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
+<iframe src="../index.html" style="width:1100px;height:850px"></iframe>
+<script type="module">
+import {reachMenu} from './startup-helper.js'
+const frame=document.querySelector('iframe'),out=document.querySelector('#result')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+try{
+ await reachMenu(frame)
+ const doc=frame.contentDocument,q=s=>doc.querySelector(s)
+ async function wait(selector){
+  for(let n=0;n<600;n++){if(q(selector))return q(selector);await delay(50)}
+  throw Error(selector+' '+doc.body.innerText.slice(0,150))
+ }
+ for(const width of [1100,375]){
+  frame.style.width=width+'px'
+  q('[data-menu="free"]').click()
+  const card=await wait('[data-character="1"]')
+  if(!q('.selection-footer [data-skill="1"][aria-checked=true]'))throw Error('default before selection')
+  q('[data-skill="0"]').click()
+  card.click()
+  if(!q('[data-skill="0"][aria-checked=true]'))throw Error('selection lost')
+  q('[data-skill="1"]').click()
+  if(!q('[data-skill="1"][aria-checked=true]'))throw Error('default')
+  await delay(250)
+  const btn=q('[data-skill="0"]'),rect=btn.getBoundingClientRect()
+  if(doc.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)!==btn)throw Error('toggle covered '+width)
+  btn.click()
+  q('.selection-no').click();q('[data-character="7"]').click()
+  q('[data-info]').click()
+  if(!q('dialog[open]').innerText.includes('越えるべき壁'))throw Error('description')
+  q('dialog[open]').close()
+  q('.selection-yes').click()
+  await wait('[data-phase="play"]')
+  q('#skill-open').click()
+  if(!q('#skill-panel').innerText.includes('使用不可'))throw Error('availability')
+  q('#skill-panel').close()
+  q('[data-action="0"]').click()
+  await wait('[data-phase="play"]')
+  q('[data-nav="title"]').click();await reachMenu(frame)
+  q('[data-menu="story"]').click()
+  ;(await wait(width===375?'[data-nav="roguelite"]':'[data-nav="normal"]')).click()
+  ;(await wait('.dialogue-controls button')).click()
+  await wait('[data-phase="play"]')
+  if(!!q('#skill-open')!==(width===375))throw Error('mode')
+  q('[data-nav="title"]').click();await reachMenu(frame)
+ }
+ out.textContent='PASS desktop/mobile free → normal/roguelite'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

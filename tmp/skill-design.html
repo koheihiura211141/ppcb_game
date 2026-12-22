@@ -1,0 +1,84 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>パンパンチャージバトル ｜ 発動演出 6案</title>
+<style>
+@font-face{font-family:y;src:url("Yomogi-Regular.ttf")}
+*{box-sizing:border-box}body{margin:0;color:#23373c;background:#f9f3e5;background-image:radial-gradient(#ab87562a .8px,transparent 1px);background-size:7px 7px;font:16px/1.5 "Yu Gothic",Meiryo,sans-serif}
+main{max-width:1420px;padding:22px 34px 28px;margin:auto}
+header,h2,.label,footer{display:flex;align-items:center;gap:15px}header{justify-content:space-between;border-bottom:2px solid;padding-bottom:12px}h1{font-size:25px;margin:0;letter-spacing:.06em}h1 span{font: bold 18px y;letter-spacing:0;margin-right:22px}button{cursor:pointer;color:inherit;font:inherit}header button{border:2px solid;border-radius:6px;background:#ffdf71;font-weight:bold;box-shadow:0 3px;padding:6px 14px}
+section{--accent:#ab3625}section+section{--accent:#11655e}h2{margin:20px 0 11px;font-size:21px;color:var(--accent)}h2 small{font-size:15px;color:#405051;font-weight:500}h2:after{content:"";flex:1;border-bottom:1px dashed #a49c86}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{display:block;border:none;padding:0;background:none;text-align:left}
+.arena{display:block;container-type:inline-size;position:relative;aspect-ratio:4/3;background:var(--room) center/cover;overflow:hidden;border-radius:5px;outline:2px solid #352d27;box-shadow:0 4px 0 #b8a584}
+.card:hover .arena,.card:focus-visible .arena{outline:3px solid var(--accent)}
+.char,.veil,.fx,.result{position:absolute;inset:0;display:block}
+.char{background:var(--idle) left top/300% 200%;transform:translateY(3.5%)}
+.veil{background:#0b1225;opacity:.28}
+.fx{color:white;line-height:1.12;font-family:"Yu Gothic",Meiryo,sans-serif;font-weight:1000;text-align:center}
+.fx>*{position:absolute;display:block}
+.cut{background:var(--cut) center/contain no-repeat;width:105%;height:52%;top:15%;left:-2.5%}
+.name{letter-spacing:.03em;white-space:nowrap}
+.a1 .cut{transform:rotate(-7deg);width:115%;left:-7%;top:11%}
+.a1 .name{top:56%;left:2%;width:98%;transform:rotate(-7deg);font-size:10.1cqw;padding:2.6cqw 0;color:#fff5d5;text-shadow:.65cqw .65cqw #451611;background:#c3301e;clip-path:polygon(0 7%,18% 10%,10% 1%,100% 5%,95% 22%,100% 20%,96% 86%,100% 93%,59% 93%,73% 99%,1% 94%,5% 76%,0 82%,3% 30%)}
+.a2 .cut{top:5%;width:111%;left:-5%}
+.a2 .bubble{inset:43% 4% 5%;background:#211d22;clip-path:polygon(1% 35%,13% 30%,8% 11%,26% 19%,29% 3%,40% 17%,57% 0,58% 18%,82% 7%,79% 25%,99% 21%,92% 43%,100% 66%,87% 68%,94% 90%,73% 79%,70% 98%,54% 85%,40% 98%,36% 81%,11% 95%,15% 75%,0 79%,8% 54%)}
+.a2 .bubble:after{content:"";position:absolute;inset:0;transform:scale(.92,.87);background:#fffcef;clip-path:inherit}
+.a2 .name{color:#281c1a;top:63%;left:0;width:100%;font:1000 8.3cqw y;transform:rotate(-4deg);-webkit-text-stroke:.24cqw}
+.a3 .veil{opacity:.58}.a3 .cut{top:11%;background-color:#541a13;border-block:1cqw solid #ffcc48;height:51%;background-size:cover}
+.a3 .name{top:60%;width:100%;padding:3cqw 0;background:linear-gradient(#1a1422,#392042);color:#ffe370;font-size:9.5cqw;text-shadow:0 .8cqw #b24419;box-shadow:0 1cqw #f4af42,inset 0 .6cqw #fff5a5;letter-spacing:.05em}
+.a3 .name:before,.a3 .name:after{content:"★";font-size:4cqw;vertical-align:middle;padding:0 1cqw}
+.p1 .name{top:52%;width:100%;padding:3cqw 0;font:900 13cqw/1.15 "Yu Mincho",serif;letter-spacing:.24em;text-indent:.24em;background:linear-gradient(90deg,transparent,#122326de 25% 75%,transparent);color:#fff8cc;text-shadow:0 0 2cqw #ffb122}
+.p1 .name:before,.p1 .name:after{content:"";height:.45cqw;position:absolute;left:6%;width:88%;background:linear-gradient(90deg,transparent,#fff2b4,transparent);top:0}.p1 .name:after{top:auto;bottom:0}
+.p2 .name{font:1000 12cqw/1.25 y;color:#154443;background:repeating-linear-gradient(#fffbe8 0 5cqw,#b5cbd1 5cqw 5.2cqw);padding:4cqw 8cqw;right:6%;bottom:12%;transform:rotate(-7deg);box-shadow:1cqw 1.2cqw #2a211b55;-webkit-text-stroke:.3cqw}
+.p2 .name:before{content:"";position:absolute;top:-2cqw;left:24%;width:52%;height:5cqw;background:#f8d488d9;transform:rotate(5deg)}
+.p2 .name:after{content:"";position:absolute;bottom:3.8cqw;left:15%;width:70%;border-bottom:1cqw solid #df6555;transform:rotate(-3deg)}
+.p3 .name{left:7%;bottom:10%;width:31cqw;height:31cqw;display:grid;place-items:center;border:2cqw double #fff3bf;border-radius:50%;background:#8f2924e8;color:#fff5cd;font:1000 11cqw "Yu Mincho",serif;transform:rotate(-14deg);box-shadow:0 0 0 .7cqw #84231e,0 0 5cqw #ffcf4a}
+.result{display:none;top:auto;bottom:7%;width:max-content;margin:auto;background:#fff9de;color:#302b26;padding:1.4cqw 4cqw;border:.65cqw solid #342422;border-radius:1.5cqw;font-weight:bold;font-size:5.2cqw}
+.hit .fx,.hit .veil{display:none}.hit .result{display:block}.active.hit{background-image:var(--attack)}.active.hit .char{background:var(--punch) center/cover;transform:translateY(2.5%)}
+.label{padding-top:12px;font-size:18px;gap:9px;font-weight:bold}.label b{background:var(--accent);color:#fff8e5;padding:1px 9px;font:800 16px/1.55 Arial;border-radius:4px}
+.desc{display:block;margin:4px 0 0;font-size:14px;color:#51514b}
+footer{margin-top:18px;border-top:1px solid #ad9d81;padding-top:10px;font-size:14px;justify-content:space-between}
+@media(max-width:900px){main{padding:16px}header,h2{flex-wrap:wrap;gap:6px}h2 small,h1 span{display:block;width:100%}h2:after{display:none}.grid{grid-template-columns:1fr;gap:24px}footer{display:block}.card{width:100%}section{max-width:520px;margin:auto}}
+</style>
+<main><header><h1><span>パンパンチャージバトル</span>スキル発動演出　6案</h1><button id="all">▶ まとめて再生</button></header>
+<section><h2>アクティブ <small>カットインと技名を同時に表示　→　強攻撃で3ダメージ</small></h2><div class="grid"></div></section>
+<section><h2>パッシブ <small>画面を薄く暗くする　→　能力名を表示　→　HP1で耐える</small></h2><div class="grid"></div></section>
+<footer><span>柴山タケシ　／　各画面を押すと発動までの流れを再生できます。</span><span>演出時間は仮設定です。</span></footer></main>
+<script>
+const data=[
+ ['斜めの一閃','顔と赤い帯が同時に左右から飛び込む。'],
+ ['マンガの決めぜりふ','顔と手書きの吹き出しが同時に弾む。'],
+ ['対戦ゲームの技名帯','上下に開く横帯に、顔と金文字を並べる。'],
+ ['光の横線','細い光が中央から伸び、文字が浮かぶ。'],
+ ['ノートの切れ端','右下に手書きのメモがふわりと現れる。'],
+ ['発動印','左下に朱色の印をポンと押す。']
+]
+const delay=t=>new Promise(r=>setTimeout(r,t))
+const cards=data.map(([title,desc],i)=>{
+ const a=i<3,id=(a?'A':'P')+(i%3+1),b=document.createElement('button')
+ b.className='card'
+ b.innerHTML=`<span class="arena ${a?'active':'passive'} ${id.toLowerCase()}"><span class="char"></span><span class="veil"></span><span class="fx">${a?'<span class="cut"></span>':''}${i===1?'<span class="bubble"></span>':''}<span class="name">${a?'ガキ大将の一撃':'不屈'}</span></span><span class="result">${a?'あなたに 3 ダメージ！':'タケシが HP 1 で耐えた！'}</span></span><span class="label"><b>${id}</b>${title}</span><span class="desc">${desc}</span>`
+ document.querySelectorAll('.grid')[a?0:1].append(b)
+ const arena=b.firstElementChild,fx=b.querySelector('.fx'),veil=b.querySelector('.veil')
+ b.onclick=async()=>{
+  if(b.disabled)return
+  b.disabled=true
+  fx.style.visibility='hidden';veil.style.visibility='hidden'
+  await delay(350)
+  veil.style.visibility=''
+  veil.animate([{opacity:0},{opacity:getComputedStyle(veil).opacity}],{duration:100})
+  if(!a)await delay(110)
+  fx.style.visibility=''
+  for(const el of fx.children){
+   const start=[el.classList.contains('cut')?'translateX(100%)':'translateX(-100%)','scale(.4)','scaleY(.03)','scaleX(.1)','translateY(30%)','scale(1.8)'][i]
+   const end=getComputedStyle(el).transform
+   el.animate([{transform:start+' '+(end==='none'?'':end),opacity:0},{transform:end,opacity:1}],{duration:i===5?135:210,easing:i===1||i===5?'cubic-bezier(.1,.85,.35,1.3)':'ease-out'})
+  }
+  await delay(a?1050:720)
+  arena.classList.add('hit')
+  arena.animate(a?[{translate:'0'},{translate:'-5px 3px'},{translate:'5px -3px'},{translate:'0'}]:[{filter:'brightness(1.5)'},{filter:'none'}],{duration:220})
+  await delay(1250)
+  arena.classList.remove('hit');b.disabled=false
+ }
+ return b
+})
+document.getElementById('all').onclick=()=>cards.forEach(b=>b.click())
+</script></html>

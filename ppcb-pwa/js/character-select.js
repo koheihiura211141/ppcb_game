@@ -1,3 +1,4 @@
+import {kits,describe} from './abilities.js';
 import {sound} from './audio.js';
 
 export const selectionCharacters = [
@@ -21,24 +22,99 @@ export function preloadSelectionImages(){
 }
 
 export function mountCharacterSelect(root,{onStart,onBack}){
- root.innerHTML=`<section class="character-select" aria-label="フリーバトルのキャラクター選択"><div class="selection-layout"><section class="selection-board" aria-labelledby="selection-heading"><h1 id="selection-heading"><i class="selection-pin"></i>キャラクターを えらんでください<i class="selection-pin"></i></h1><div class="selection-cards">${selectionCharacters.map((c,i)=>`<button type="button" class="selection-card" data-character="${c.id}" aria-pressed="false" style="--pin:${['#da8180','#7da3cb','#dec368','#d98589','#dc8e83','#d8b761','#87a4cd'][i]}"><i class="selection-pin" aria-hidden="true"></i><img src="${c.image}" alt="" draggable="false"><span>${c.name}</span></button>`).join('')}</div></section><aside class="selection-paper" aria-label="キャラクター詳細"><div class="selection-detail" aria-live="polite"></div></aside></div><button type="button" class="selection-back">← もどる</button></section>`;
+ root.innerHTML=`<section class="character-select" aria-label="フリーバトルのキャラクター選択"><div class="selection-layout"><section class="selection-board" aria-labelledby="selection-heading"><h1 id="selection-heading"><i class="selection-pin"></i>キャラクターを えらんでください<i class="selection-pin"></i></h1><div class="selection-cards">${selectionCharacters.map((c,i)=>`<button type="button" class="selection-card" data-character="${c.id}" aria-pressed="false" style="--pin:${['#da8180','#7da3cb','#dec368','#d98589','#dc8e83','#d8b761','#87a4cd'][i]}"><i class="selection-pin" aria-hidden="true"></i><img src="${c.image}" alt="" draggable="false"><span>${c.name}</span></button>`).join('')}</div></section><aside class="selection-paper" aria-label="キャラクター詳細"><div class="selection-detail" aria-live="polite"></div></aside></div><div class="selection-footer"><button type="button" class="selection-back">← もどる</button><div class="selection-options"></div></div></section>`;
  const screen=root.firstElementChild,detail=screen.querySelector('.selection-detail'),cards=[...screen.querySelectorAll('[data-character]')];
  const frame=document.createElement('div');frame.className='selection-frame';root.append(frame);frame.append(screen);
- const controller=new AbortController(),timers=new Set();let selected=null,locked=false;
+ const controller=new AbortController(),timers=new Set();let enabled=false,selected=null,locked=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);}
- function draw(){
-  if(!selected){detail.innerHTML='<div class="selection-empty"><h2>だれと たいせんする？</h2><p>すきなキャラクターを<br>えらんでね！</p></div>';return;}
-  detail.innerHTML=`<div class="selection-profile"><figure><img src="${selected.image}" alt="${selected.name}"><figcaption>${selected.name}</figcaption></figure><div class="selection-tactics"><h2>とくちょう</h2><p>${selected.tactics.replaceAll('\n','<br>')}</p></div></div><div class="selection-confirm"><p>このキャラと<br>たいせんしますか？</p><div class="selection-answers"><button type="button" class="selection-yes">はい</button><button type="button" class="selection-no">いいえ</button></div></div>`;
+ const options=screen.querySelector('.selection-options')
+ options.innerHTML=`<div class="skill-choice" role="radiogroup" aria-label="特殊能力">特殊能力
+  <button type="button" data-skill="0" role="radio" aria-checked="false">あり</button>
+  <button type="button" data-skill="1" role="radio" aria-checked="true">なし</button>
+ </div>`
+ const choice=options.firstElementChild
+ const info=document.createElement('button')
+ info.type='button';info.dataset.info='';info.textContent='説明'
+ const empty=document.createElement('div')
+ empty.className='selection-empty'
+ empty.innerHTML='<h2>だれと たいせんする？</h2><p>すきなキャラクターを<br>えらんでね！</p>'
+ detail.append(empty)
+ const profile=document.createElement('div')
+ profile.className='selection-profile'
+ profile.innerHTML='<figure><img alt=""><figcaption></figcaption></figure><div class="selection-tactics"><h2>とくちょう</h2><p></p></div>'
+ const confirm=document.createElement('div')
+ confirm.className='selection-confirm'
+ confirm.innerHTML=`<dialog class="skill-paper"><form method="dialog"><button>閉じる</button></form><div></div></dialog>
+  <p>このキャラと<br>たいせんしますか？</p>
+  <div class="selection-answers"><button type="button" class="selection-yes">はい</button><button type="button" class="selection-no">いいえ</button></div>`
+ const dialog=confirm.querySelector('dialog')
+ function setSkills(value){
+  enabled=value
+  for(const button of choice.querySelectorAll('[data-skill]')){
+   button.setAttribute('aria-checked',String(enabled===(button.dataset.skill==='0')))
+  }
+  info.disabled=!enabled
+  info.style.visibility=enabled?'visible':'hidden'
  }
- function choose(c){selected=c;cards.forEach(b=>{const active=Number(b.dataset.character)===c?.id;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});draw();detail.getAnimations().forEach(a=>a.cancel());if(!reduced)detail.animate([{opacity:0},{opacity:1}],{duration:180});}
+ setSkills(false)
+ function choose(c){
+  if(selected===c)return
+  selected=c
+  for(const b of cards){
+   const active=Number(b.dataset.character)===c?.id
+   b.classList.toggle('selected',active)
+   b.setAttribute('aria-pressed',String(active))
+  }
+  if(!c){
+   info.remove()
+   options.append(choice)
+   detail.replaceChildren(empty)
+   return
+  }
+  // Keep the buttons mounted while switching opponents, even during the fade.
+  if(confirm.parentNode!==detail){
+   choice.append(info)
+   confirm.prepend(choice)
+   detail.replaceChildren(profile,confirm)
+  }
+  const portrait=profile.querySelector('img')
+  portrait.src=c.image;portrait.alt=c.name
+  profile.querySelector('figcaption').textContent=c.name
+  profile.querySelector('p').innerHTML=c.tactics.replaceAll('\n','<br>')
+  profile.getAnimations().forEach(a=>a.cancel())
+  if(!reduced)profile.animate([{opacity:0},{opacity:1}],{duration:180})
+ }
  screen.addEventListener('click',e=>{
-  if(locked)return;
-  const card=e.target.closest('[data-character]');
-  if(card){sound('button');choose(selectionCharacters[Number(card.dataset.character)-1]);}
-  if(e.target.closest('.selection-no')){sound('cancel');const previous=selected;choose(null);cards[previous.id-1].focus({preventScroll:true});}
-  if(e.target.closest('.selection-back')){sound('back');onBack();}
-  if(e.target.closest('.selection-yes')&&selected){locked=true;sound('button');screen.setAttribute('aria-busy','true');screen.querySelector('.selection-yes').classList.add('accepted');screen.querySelectorAll('button').forEach(b=>b.disabled=true);const id=selected.id;later(()=>screen.classList.add('leaving'),reduced?0:160);later(()=>onStart(id),reduced?0:380);}
- },{signal:controller.signal});
- draw();return ()=>{controller.abort();timers.forEach(clearTimeout)};
+  if(locked)return
+  const button=e.target.closest('button')
+  if(!button||button.disabled)return
+  if(button.hasAttribute('data-skill')){
+   setSkills(button.dataset.skill==='0')
+   sound('button')
+  }else if(button===info&&enabled&&selected){
+   dialog.querySelector('div').innerHTML=kits[selected.id].map(describe).join('')
+   dialog.showModal()
+  }else if(button.hasAttribute('data-character')){
+   choose(selectionCharacters[Number(button.dataset.character)-1])
+   sound('button')
+  }else if(button.matches('.selection-no')&&selected){
+   const previous=selected
+   choose(null)
+   cards[previous.id-1].focus({preventScroll:true})
+   sound('cancel')
+  }else if(button.matches('.selection-back')){
+   sound('back');onBack()
+  }else if(button.matches('.selection-yes')&&selected){
+   locked=true
+   screen.setAttribute('aria-busy','true')
+   button.classList.add('accepted')
+   screen.querySelectorAll('button').forEach(b=>b.disabled=true)
+   const id=selected.id
+   later(()=>screen.classList.add('leaving'),reduced?0:160)
+   later(()=>onStart(id,enabled),reduced?0:380)
+   sound('button')
+  }
+ },{signal:controller.signal})
+ return ()=>{controller.abort();timers.forEach(clearTimeout)}
 }

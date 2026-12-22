@@ -8,7 +8,20 @@ try{
  await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode()));
  check(!root.querySelector('.selection-yes'),'initial confirmation hidden');
  for(const c of selectionCharacters){root.querySelector(`[data-character="${c.id}"]`).click();check(root.querySelectorAll('[aria-pressed="true"]').length===1,'single selection');check(root.querySelector('figcaption').textContent===c.name,'name '+c.id);check(root.querySelector('.selection-tactics p').textContent===c.tactics.replaceAll('\n',''),'tactics '+c.id);check(root.querySelector('.selection-profile img').getAttribute('src')===c.image,'image '+c.id)}
- root.querySelector('.selection-no').click();check(!root.querySelector('.selection-yes')&&!root.querySelector('.selected'),'cancel clears');
+ const on=root.querySelector('[data-skill="0"]'),off=root.querySelector('[data-skill="1"]'),no=root.querySelector('.selection-no')
+ for(let i=0;i<28;i++){
+  root.querySelector(`[data-character="${i%7+1}"]`).click()
+  check(on.isConnected&&off.isConnected&&no.isConnected,'controls replaced on selection')
+  on.click()
+  check(on.getAttribute('aria-checked')==='true','enable after selection')
+  root.querySelector('[data-info]').click()
+  const dialog=root.querySelector('dialog[open]')
+  check(dialog?.innerText.includes('アクティブ'),'open skill description')
+  dialog.querySelector('button').click()
+  off.click()
+  check(off.getAttribute('aria-checked')==='true'&&!dialog.open,'close and disable')
+ }
+ no.click();check(!root.querySelector('.selection-yes')&&!root.querySelector('.selected'),'cancel clears');
  root.querySelector('.selection-back').click();check(backs===1,'back');
  root.querySelector('[data-character="6"]').click();
  check(document.documentElement.scrollWidth<=innerWidth,'no horizontal overflow');

@@ -48,3 +48,53 @@
  100%{transform:translateX(calc(105% * var(--direction,1)))}
 }
 @media(prefers-reduced-motion:reduce){.special-cutin{animation:none}}
+
+/* The illustration is the stage; the command panel and HUD stay in place. */
+.arena .skill-flash{
+ position:absolute;inset:0;z-index:7;pointer-events:none;container-type:inline-size;
+ overflow:hidden;animation:skill-veil var(--duration) linear both
+}
+.arena:has(.skill-flash) #callout{visibility:hidden}
+.skill-band{position:absolute;width:100%;text-align:center}
+.skill-name{display:block;white-space:nowrap;line-height:1.12;font-weight:1000}
+.skill-active{background:rgba(11,18,37,.58)}
+.skill-active .skill-band{
+ top:11%;animation:skill-open var(--duration) ease-out both;
+ border-block:1cqw solid #ffcc48;background:#541a13
+}
+.skill-face{height:37cqw;background:center/cover no-repeat}
+.skill-active .skill-name{
+ padding:3cqw 0;letter-spacing:.05em;color:#ffe370;text-shadow:0 .8cqw #b24419;
+ background:linear-gradient(#1a1422,#392042);box-shadow:inset 0 .6cqw #fff5a5
+}
+.skill-active .skill-name::before,.skill-active .skill-name::after{
+ content:'★';font-size:4cqw;vertical-align:middle;padding:0 1cqw
+}
+.skill-passive{background:rgba(11,18,37,.28)}
+.skill-passive .skill-band{
+ top:52%;padding:3cqw 0;color:#bcfff5;text-shadow:0 0 2cqw #15d7cb;
+ background:linear-gradient(90deg,transparent,#122326de 25% 75%,transparent);
+ animation:skill-lines var(--duration) ease-out both
+}
+.skill-passive .skill-name{
+ font-family:'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.12em;text-indent:.12em;
+ animation:skill-glow var(--duration) ease-out both
+}
+.skill-passive .skill-band::before,.skill-passive .skill-band::after{
+ content:'';height:.45cqw;position:absolute;left:6%;width:88%;
+ background:linear-gradient(90deg,transparent,#91fff2,transparent);top:0
+}
+.skill-passive .skill-band::after{top:auto;bottom:0}
+@keyframes skill-veil{0%,100%{opacity:0}12%,92%{opacity:1}}
+@keyframes skill-open{0%,100%{transform:scaleY(.02)}19%,91%{transform:scaleY(1)}}
+@keyframes skill-lines{0%,13%{transform:scaleX(0)}35%,100%{transform:scaleX(1)}}
+@keyframes skill-glow{0%,23%{opacity:0}40%,100%{opacity:1}}
+.arena .skill-still,.skill-still .skill-band,.skill-still .skill-name{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .arena .skill-flash,.skill-flash .skill-band,.skill-flash .skill-name{animation:none}
+}
+.ability-active{color:#ac4108;font-weight:900}
+.ability-passive{color:#006b65;font-weight:900}
+.skill-result{display:block;line-height:1.45}
+.skill-result+.skill-result{margin-top:.18em}
+#callout:has(.skill-result){text-align:left}

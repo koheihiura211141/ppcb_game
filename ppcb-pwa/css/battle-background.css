@@ -9,11 +9,6 @@
 .arena[data-background-pose="heavy-attack"] .character,
 .arena[data-background-pose="special"] .character,
 .arena[data-background-pose^="damage-"] .character{background:transparent}
-/* High-resolution alpha follows every finger, hair tip and enclosed gap. */
-.arena[data-background-pose="attack"] .sprite-base,
-.arena[data-background-pose="heavy-attack"] .sprite-base,
-.arena[data-background-pose="special"] .sprite-base,
-.arena[data-background-pose^="damage-"] .sprite-base{mask-image:var(--character-matte);mask-size:var(--character-matte-size);mask-position:var(--character-matte-position);mask-repeat:no-repeat;mask-mode:alpha}
 .arena[data-background-pose="attack"]{--background-scale:1.05;--shake:0px}
 .arena[data-background-pose="heavy-attack"]{--background-scale:1.10;--shake:5px}
 .arena[data-background-pose="special"]{--background-scale:1.15;--shake:0px}
@@ -31,3 +26,75 @@
 /* Static defensive scenery behind the existing character layer. */
 .arena[data-background-pose="guard"] .character,.arena[data-background-pose="charge"] .character{background:transparent}
 .arena:is([data-background-pose="guard"],[data-background-pose="charge"]) .battle-background-image{animation:none}
+
+/* Let the arena's action rules clear the sofa for dedicated scenery. */
+:where(.battle-stage .arena) .character[data-character="sister"]{
+ background:url('../assets/backgrounds/bg-sister.png') center/cover no-repeat;
+}
+.battle-stage .arena .character[data-character="sister"] :is(.sprite-base,.sprite-clap-frame){
+ translate:0 6%;
+}
+
+.special-cutin{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;animation:hero-special ease-out both}
+.hero-special{--direction:-1}
+.special-cutin.paired{height:49%}
+.opponent-special.paired{bottom:51%;object-position:center bottom}
+.hero-special.paired{top:51%;object-position:center top}
+@keyframes hero-special{
+ 0%{transform:translateX(calc(-105% * var(--direction,1)))}
+ 12%{transform:translateX(calc(1% * var(--direction,1)))}
+ 17%{transform:translateX(0)}
+ 87%{transform:translateX(0);animation-timing-function:ease-in}
+ 100%{transform:translateX(calc(105% * var(--direction,1)))}
+}
+@media(prefers-reduced-motion:reduce){.special-cutin{animation:none}}
+
+/* The illustration is the stage; the command panel and HUD stay in place. */
+.arena .skill-flash{
+ position:absolute;inset:0;z-index:7;pointer-events:none;container-type:inline-size;
+ overflow:hidden;animation:skill-veil var(--duration) linear both
+}
+.arena:has(.skill-flash) #callout{visibility:hidden}
+.skill-band{position:absolute;width:100%;text-align:center}
+.skill-name{display:block;white-space:nowrap;line-height:1.12;font-weight:1000}
+.skill-active{background:rgba(11,18,37,.58)}
+.skill-active .skill-band{
+ top:11%;animation:skill-open var(--duration) ease-out both;
+ border-block:1cqw solid #ffcc48;background:#541a13
+}
+.skill-face{height:37cqw;background:center/cover no-repeat}
+.skill-active .skill-name{
+ padding:3cqw 0;letter-spacing:.05em;color:#ffe370;text-shadow:0 .8cqw #b24419;
+ background:linear-gradient(#1a1422,#392042);box-shadow:inset 0 .6cqw #fff5a5
+}
+.skill-active .skill-name::before,.skill-active .skill-name::after{
+ content:'★';font-size:4cqw;vertical-align:middle;padding:0 1cqw
+}
+.skill-passive{background:rgba(11,18,37,.28)}
+.skill-passive .skill-band{
+ top:52%;padding:3cqw 0;color:#bcfff5;text-shadow:0 0 2cqw #15d7cb;
+ background:linear-gradient(90deg,transparent,#122326de 25% 75%,transparent);
+ animation:skill-lines var(--duration) ease-out both
+}
+.skill-passive .skill-name{
+ font-family:'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.12em;text-indent:.12em;
+ animation:skill-glow var(--duration) ease-out both
+}
+.skill-passive .skill-band::before,.skill-passive .skill-band::after{
+ content:'';height:.45cqw;position:absolute;left:6%;width:88%;
+ background:linear-gradient(90deg,transparent,#91fff2,transparent);top:0
+}
+.skill-passive .skill-band::after{top:auto;bottom:0}
+@keyframes skill-veil{0%,100%{opacity:0}12%,92%{opacity:1}}
+@keyframes skill-open{0%,100%{transform:scaleY(.02)}19%,91%{transform:scaleY(1)}}
+@keyframes skill-lines{0%,13%{transform:scaleX(0)}35%,100%{transform:scaleX(1)}}
+@keyframes skill-glow{0%,23%{opacity:0}40%,100%{opacity:1}}
+.arena .skill-still,.skill-still .skill-band,.skill-still .skill-name{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .arena .skill-flash,.skill-flash .skill-band,.skill-flash .skill-name{animation:none}
+}
+.ability-active{color:#ac4108;font-weight:900}
+.ability-passive{color:#006b65;font-weight:900}
+.skill-result{display:block;line-height:1.45}
+.skill-result+.skill-result{margin-top:.18em}
+#callout:has(.skill-result){text-align:left}

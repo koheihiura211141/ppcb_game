@@ -1,242 +1,260 @@
-{
-    "prologue":  "prologue",
-    "endingBefore":  "ending_before",
-    "stages":  [
-                   {
-                       "lose":  "stage01_lose",
-                       "before":  "stage01_before",
-                       "name":  "正良ジンタ",
-                       "opponent":  1,
-                       "win":  "stage01_win"
-                   },
-                   {
-                       "lose":  "stage02_lose",
-                       "before":  "stage02_before",
-                       "name":  "日向ヒカル",
-                       "opponent":  2,
-                       "win":  "stage02_win"
-                   },
-                   {
-                       "lose":  "stage03_lose",
-                       "before":  "stage03_before",
-                       "name":  "藤本シゲオ",
-                       "opponent":  3,
-                       "win":  "stage03_win"
-                   },
-                   {
-                       "lose":  "stage04_lose",
-                       "before":  "stage04_before",
-                       "name":  "瀬村ツキコ",
-                       "opponent":  4,
-                       "win":  "stage04_win"
-                   },
-                   {
-                       "lose":  "stage05_lose",
-                       "before":  "stage05_before",
-                       "name":  "柴山タケシ",
-                       "opponent":  5,
-                       "win":  "stage05_win"
-                   },
-                   {
-                       "lose":  "stage06_lose",
-                       "before":  "stage06_before",
-                       "name":  "白原クリス",
-                       "opponent":  6,
-                       "win":  "stage06_win"
-                   },
-                   {
-                       "lose":  "stage07_lose",
-                       "before":  "stage07_before",
-                       "name":  "姉",
-                       "opponent":  7,
-                       "win":  "stage07_win"
-                   }
-               ],
-    "scenes":  {
-                   "prologue":  {
-                                    "dialogues":  [
-                                                      {
-                                                          "text":  "なあ、昼休みだし、\nパンパンチャージバトルしようぜ！",
-                                                          "activeSpeaker":  null,
-                                                          "speaker":  "ジンタ",
-                                                          "right":  null,
-                                                          "left":  null,
-                                                          "center":  null
-                                                      },
-                                                      {
-                                                          "text":  "いいよ！　やろう！",
-                                                          "speaker":  "守"
-                                                      },
-                                                      {
-                                                          "text":  "よーし、ぜったい負けないからな！",
-                                                          "speaker":  "ジンタ"
-                                                      }
-                                                  ],
-                                    "sceneId":  "prologue",
-                                    "background":  "classroom_day",
-                                    "characterMs":  35
-                                },
-                   "stage01_before":  {
-                                          "sceneId":  "stage01_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage01_win":  {
-                                       "sceneId":  "stage01_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage01_lose":  {
-                                        "sceneId":  "stage01_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage02_before":  {
-                                          "sceneId":  "stage02_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage02_win":  {
-                                       "sceneId":  "stage02_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage02_lose":  {
-                                        "sceneId":  "stage02_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage03_before":  {
-                                          "sceneId":  "stage03_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage03_win":  {
-                                       "sceneId":  "stage03_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage03_lose":  {
-                                        "sceneId":  "stage03_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage04_before":  {
-                                          "sceneId":  "stage04_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage04_win":  {
-                                       "sceneId":  "stage04_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage04_lose":  {
-                                        "sceneId":  "stage04_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage05_before":  {
-                                          "sceneId":  "stage05_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage05_win":  {
-                                       "sceneId":  "stage05_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage05_lose":  {
-                                        "sceneId":  "stage05_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage06_before":  {
-                                          "sceneId":  "stage06_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage06_win":  {
-                                       "sceneId":  "stage06_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage06_lose":  {
-                                        "sceneId":  "stage06_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "stage07_before":  {
-                                          "sceneId":  "stage07_before",
-                                          "background":  "classroom_day",
-                                          "dialogues":  [
-
-                                                        ]
-                                      },
-                   "stage07_win":  {
-                                       "sceneId":  "stage07_win",
-                                       "background":  "classroom_day",
-                                       "dialogues":  [
-
-                                                     ]
-                                   },
-                   "stage07_lose":  {
-                                        "sceneId":  "stage07_lose",
-                                        "background":  "classroom_day",
-                                        "dialogues":  [
-
-                                                      ]
-                                    },
-                   "ending_before":  {
-                                         "sceneId":  "ending_before",
-                                         "background":  "classroom_day",
-                                         "dialogues":  [
-
-                                                       ]
-                                     },
-                   "ending":  {
-                                  "sceneId":  "ending",
-                                  "background":  "classroom_day",
-                                  "dialogues":  [
-
-                                                ]
-                              }
-               },
-    "ending":  "ending"
-}
+{"prologue":"prologue","endingBefore":"ending_before","stages":[{"lose":"stage01_lose","before":"stage01_before","name":"正良ジンタ","opponent":1,"win":"stage01_win"},{"lose":"stage02_lose","before":"stage02_before","name":"日向ヒカル","opponent":2,"win":"stage02_win"},{"lose":"stage03_lose","before":"stage03_before","name":"藤本シゲオ","opponent":3,"win":"stage03_win"},{"lose":"stage04_lose","before":"stage04_before","name":"瀬村ツキコ","opponent":4,"win":"stage04_win"},{"lose":"stage05_lose","before":"stage05_before","name":"柴山タケシ","opponent":5,"win":"stage05_win"},{"lose":"stage06_lose","before":"stage06_before","name":"白原クリス","opponent":6,"win":"stage06_win"},{"lose":"stage07_lose","before":"stage07_before","name":"姉","opponent":7,"win":"stage07_win"}],"scenes":{
+  "prologue":{"dialogues":[],"sceneId":"prologue","background":"classroom_day","characterMs":35},
+  "stage01_before":{"sceneId":"stage01_before","background":"classroom_day","dialogues":[
+    {"text":"カケルくーん、結局今日なにやるかきいてるー？","speaker":"ジンタ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"jinta","expression":"01"}},
+    {"text":"オレも聞いてないよ。クラスのみんな集めて、タケちゃん何企んでるんだろ？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"jinta","expression":"01"}},
+    {"text":"バトルロイヤルかなー？ぼくの武器はガトリングがいいなー。","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"jinta","expression":"02"}},
+    {"text":"じゃあオレは王道のカタナが…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"jinta","expression":"02"}},
+    {"text":"お前らよく集まったな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"01"}},
+    {"text":"うおっ、びっくりしたー","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"jinta","expression":"06"}},
+    {"text":"俺様のばあちゃんが駄菓子屋やってるのは、お前らも知ってるだろう！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"04"}},
+    {"text":"実はな、期限切れ間近のお菓子が俺様でも食い切れないくらい余っててな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"この俺様がお前らに恵んでやることにした！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"おお、ふとっぱらー","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"jinta","expression":"12"}},
+    {"text":"ただし！普通にお前らにやるだけじゃつまらん！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"そこで、パンチャーバトルでトーナメントを行い、上位4人まで勝ち上がった人間にのみお菓子の詰め合わせをくれてやる！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"当然優勝者が一番豪華なお菓子をゲットだ！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"モチロン俺様も参加する！負けた奴はうまし棒1本だけだ！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"04"}},
+    {"text":"タケちゃん、そのパンチャー？ってなにー？ボクシングー？","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"jinta","expression":"05"}},
+    {"text":"ちげーよ！2回手を叩いてチャージ溜めて攻撃するあのゲームだ！やったことあんだろ！？","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"14"}},
+    {"text":"あー、あのゲームね！普通略し方パンバトじゃない？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"right":{"character":"takeshi","expression":"14"}},
+    {"text":"えー、ぼくはなんとかレモンゲームってきいてたけどなー。","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"jinta","expression":"10"}},
+    {"text":"呼び方なんてどーでもいい！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"takeshi","expression":"14"}},
+    {"text":"ちょうどいい。ルールの説明がてら、ごちゃごちゃうるさいそこの2人がまず戦え！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"takeshi","expression":"04"}},
+    {"text":"参加人数が33人と、トーナメントやるには中途半端な人数だったからな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"takeshi","expression":"04"}},
+    {"text":"負けた方は当然脱落だ！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"えーっ！？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"11"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"おうぼうだー","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"11"},"right":{"character":"jinta","expression":"10"}},
+    {"text":"うるせえ！パンチャーバトルが久々のやつはこいつらの戦い見て思い出しとけ！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"11"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"くっ…！やらなきゃいけない空気だ…！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"11"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"まあいいやー。ぼくもあんまりルールおぼえてないけどはじめよー。","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"11"},"right":{"character":"jinta","expression":"07"}}]},
+  "stage01_win":{"sceneId":"stage01_win","background":"classroom_day","dialogues":[]},
+  "stage01_lose":{"sceneId":"stage01_lose","background":"classroom_day","dialogues":[
+    {"text":"な・・・なんか勝っちゃったー！","speaker":"ジンタ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"jinta","expression":"06"}},
+    {"text":"そんな・・・ジンタに負けるなんて・・・","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"jinta","expression":"06"}}]},
+  "stage02_before":{"sceneId":"stage02_before","background":"classroom_day","dialogues":[
+    {"text":"まけちゃったー…","speaker":"ジンタ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"jinta","expression":"09"}},
+    {"text":"ふはは、これでジンタは脱落だ！","speaker":"タケシ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"お前らルールは思い出したな！じゃあ対戦相手決めるからくじを引け！","speaker":"タケシ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"takeshi","expression":"01"}},
+    {"text":"つまんないのー。","speaker":"ジンタ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"jinta","expression":"10"}},
+    {"text":"カケルくんつよいねー。\nよくやってたのー？","speaker":"ジンタ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"jinta","expression":"01"}},
+    {"text":"え・・・？まあ前に姉ちゃんにちょっと教えてもらったかな？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"jinta","expression":"01"}},
+    {"text":"最近は付き合い悪いけどな・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"jinta","expression":"01"}},
+    {"text":"年上の兄弟なんてそんなもんだよー。","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"jinta","expression":"04"}},
+    {"text":"いいことかんがえたー。次にカケルとたたかう人のバトルみて弱点とかおしえるからさー、かち上がったらおかしちょっと分けてよー。","speaker":"ジンタ","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"jinta","expression":"02"}},
+    {"text":"おまえ…結構ちゃっかりしてるよな…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"jinta","expression":"02"}},
+    {"text":"くじ引き後…"},
+    {"text":"1回戦の相手は…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"}},
+    {"text":"1回戦の相手はカケルかー！こりゃ楽勝だな！","speaker":"ヒカル","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"hikaru","expression":"04"}},
+    {"text":"げっ、ヒカルかよ…\nまたうるさい相手だなぁ…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"hikaru","expression":"04"}},
+    {"text":"まえに1回ヒカルとやったことあるけど、なにも考えずに通常攻撃ばっかりうってくるんだよー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"04"},"right":{"expression":"04","character":"hikaru"}},
+    {"text":"バカだからガードとかあんまりしないんだー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"12"},"right":{"expression":"04","character":"hikaru"}},
+    {"text":"お前にだけはバカとか言われたくねーよ！","speaker":"ヒカル","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"hikaru","expression":"08"}},
+    {"text":"へへっ、攻撃は最大の防御だ！押し切ってやるぜ！","speaker":"ヒカル","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"hikaru","expression":"04"}},
+    {"text":"ガードなんて、たまにしかしないぜ！","speaker":"ヒカル","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"hikaru","expression":"03"}},
+    {"text":"たまにはするんだ…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"hikaru","expression":"03"}}]},
+  "stage02_win":{"sceneId":"stage02_win","background":"classroom_day","dialogues":[]},
+  "stage02_lose":{"sceneId":"stage02_lose","background":"classroom_day","dialogues":[
+    {"text":"ヤッホー！\nやっぱガードなんていらねーんだ！","speaker":"ヒカル","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"hikaru","expression":"02"}},
+    {"text":"くぅ・・・。勝負を焦っちゃった・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"hikaru","expression":"02"}}]},
+  "stage03_before":{"sceneId":"stage03_before","background":"classroom_day","dialogues":[
+    {"text":"う…う…","speaker":"ヒカル","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"hikaru","expression":"09"}},
+    {"text":"うわあああーん！！","speaker":"ヒカル","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"hikaru","expression":"09"}},
+    {"text":"あー、カケルなかせたー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"hikaru","expression":"09"}},
+    {"text":"…これじゃオレが悪者じゃないか…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"hikaru","expression":"09"}},
+    {"text":"気を取り直して、次は…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"right":{"character":"hikaru","expression":"09"}},
+    {"text":"ボ…ボクだね…","speaker":"シゲオ","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"shigeo","expression":"05"}},
+    {"text":"シゲオも参加してたんだな。塾はいいのか？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"shigeo","expression":"05"}},
+    {"text":"お…弟のミキオがお菓子大好きでね…","speaker":"シゲオ","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"shigeo","expression":"05"}},
+    {"text":"アイツのためなら…す…少しくらい塾に遅れてもいいさ…","speaker":"シゲオ","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"なんでみんなオレのこと悪役にしようとしてくるの？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"シゲオはねー、ビビリだからガードばっかりするんだよー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"04"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"必殺技でガードごとぶち抜いちゃえー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"12"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"おまえ…人の心ないのか…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"ぼくもおかしたべたいもんー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"shigeo","expression":"01"}},
+    {"text":"…まあいい。勝負である以上手は抜かないぞ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"shigeo","expression":"01"}}]},
+  "stage03_win":{"sceneId":"stage03_win","background":"classroom_day","dialogues":[]},
+  "stage03_lose":{"sceneId":"stage03_lose","background":"classroom_day","dialogues":[
+    {"text":"やったー！\nミキオやったよー！","speaker":"シゲオ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"shigeo","expression":"12"}},
+    {"text":"クソ・・・。せめてオレの代わりに優勝してくれ、シゲオ・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"shigeo","expression":"12"}}]},
+  "stage04_before":{"sceneId":"stage04_before","background":"classroom_day","dialogues":[
+    {"text":"うう…ゴメン…ミキオ…","speaker":"シゲオ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"shigeo","expression":"09"}},
+    {"text":"ミキオくんによろしく言っといてねー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"01"},"right":{"character":"shigeo","expression":"09"}},
+    {"text":"鬼かお前は。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"shigeo","expression":"09"}},
+    {"text":"けど…あと3回勝てば優勝か！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"shigeo","expression":"09"}},
+    {"text":"そうはいかないわ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"tsukiko","expression":"01"}},
+    {"text":"次はお前か！アニメオタク！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"tsukiko","expression":"01"}},
+    {"text":"フン！正義の心を持たないものにアタシは決して負けないわ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"tsukiko","expression":"04"}},
+    {"text":"なんかクーちゃんが景品欲しがってたし、あなたを倒してアタシは前に進む！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"クーちゃんって…白原か？\nあの堅物がなんでお菓子なんか…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"というかお前も他人のためかよ。主体性のないやつらめ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"自分勝手なカケルとはおおちがいだねー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"うるさいよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"ツキコはねー、ハデな必殺技ばっかり狙うんだー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"チャージがたまり切るまえになんとかたおしたいねー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"03"}},
+    {"text":"アナタでは無理ね！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"04"}},
+    {"text":"正義の戦士は！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"どんな逆境もはねのけて！\n派手に！華麗に！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"美しく勝つのよ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"04"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"ついていけない…","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"tsukiko","expression":"12"}}]},
+  "stage04_win":{"sceneId":"stage04_win","background":"classroom_day","dialogues":[]},
+  "stage04_lose":{"sceneId":"stage04_lose","background":"classroom_day","dialogues":[
+    {"text":"イエーイ！\n悪は滅びる！","speaker":"ツキコ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"tsukiko","expression":"11"}},
+    {"text":"負けたら悪か・・・。世知辛い世の中だ・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"tsukiko","expression":"11"}}]},
+  "stage05_before":{"sceneId":"stage05_before","background":"classroom_day","dialogues":[
+    {"text":"そんな・・・正義が負けるなんて・・・","speaker":"ツキコ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"tsukiko","expression":"08"}},
+    {"text":"そりゃ必殺技ばっか狙ってりゃ負けるよ・・・","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"tsukiko","expression":"08"}},
+    {"text":"くぅ～！悪は絶対滅びるんだから！\nおぼえてなさいよー！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"tsukiko","expression":"07"}},
+    {"text":"主人公というより、マンガのやられ役みたいなすてゼリフだったねー","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"tsukiko","expression":"07"}},
+    {"text":"ともかく、ベスト４進出だぜ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"tsukiko","expression":"07"}},
+    {"text":"思ったよりやるじゃないか、カケル！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"takeshi","expression":"01"}},
+    {"text":"次はタケちゃんか！主催者だけあって強いんだな！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"01"}},
+    {"text":"当然だ！俺より弱いやつにいいお菓子を渡すもんか！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"04"}},
+    {"text":"せいぜいジンタから俺様の戦術でも聞いておくんだな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"タケちゃんは強攻撃をおもにねらってくるよー","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"おおざっぱでこらえ性のないタケちゃんらしい戦法だねー","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"いつも一言余計なんだよお前は！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"08"}},
+    {"text":"まあ、戦法が分かったところで俺様に勝てるわけがないがな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"01"}},
+    {"text":"その余裕、ぶっ壊してやる！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"takeshi","expression":"01"}}]},
+  "stage05_win":{"sceneId":"stage05_win","background":"classroom_day","dialogues":[]},
+  "stage05_lose":{"sceneId":"stage05_lose","background":"classroom_day","dialogues":[
+    {"text":"だーはっは！\n俺様が優勝してやるから安心しろ、カケル！","speaker":"タケシ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"主催者が優勝していいのかよ、タケちゃん・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"takeshi","expression":"02"}}]},
+  "stage06_before":{"sceneId":"stage06_before","background":"classroom_day","dialogues":[
+    {"text":"ぐぬぬ・・・","speaker":"タケシ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"takeshi","expression":"14"}},
+    {"text":"ま、まあ主催者が優勝したら興醒めだからな。\n今回は譲ってやるよ！","speaker":"タケシ","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"takeshi","expression":"10"}},
+    {"text":"素直に負けを認めろよなー","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"takeshi","expression":"10"}},
+    {"text":"すごいねカケルー。\nあと１回勝てば優勝だよー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"10"}},
+    {"text":"ふふん。最後の一人は誰だー？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"takeshi","expression":"10"}},
+    {"text":"時尾くん、思ったより強いんだね。","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"chris","expression":"01"}},
+    {"text":"うお、白原かよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"06"},"right":{"character":"chris","expression":"01"}},
+    {"text":"そうよ。堅物の白原よ。","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"06"},"right":{"character":"chris","expression":"02"}},
+    {"text":"・・・瀬村がチクりやがったな。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"13"},"right":{"character":"chris","expression":"02"}},
+    {"text":"そうよ！ワタシがくーちゃんにチクったわ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"13"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"ぎったんぎったんにされなさい！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"mamoru","expression":"13"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"たりきほんがんだー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"けど珍しいな。\n白原はこういうの参加しないやつだと思ってたよ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"・・・いまだにコロボンコミックを読んでるようなお子様には分からないわよ。","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"chris","expression":"10"}},
+    {"text":"なにをー！面白いだろコロボン！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"chris","expression":"10"}},
+    {"text":"セーフティじーさん、さいこーだよー！","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"08"},"right":{"character":"chris","expression":"10"}},
+    {"text":"ジンタ！あいつの戦法は！？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"chris","expression":"10"}},
+    {"text":"・・・それが、とくちょうがあんまりないんだよねー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"07"},"right":{"character":"chris","expression":"10"}},
+    {"text":"たんじゅんにつよかったよー。\n白原さんらしい、つまんない試合だったー。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"10"}},
+    {"text":"・・・真っ先に負けたくせによく言うわね。","speaker":"クリス","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"07"}},
+    {"text":"ツキコ、時尾くんの戦法は？","speaker":"クリス","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"05"}},
+    {"text":"相手の弱点ばっかり狙う極悪人よ！\n正義の風上にも置けないやつだわ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"tsukiko","expression":"07"}},
+    {"text":"くーちゃんお願い！\nワタシに代わっておしおきよ！","speaker":"ツキコ","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"tsukiko","expression":"12"}},
+    {"text":"・・・お互い時間の無駄だったわね。\nさっさと始めましょう。","speaker":"クリス","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"10"}},
+    {"text":"そうだな！\nここまで来たら絶対優勝するぜ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"chris","expression":"10"}}]},
+  "stage06_win":{"sceneId":"stage06_win","background":"classroom_day","dialogues":[]},
+  "stage06_lose":{"sceneId":"stage06_lose","background":"classroom_day","dialogues":[
+    {"text":"・・・残念でした。","speaker":"クリス","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"chris","expression":"02"}},
+    {"text":"くそ・・・こんな変なかっこうした奴に・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"09"},"right":{"character":"chris","expression":"02"}},
+    {"text":"けどまあ、準優勝なら上出来かな・・・","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"07"},"right":{"character":"chris","expression":"02"}}]},
+  "stage07_before":{"sceneId":"stage07_before","background":"classroom_day","dialogues":[
+    {"text":"しゃー！優勝だー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"12"}},
+    {"text":"そんな・・・ここまできて・・・","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"12"},"right":{"character":"chris","expression":"09"}},
+    {"text":"そんなにお菓子ほしかったのか？\n期間限定のものでもあるの？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"chris","expression":"09"}},
+    {"text":"・・・","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"chris","expression":"01"}},
+    {"text":"教えてあげない。","speaker":"クリス","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"chris","expression":"02"}},
+    {"text":"せいかくわるーい。","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"02"}},
+    {"text":"あなたも相当なものよ。","speaker":"クリス","activeSpeaker":"right","left":{"character":"jinta","expression":"02"},"right":{"character":"chris","expression":"08"}},
+    {"text":"まあ、なんにせよお菓子ゲットだぜ！\nジンタにも少し分けてやるよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"chris","expression":"08"}},
+    {"text":"わーい！","speaker":"ジンタ","activeSpeaker":"left","left":{"character":"jinta","expression":"12"},"right":{"character":"chris","expression":"08"}},
+    {"text":"よーし！\nいい感じに盛り上がったな！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"02"}},
+    {"text":"じゃあ解散だ！ありがたく俺様のお菓子を食べてくれ！","speaker":"タケシ","activeSpeaker":"right","left":{"character":"jinta","expression":"12"},"right":{"character":"takeshi","expression":"15"}},
+    {"text":"帰宅後・・・","background":""},
+    {"text":"いやー、勝利の後のお菓子はサイコーだなー。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"background":""},
+    {"text":"お、姉ちゃんも帰ってきたか。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"background":""},
+    {"text":"せっかくだし、ちょっとくらい分けてやるかー。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"background":""},
+    {"text":"ただいまー。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"・・・なにこのお菓子の山？\nアンタまた無駄遣いしたの？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"ふふーん。\n学校のパンチャーバトル大会の優勝賞品だよ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"パンチャーって、あの２回手を叩いてからチャージしたりするやつ？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"そうそう！\n少しくらいならお菓子分けてあげてもいいよ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"ダイエット中だからいいや。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"けっ。\nノリのわりーヤツ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"お子様には理解できない悩みがたくさんあるのよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"！！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"06"},"background":""},
+    {"text":"ん？どうしたの？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"06"},"background":""},
+    {"text":"・・・やっぱり少しだけもらおうかしら。\nそこのウエハースチョコ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"ダイエットはどうしたんだよ・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"・・・？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"わかったぞ！\n付録のおもちゃが欲しいんだな！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"あの白原がわざわざ参加してたのも、たぶん景品にこのおもちゃがあることを知ってたからだ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"となると、タダであげるわけにはいかないなー。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"・・・変なところだけ頭が回るわね。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"10"},"background":""},
+    {"text":"いいわ。だったら私とパンチャーバトルで勝負しましょう。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"私が勝ったらウエハースチョコ全部もらうわ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"オレにメリットないじゃないか！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"そうね。\n私が負けたら、来月末までの風呂とトイレの掃除当番代わってあげる。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"13"},"background":""},
+    {"text":"来月末まで！？ホントに！？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"13"},"background":""},
+    {"text":"・・・後で「やっぱなし」ってのはやめてよ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"13"},"background":""},
+    {"text":"流石にそこまで子供じゃないわよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"よし！受けて立つ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"４年３組最強のオトコの実力、みせてやるよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"それは奇遇ね。私も元４年１組最強の女よ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"な、なんだって！？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"さあ、始めましょうか。\n中学生と小学生との圧倒的な差を教えてあげる。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"02"},"background":""}]},
+  "stage07_win":{"sceneId":"stage07_win","background":"classroom_day","dialogues":[]},
+  "stage07_lose":{"sceneId":"stage07_lose","background":"classroom_day","dialogues":[
+    {"text":"フフッ、これが中学生との差よ。\nおとなしくウエハースチョコを渡しなさい。","speaker":"姉","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"sister","expression":"14"},"background":""},
+    {"text":"・・・大人げないなぁ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"14"},"background":""},
+    {"text":"グーでいこっか？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"12"},"background":""},
+    {"text":"ひーっ！\nこちらがチョコになります！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"12"},"background":""},
+    {"text":"チョコは取られてしまったけど、久々に姉と遊べてそれなりに満足したカケルであった・・・。","background":""}]},
+  "ending_before":{"sceneId":"ending_before","background":"classroom_day","dialogues":[]},
+  "ending":{"sceneId":"ending","background":"classroom_day","dialogues":[
+    {"text":"く・・・私がカケルなんかに・・・","speaker":"姉","activeSpeaker":"right","left":{"expression":"01","character":"mamoru"},"right":{"character":"sister","expression":"11"},"background":""},
+    {"text":"やったー！\nオレの勝ちだー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"12"},"right":{"character":"sister","expression":"11"},"background":""},
+    {"text":"オレの代わりにせいぜい掃除当番頑張ってねー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"11"},"background":""},
+    {"text":"こんのガキンチョが・・・！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"04"},"right":{"character":"sister","expression":"08"},"background":""},
+    {"text":"ふははー！敗者に人権などないのだー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"08"},"background":""},
+    {"text":"・・・！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"15"},"background":""},
+    {"text":"あーもうわかったわよ！\n約束は守るわよクソが！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"せいぜいお菓子食べてぶくぶく太ってろ！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"悪口すら気持ちいいねー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"・・・そんなに欲しかったの？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"・・・まあね。\nそのおもちゃ、今はもう売ってないのよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"ええ、そうなの！？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"そのおもちゃの原作、少し前にテニブリと同時上映で映画公開されてから一気に知名度上がったじゃない？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"06"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"あー、クラスの女子が話題にしてたよーな・・・","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"私は友達と見に行ったけど、３０分だけとはいえすごく面白い映画だったわ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"それで、過去に販売されてたグッズが人気になっちゃって。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"今じゃもう、定価じゃとても買えない代物ってわけ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"それを弟から分捕ろうとしてたのか・・・。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"まあ、アンタが正真正銘勝ち取ったものなんだから、大事になさいな。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"13"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"へっ！言われるまでもないぜ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"じゃあアンタの代わりに掃除してくるわよ・・・。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"09"},"background":""},
+    {"text":"・・・","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"right":{"character":"sister","expression":"09"},"background":""},
+    {"text":"姉ちゃん！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"09"},"background":""},
+    {"text":"なによ・・・まだ言い足りないの・・・？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"11"},"background":""},
+    {"text":"・・・おもちゃはあげるよ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"07"},"right":{"character":"sister","expression":"11"},"background":""},
+    {"text":"・・・なにを企んでるのよ？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"07"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"別に何にも企んでないよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"・・・まあ、正直チョコさえ食べられたらおもちゃはいらないしさ。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"当然掃除はちゃんとやってもらうぜ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"05"},"background":""},
+    {"text":"・・・何大人ぶってんのよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"03"},"right":{"character":"sister","expression":"10"},"background":""},
+    {"text":"やっぱ今のなし。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"10"},"background":""},
+    {"text":"う・・・嘘だってば！","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"06"},"background":""},
+    {"text":"・・・ありがとね、カケル。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"いいよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"・・・しかしずいぶん強くなったわね。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"昔は負けたらすぐ泣きだしてたくせに。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"い・・・いつの話だよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"それでもすぐもう一回！もう一回！って。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"こっちは宿題もあるのにさ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"・・・そういえば最近姉ちゃんと遊んでなかったな。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"中学生もいろいろ忙しいのよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"・・・そっか。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"・・・で？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"01"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"ん？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"01"},"background":""},
+    {"text":"次は何するのよ？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"02"},"background":""},
+    {"text":"まさか勝ち逃げするつもりじゃないでしょうね！？","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"！！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"01"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"しょうがないなー。付き合ってやるよー！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"じゃあ久々にさー、テレビゲームしようぜ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"でも、うーん、姉ちゃんの衰えた反射神経でやれるゲームあるかなー？","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"03"},"background":""},
+    {"text":"・・・ボッコボコにしてやる。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"08"},"background":""},
+    {"text":"その日、二人は母親に叱られるまで\nずっとゲームをしていた。","background":""},
+    {"text":"昔と同じように。","background":""}]}},"ending":"ending"}
