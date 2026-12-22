@@ -296,7 +296,8 @@ function update(){
  if(locked&&$('tutorial-panel'))$('tutorial-panel').querySelector('[data-tutorial="next"]').disabled=true;
  }
  $('hud').classList.remove('tutorial-meter-focus');
- $('hud').innerHTML=`<strong>ROUND ${round}</strong><hr><strong>TURN ${turn}</strong><small>${phase==='play'?'コマンド選択':phase==='clapping'?'拍手中':'結果表示'}</small>`;
+ const phaseLabel=tutorial?'':`<small>${phase==='play'?'コマンド選択':phase==='clapping'?'拍手中':'結果表示'}</small>`;
+ $('hud').innerHTML=`<strong>ROUND ${round}</strong><hr><strong>TURN ${turn}</strong>${phaseLabel}`;
  const chargeMax=match?rules.abilityMaxCharge:rules.maxCharge
  $('opponent-status').innerHTML=fighter(match?'<button id="skill-open">相手の能力</button>':'相手',s[2],s[3],score[1],true,pendingRound?4:match?.[1].max,chargeMax);
  $('player-status').innerHTML=fighter('あなた',s[0],s[1],score[0],false,pendingRound?4:match?.[0].max,chargeMax);

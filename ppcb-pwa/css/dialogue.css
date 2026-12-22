@@ -25,3 +25,11 @@ body.dialogue-screen>footer{display:none}
 .ending-movie .unmute{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
 .ending-movie .play{left:50%;top:50%;transform:translate(-50%,-50%)}
 .ending-movie [hidden]{display:none}
+.dialogue-controls{display:flex;gap:8px}
+.dialogue-log{width:min(90vw,640px);padding:0;color:#283957;background:#fffaf0;border:3px solid #283957;border-radius:14px;text-align:left}
+.dialogue-log header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#f6e9ce;font-size:20px;font-weight:bold}
+.dialogue-log button{font-size:15px;padding:5px 14px}
+.dialogue-log>div{max-height:calc(85svh - 80px);overflow:auto;overscroll-behavior:contain;padding:12px 18px;font-size:16px;line-height:1.6}
+.dialogue-log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dialogue-log p+p{margin-top:10px;padding-top:10px;border-top:1px dashed #28395755}
+.dialogue-log strong{display:block;color:#285989}

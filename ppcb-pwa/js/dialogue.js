@@ -15,6 +15,33 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
  const root=document.createElement('section');root.className='dialogue-scene';root.tabIndex=0;root.setAttribute('aria-label','会話：クリック・Enter・Spaceで進む');
  root.innerHTML='<div class="dialogue-background"></div><div class="dialogue-portraits"></div><div class="dialogue-box"><p class="dialogue-text"></p></div><div class="dialogue-name"></div><span class="dialogue-next" aria-hidden="true">▼</span><nav class="dialogue-controls"><button type="button">スキップ ▶▶</button></nav>';
  const el=s=>root.querySelector(s),text=el('.dialogue-text'),name=el('.dialogue-name'),mark=el('.dialogue-next');
+ el('.dialogue-controls').insertAdjacentHTML('beforeend','<button type="button" class="dialogue-log-open" aria-haspopup="dialog">ログ</button>');
+ root.insertAdjacentHTML('beforeend','<dialog class="dialogue-log" aria-label="会話ログ"><header>会話ログ<button type="button">閉じる</button></header><div tabindex="0"></div></dialog>');
+ const log=el('.dialogue-log'),entries=log.querySelector('div');
+ function openLog(){
+  if(finished||log.open)return;
+  clearTimeout(timer);
+  const recent=lines.slice(Math.max(0,index-10),index);
+  const visible=pages.slice(0,page).flat().join('')+text.textContent;
+  if(visible)recent.push({speaker:lines[index].speaker,text:visible});
+  entries.textContent=recent.length?'':'まだ会話はありません。';
+  for(const line of recent.slice(-10)){
+   const row=document.createElement('p');
+   if(line.speaker){
+    const speaker=document.createElement('strong');
+    speaker.textContent=line.speaker;
+    row.append(speaker);
+   }
+   row.append(line.text);
+   entries.append(row);
+  }
+  log.showModal();
+  entries.scrollTop=entries.scrollHeight;
+ }
+ el('.dialogue-log-open').addEventListener('click',openLog,{signal});
+ log.querySelector('button').addEventListener('click',()=>log.close(),{signal});
+ log.addEventListener('close',()=>{root.focus({preventScroll:true});tick()},{signal});
+ log.addEventListener('keydown',e=>e.stopPropagation(),{signal});
  function dispose(){if(disposed)return;disposed=true;clearTimeout(timer);abort.abort();observer.disconnect();root.remove();if(previousFocus?.isConnected)previousFocus.focus()}
  async function finish(){
   if(disposed||finished)return;
@@ -49,7 +76,7 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
  function paint(){text.textContent=pages[page].slice(0,shown).join('');mark.hidden=shown<pages[page].length;root.dataset.typing=String(mark.hidden)}
  function tick(){
   clearTimeout(timer);
-  if(disposed||finished||shown>=pages[page].length)return;
+  if(disposed||finished||log.open||shown>=pages[page].length)return;
   const base=options.characterMs??scene.characterMs??35;
   const speed=settings.dialogueSpeed;
   const delay=speed==='instant'?0:speed==='slow'?base*2:speed==='fast'?base/2:base;
@@ -97,7 +124,7 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
   if(page<pages.length-1){page++;shown=0;paint();tick();return}
   if(++index<lines.length)showLine();else finish();
  }
- root.addEventListener('click',e=>{if(e.target.closest('.dialogue-controls'))return;advance()},{signal});
+ root.addEventListener('click',e=>{if(e.target.closest('.dialogue-controls,.dialogue-log'))return;advance()},{signal});
  root.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();if(!e.repeat)advance()},{signal});
  el('button').addEventListener('click',e=>{e.stopPropagation();finish()},{signal});
  observer.observe(el('.dialogue-box'));showLine();document.fonts?.ready.then(()=>{if(!disposed)paginate(true)});return dispose;
