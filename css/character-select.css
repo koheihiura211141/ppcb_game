@@ -133,6 +133,20 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
 .skill-choice [data-configure],.skill-slots button[aria-pressed=true]{background:#ffe39a;color:#802e1b}
 .skill-paper{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:16px}
 .skill-editor,.help.rewards{width:min(94vw,860px);max-width:96vw}
+.reward-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.rewards [data-type=active]{--tone:#ac4108;--tint:#ffead5}
+.rewards [data-type=passive]{--tone:#006b65;--tint:#dcf6ef}
+.reward-list button,.reward-info{color:var(--tone);background:var(--tint);border:2px solid var(--tone);border-radius:10px}
+.reward-list button{position:relative;padding:10px 20px;font-size:clamp(14px,2.5vw,20px);box-shadow:0 3px var(--tone)}
+.reward-list button.highlight{color:white;background:var(--tone)}
+.reward-list button.highlight:before{content:'▶';position:absolute;left:5%;top:50%;transform:translateY(-50%);font-size:.8em}
+.reward-info{text-align:left;padding:12px 16px;margin-bottom:16px;min-height:7em;border-left-width:8px}
+.reward-info div{color:#172b43;margin-top:5px}
+@media(max-width:600px),(max-height:500px){
+ .reward-list{gap:8px;margin:10px 0}
+ .reward-list button{padding:6px 16px;min-height:44px}
+ .reward-info{font-size:14px;padding:7px 10px;min-height:6em;margin-bottom:10px}
+}
 .skill-paper button,.skill-book select{min-height:44px}
 .skill-book select{margin:12px 4px 8px 0;border:2px solid #906749;border-radius:8px;background:#fffdf5;color:#57391d}
 .skill-book details{line-height:1.65}

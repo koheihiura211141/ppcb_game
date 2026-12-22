@@ -88,9 +88,14 @@ for(const [id,d] of Object.entries(abilities)){
    surprise:(h,e,c,f)=>f>0,steal:(h,e,c,f)=>c>0&&f>0,gamble:(h,e,c,f)=>c>0&&f>0})[id]
  })
 }
-export function describe(id){
+export function describe(id,compact=false){
  const d=abilities[id]
  const limit=d.roundLimit?'各ラウンド'+d.roundLimit+'回':d.matchLimit?'対戦中1回':id==='pierce'?'通常攻撃を2回防がれるごとに1回':'なし'
  const source=d.owner?owners[d.owner]:'★'.repeat(d.rarity)
+ if(compact===true){
+  const type=d.type==='active'?'アクティブ':'パッシブ'
+  const cost=d.cost==null?'消費なし':'消費チャージ '+d.cost
+  return `<strong>${type}　${cost}</strong>　${source}${limit==='なし'?'':' ・ '+limit}${d.cooldown?' ・ '+d.cooldown+'ターンに1回':''}<div>${d.effect}</div>`
+ }
  return `<p>${skillName(id)}（${d.cost==null?'パッシブ':'アクティブ'}）<br>${d.category} ・ ${source}<br>消費チャージ ${d.cost??'なし'} ／ 回数制限 ${limit}${d.cooldown?' ／ クールタイム '+d.cooldown+'ターンに1回':''}<br>条件・効果　${d.effect}</p>`
 }

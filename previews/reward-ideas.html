@@ -1,0 +1,44 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>能力獲得画面 4案</title>
+<style>
+@font-face{font-family:note;src:url(../assets/fonts/Yomogi-Regular.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#ebe5d7;color:#243e42;font:bold 16px "Yu Gothic",sans-serif}main{max-width:1440px;margin:auto;padding:24px 32px;display:grid;grid-template-columns:1fr 1fr;gap:24px 30px}
+header,h2,footer,nav{display:flex;align-items:center;justify-content:space-between}header{grid-column:1/-1;border-bottom:2px solid;padding-bottom:12px}h1,h2{margin:0}h1{font-size:26px}h2{font-size:19px;justify-content:start;gap:12px;margin-bottom:10px}h2 b{background:#24474a;color:white;padding:3px 12px;border-radius:5px}small{font-size:14px;color:#596760}
+article{background:repeating-linear-gradient(#fffef6 0 29px,#dee8e4 29px 30px);border:2px solid;border-radius:14px;box-shadow:0 4px #c6bcaa;padding:15px 28px}
+h3{text-align:center;font:bold 24px note;margin:0 auto 9px;width:fit-content;background:linear-gradient(transparent 67%,#ffdf78 67%)}
+nav{font-size:14px;color:#506264;border-bottom:1px dashed #89958f;padding-bottom:9px}
+.area{height:252px;display:flex;gap:16px;align-items:center;position:relative}
+.list{display:grid;gap:10px;width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:2px solid;border-radius:9px;background:white;box-shadow:0 3px #254247;padding:9px 4px;font-size:19px;position:relative}
+button.on{background:#ffe474;color:#883720;box-shadow:0 3px #963e24}button.on:before{content:'▶';position:absolute;left:8%;font-size:15px;top:50%;transform:translateY(-50%)}
+aside{background:#e1f3ed;border:2px solid #31776f;border-radius:10px;padding:13px 18px;width:100%;line-height:1.6;position:relative}
+aside b{display:block;color:#12665d;font-size:14px;margin-bottom:4px}
+.a .list{width:43%}.a aside{width:57%;min-height:166px;padding-top:24px}.a aside b{border-bottom:1px dashed;padding-bottom:10px;margin-bottom:12px}
+.b .area,.c .area{flex-direction:column;justify-content:center}
+.b .list,.d .list{grid-template-columns:1fr 1fr}.b aside,.c aside{min-height:98px}
+.c .list{grid-template-columns:repeat(4,1fr)}.c button{font-size:17px;padding:18px 0}.c button.on:before{content:'▼';top:112%;left:46%}
+.c aside{background:#fff2ca;border-color:#b58032}
+.d .list{row-gap:116px}.d aside{position:absolute;left:5%;width:90%;background:#25474b;color:white;border:0;min-height:90px;pointer-events:none}
+.d aside b{color:#ffdf78}.d aside:before{content:'';position:absolute;background:inherit;width:16px;height:16px;transform:rotate(45deg);left:var(--x);top:var(--y)}
+footer{border-top:1px dashed #89958f;padding-top:9px;font-size:14px}footer span{color:#a33e24}u{text-underline-offset:4px}
+@media(max-width:1150px){main{grid-template-columns:1fr;max-width:740px}}@media(max-width:610px){main{padding:10px}header,nav,h2{flex-wrap:wrap}article{padding:12px 8px}small,nav,footer{font-size:11px}button,.c button{font-size:14px}button.on:before{left:1%;font-size:10px}aside{padding:8px;font-size:13px}aside b{font-size:12px}.c .list{gap:3px}.c button{font-size:12px}.a aside{padding:10px}.d .list{row-gap:132px}.d aside{min-height:110px}}
+</style>
+<main><header><h1>能力獲得画面　｜　デザイン比較</h1><small>能力名にカーソルを合わせるか、タップして効果を確認</small></header></main>
+<script>
+const skills=[['フェイント','アクティブ　消費 0','相手がガードなら相手のチャージ−1。'],['貯金上手','パッシブ　消費なし','必殺技使用後にチャージが1残る。'],['予想外の一撃','アクティブ　消費 0　各ラウンド1回','通常攻撃を行う。相手のチャージが0の場合は使えない。'],['負けず嫌い','パッシブ　消費なし','1ラウンド取られた場合、次のラウンドでチャージが1たまった状態で始まる。']]
+;['縦リスト＋右の説明欄','2×2＋下の説明欄','横一列＋上の説明欄','吹き出し'].forEach((title,i)=>{
+const s=document.createElement('section')
+document.querySelector('main').append(s)
+s.className='abcd'[i]
+s.innerHTML='<h2><b>'+'ABCD'[i]+'</b>'+title+'<small>'+['上下に動かして読み比べる','今の配置をそのまま使う','左右に動かして選ぶ','選んだ名前の近くに表示'][i]+'</small></h2><article><h3>新しい能力を手に入れよう！</h3><nav>現在の能力<span>アクティブ　なし</span><span>パッシブ①　なし</span><span>パッシブ②　なし</span></nav><div class="area"><div class="list">'+skills.map(x=>'<button>'+x[0]+'</button>').join('')+'</div><aside aria-live="polite"></aside></div><footer><span>能力を1つ選ぼう</span><u>能力を獲得せずに進む</u></footer></article>'
+const info=s.querySelector('aside'),buttons=s.querySelectorAll('button')
+if(i===2)info.parentNode.prepend(info)
+function show(j){
+buttons.forEach((b,k)=>b.classList.toggle('on',k===j))
+info.innerHTML='<b>'+skills[j][1]+'</b>'+skills[j][2]
+info.style.setProperty('--x',j%2?'76%':'21%')
+info.style.setProperty('--y',j<2?'-7px':'calc(100% - 9px)')
+}
+buttons.forEach((b,j)=>b.onpointerenter=b.onfocus=b.onclick=()=>show(j))
+show(2)
+})
+</script></html>

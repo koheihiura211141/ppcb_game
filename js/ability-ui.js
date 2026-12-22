@@ -83,9 +83,23 @@ export function mountRewards(root,run,enemy,next){
  let done=false
  root.innerHTML=`<h1>新しい能力を手に入れよう！</h1>
  <div class="skill-slots">${slots(owned)}</div>
- <div class="ability-grid">${choices.map(card).join('')}</div>
+ <div class="reward-list">${choices.map(id=>`<button class="ability-card" data-pick="${id}" data-type="${abilities[id].type}">${abilities[id].name}</button>`).join('')}</div>
+ <div class="reward-info" aria-live="polite"></div>
  <button data-skip>能力を獲得せずに進む</button><dialog class="skill-paper"></dialog>`
  const dialog=root.querySelector('dialog')
+ const info=root.querySelector('.reward-info')
+ const buttons=root.querySelectorAll('.reward-list button')
+ function preview(button){
+  if(button.classList.contains('highlight'))return
+  for(const item of buttons)item.classList.toggle('highlight',item===button)
+  info.dataset.type=button.dataset.type
+  info.innerHTML=describe(button.dataset.pick,true)
+ }
+ for(const button of buttons){
+  button.onpointerenter=button.onfocus=()=>preview(button)
+ }
+ if(buttons.length)preview(buttons[0])
+ else info.hidden=true
  function finish(index,id){
   if(done||run.choices!==choices)return
   done=true
@@ -100,6 +114,7 @@ export function mountRewards(root,run,enemy,next){
   if(b.hasAttribute('data-skip'))return finish()
   const id=b.dataset.pick
   if(!choices.includes(id))return
+  preview(b)
   const indices=abilities[id].type==='active'?[0]:[1,2]
   let index=indices.find(i=>!owned[i])
   const swap=index===undefined

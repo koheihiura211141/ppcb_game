@@ -1,0 +1,257 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/character-select.css"><style>body{display:flex;gap:16px;padding:20px}.help.rewards{width:49%;margin:0;text-align:center}h1{font-size:24px;margin:0}</style><title>PASS</title></head><body><script type="module">
+export const kits=[[],['surprise','pride'],['pierce','rush'],['counter','iron','trench'],['gamble','justice','miracle'],['smash','ruthless','grit'],['analyze','siege','mercy'],['steal','denial','wall']]
+export const abilities={
+ surprise:{name:'予想外の一撃',cost:0,effect:'1ラウンドに1回使える。通常攻撃を行う。相手のチャージが0の場合は使えない。'},
+ pride:{name:'負けず嫌い',effect:'1ラウンド取られた場合、次のラウンドでチャージが1たまった状態で始まる。'},
+ pierce:{name:'水滴石を穿つ',cost:1,effect:'通常攻撃が2回ガードされるたびに1回使える。通常攻撃を行う。この攻撃はガードされない。相手がガードを選択していた場合、相手のチャージを−1する。'},
+ rush:{name:'攻めるが勝ち',effect:'通常攻撃でダメージを与えた際、チャージが減らない。'},
+ counter:{name:'びくびくカウンター',cost:2,effect:'能力を発動したターンに相手が必殺技を打ってきた際、必殺技を打ち消し3ダメージを与える。'},
+ iron:{name:'鉄壁',effect:'ガードが2回成功するたびに、チャージが＋1される。'},
+ trench:{name:'塹壕戦',effect:'相手の必殺技をガードした際、軽減されるダメージは2となる。'},
+ gamble:{name:'大勝負',cost:1,effect:'ゲーム中に1回使える。攻撃されなかったらチャージが＋3される。攻撃されたら失敗し、受けるダメージが＋2される。自分と相手いずれかのチャージが0の時は使えない。'},
+ justice:{name:'正義は負けない',effect:'負けたら敗北が確定するラウンドで残り体力が1になると、チャージが＋3される。'},
+ miracle:{name:'奇跡は起こすもの',effect:'お互いが同時にチャージしたとき、50%の確率で自分のチャージが追加で＋1される。自分がチャージ中に攻撃された時、50%の確率でチャージが追加で−1される。各ラウンド最初のターンは発動しない。'},
+ smash:{name:'ガキ大将の一撃',cost:3,effect:'1ラウンドに1回使える。ダメージ3の強攻撃を行う。'},
+ ruthless:{name:'傍若無人',effect:'強攻撃をガードされた際、相手に1ダメージを与える。'},
+ grit:{name:'不屈',effect:'1ラウンドに1回発動する。体力が0以下になる時、体力1の状態で耐える。ただし、一度に5以上のダメージを受けた場合は発動しない。'},
+ analyze:{name:'アナライズ',cost:1,effect:'10ターンに1回使える。相手の手を読み、最適の行動を行う（相手がチャージなら通常攻撃、攻撃ならガード、ガードならチャージ）。'},
+ siege:{name:'籠城戦',effect:'ガードが2回成功するたびに体力が1増え、次にいずれかの攻撃を撃った際に相手がチャージを選んでいた場合、ダメージが＋1される。'},
+ mercy:{name:'無慈悲',effect:'相手の残り体力が最大体力の半分以下のとき、全ての攻撃のダメージが＋1。'},
+ steal:{name:'弟のモノは姉のモノ',cost:0,effect:'相手がチャージを選んでいた場合、相手のチャージは失敗し、相手のチャージは−1、自分のチャージは＋1される。相手がチャージ以外を選択した場合失敗し、自分がダメージを受けた場合チャージが−1される。自分か相手いずれかのチャージが0の時は使えない。'},
+ denial:{name:'絶対に認めない',effect:'各ラウンドで最初にダメージを受ける時、そのダメージを0にする。'},
+ wall:{name:'越えるべき壁',effect:'相手に1ラウンド取られた場合、それ以降の全てのラウンドで初期体力が7になる。'}
+}
+export function skillName(id){
+ const {name,cost}=abilities[id]
+ return `<strong class="ability-${cost==null?'passive':'active'}">${name}</strong>`
+}
+
+
+const general=[
+ [1,'aid','応急処置',1,'被ダメージがなければHPを2回復。',1],
+ [1,'feint','フェイント',0,'相手がガードなら相手のチャージ−1。'],
+ [1,'roll','受け身',0,'被ダメージを3軽減。相手が攻撃ならチャージ＋1。',1],
+ [1,'save','貯金上手',null,'必殺技使用後にチャージが1残る。'],
+ [1,'overkill','オーバーキル',null,'ガードされていない必殺技のダメージ＋2。'],
+ [1,'first','先手必勝',null,'各ラウンド初めてダメージを与えるとき、それまで被弾していなければダメージ＋1。',1],
+ [2,'halt','足止め',1,'相手がチャージなら失敗させ、次ターンもチャージ禁止。成功時は自分のチャージ＋1。',1],
+ [2,'reckless','捨て身の一撃',1,'HP2以上で使用可。HPを1消費して強攻撃。'],
+ [2,'convert','エネルギー変換',0,'HP2以上で使用可。HPを1消費しチャージ＋2。攻撃されると失敗しHPのみ消費。',2],
+ [2,'disarm','武装解除',1,'相手が通常攻撃か強攻撃なら攻撃を無効化し、相手のチャージをさらに−2。'],
+ [2,'health','体力自慢',null,'各ラウンドの初期・最大HP＋1。'],
+ [2,'desperate','背水の陣',null,'残りHP1で全攻撃のダメージ＋1。'],
+ [2,'economy','省エネ戦法',null,'各ラウンド最初の強攻撃の消費が1になる。',1],
+ [2,'clash','相殺上手',null,'攻撃が相殺されたときチャージ＋1。'],
+ [3,'reverse','一発逆転',2,'相手よりHPが低いとき、HP差＋1（最大4）の強攻撃。',0,1],
+ [3,'equal','強制平等',0,'相手のチャージが成功した後、自分も同じチャージ量になる。',1],
+ [3,'retaliate','大反撃',3,'ガードし、次の3ターン通常攻撃と強攻撃の消費が0になる。',1],
+ [3,'seal','封印',2,'次の3ターン、相手のアクティブ使用とパッシブの新規発動を封じる。発動済みの効果は継続。',1],
+ [3,'quick','速攻必殺',null,'チャージ3から通常と同じ計算で必殺技を使える。'],
+ [3,'vampire','吸血鬼',null,'ラウンド内の累計与ダメージ3ごとにHPを1回復（最大HPまで）。'],
+ [3,'master','強攻撃の達人',null,'強攻撃のダメージ＋1。'],
+ [3,'last','最後の切り札',null,'負けると敗北が確定するラウンドでアクティブの消費−1、ラウンドごとの使用上限＋1。']
+]
+for(const [rarity,id,name,cost,effect,roundLimit,matchLimit] of general)
+ abilities[id]={rarity,name,cost,effect,roundLimit,matchLimit}
+
+// Hooks run with the holder first, regardless of which side selected the command.
+const hooks={
+ smash:{power:()=>3},
+ reverse:{power:(u,v)=>Math.min(4,v.hp-u.hp+1)},
+ roll:{prevent:u=>{u.reduced=Math.min(3,u.hit);u.hit-=u.reduced},charge:(u,v)=>Number(v.power>0)},
+ halt:{charge:(u,v)=>Number(v.a===0)},
+ convert:{charge:(u,v)=>v.power?0:2,hpCost:1},
+ reckless:{hpCost:1},
+ aid:{recover:u=>{
+  if(!u.hit){u.healed=Math.min(2,u.p.max-u.remaining);u.remaining+=u.healed}
+ }},
+ vampire:{recover:(u,v)=>{
+  u.p.blood+=v.hit
+  const amount=u.remaining?Math.min(u.p.max-u.remaining,Math.floor(u.p.blood/3)):0
+  u.p.blood%=3
+  if(amount){u.remaining+=amount;u.emit('vampire','HP＋'+amount)}
+ }},
+ overkill:{bonus:(u,v)=>u.a===4&&!v.block?2:0},
+ master:{bonus:u=>Number(u.a===3)},
+ desperate:{bonus:u=>Number(u.hp===1)},
+ mercy:{bonus:(u,v)=>Number(!v.block&&v.hp<=v.p.max/2)}
+}
+
+const owners=['','正良ジンタ','日向ヒカル','藤本シゲオ','瀬村ツキコ','柴山タケシ','白原クリス','姉']
+for(const [id,d] of Object.entries(abilities)){
+ const owner=kits.findIndex(ids=>ids.includes(id))
+ Object.assign(d,{id,hooks:hooks[id]??{},cost:d.cost??null,owner:owner<0?null:owner,rarity:d.rarity??null,
+  type:d.cost==null?'passive':'active',category:owner<0?'汎用能力':'固有能力',
+  action:({surprise:2,pierce:2,smash:3,reckless:3,reverse:3,retaliate:1})[id]??-1,
+  roundLimit:d.roundLimit??Number(['surprise','smash','grit','denial'].includes(id)),
+  matchLimit:d.matchLimit??Number(id==='gamble'),cooldown:id==='analyze'?10:0,
+  condition:({reckless:(h)=>h>1,convert:(h)=>h>1,reverse:(h,e)=>h<e,
+   surprise:(h,e,c,f)=>f>0,steal:(h,e,c,f)=>c>0&&f>0,gamble:(h,e,c,f)=>c>0&&f>0})[id]
+ })
+}
+export function describe(id,compact=false){
+ const d=abilities[id]
+ const limit=d.roundLimit?'各ラウンド'+d.roundLimit+'回':d.matchLimit?'対戦中1回':id==='pierce'?'通常攻撃を2回防がれるごとに1回':'なし'
+ const source=d.owner?owners[d.owner]:'★'.repeat(d.rarity)
+ if(compact===true){
+  const type=d.type==='active'?'アクティブ':'パッシブ'
+  const cost=d.cost==null?'消費なし':'消費チャージ '+d.cost
+  return `<strong>${type}　${cost}</strong>　${source}${limit==='なし'?'':' ・ '+limit}${d.cooldown?' ・ '+d.cooldown+'ターンに1回':''}<div>${d.effect}</div>`
+ }
+ return `<p>${skillName(id)}（${d.cost==null?'パッシブ':'アクティブ'}）<br>${d.category} ・ ${source}<br>消費チャージ ${d.cost??'なし'} ／ 回数制限 ${limit}${d.cooldown?' ／ クールタイム '+d.cooldown+'ターンに1回':''}<br>条件・効果　${d.effect}</p>`
+}
+
+const labels=['アクティブ','パッシブ①','パッシブ②']
+const groups=['固有能力','★ 汎用能力','★★ 汎用能力','★★★ 汎用能力']
+const ids=Object.keys(abilities)
+const group=id=>abilities[id].rarity??0
+const slots=(owned,editable=false)=>labels.map((label,i)=>{
+ const name=abilities[owned[i]]?.name??'なし'
+ return editable?`<button data-slot="${i}">${label}　${name}</button>`:`<span>${label}　<b>${name}</b></span>`
+}).join('')
+const card=id=>`<button class="ability-card" data-pick="${id}">${describe(id)}</button>`
+
+export function mountBook(root){
+ root.innerHTML=`<select aria-label="分類"><option value="">すべて</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
+ <select aria-label="種類"><option value="">すべての種類</option><option value="active">アクティブ</option><option value="passive">パッシブ</option></select><div></div>`
+ const [category,type]=root.querySelectorAll('select')
+ root.onchange=()=>{
+  root.lastElementChild.innerHTML=ids.filter(id=>(!category.value||group(id)===+category.value)&&(!type.value||abilities[id].type===type.value))
+   .map(id=>`<details><summary>${abilities[id].name}　・ ${groups[group(id)]}</summary>${describe(id)}</details>`).join('')
+ }
+ root.onchange()
+}
+
+export function mountLoadout(root,dialog,owned){
+ const buttons=labels.map((label,i)=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset.loadout=i
+  button.innerHTML=`<span>${label}</span><b></b>`
+  button.onclick=()=>configure(dialog,owned,i,refresh)
+  root.append(button)
+  return button
+ })
+ function refresh(){
+  buttons.forEach((button,i)=>{
+   button.lastElementChild.textContent=abilities[owned[i]]?.name??'なし'
+   button.classList.toggle('equipped',!!owned[i])
+  })
+ }
+ refresh()
+ return refresh
+}
+
+export function configure(dialog,owned,initialSlot,onChange){
+ dialog.innerHTML=`<form method="dialog"><h2>主人公の特殊能力</h2><button>閉じる</button></form><div class="skill-slots">${slots(owned,true)}</div><section></section>`
+ const list=dialog.querySelector('section')
+ let index
+ dialog.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.dataset.slot!=null){
+   index=+b.dataset.slot
+   for(const slot of dialog.querySelectorAll('[data-slot]'))slot.setAttribute('aria-pressed',slot===b)
+   const options=ids.filter(id=>abilities[id].type===(index?'passive':'active')&&(!owned.includes(id)||owned[index]===id))
+   list.innerHTML='<button data-pick="">なし</button>'+groups.map((g,i)=>{
+    const choices=options.filter(id=>group(id)===i)
+    return `<details name="hero-skills"><summary>${g}<small>${choices.length}種類</small></summary>
+     <div class="ability-grid">${choices.map(card).join('')}</div></details>`
+   }).join('')
+   dialog.scrollTop=0
+  }else if(b.dataset.pick!=null){
+   owned[index]=b.dataset.pick||null
+   onChange?.()
+   dialog.close()
+  }
+ }
+ dialog.showModal()
+ if(initialSlot!=null)dialog.querySelector(`[data-slot="${initialSlot}"]`).click()
+}
+
+export function rewards(stage,enemy,owned,rng=Math.random){
+ function pick(pool){
+  const rest=pool.filter(id=>!owned.includes(id)),result=[]
+  while(rest.length&&result.length<2)result.push(rest.splice(Math.floor(rng()*rest.length),1)[0])
+  return result
+ }
+ return [...pick(ids.filter(id=>group(id)===Math.ceil(stage/2))),...pick(kits[enemy])]
+}
+
+export function mountRewards(root,run,enemy,next){
+ const choices=run.choices??=rewards(run.index+1,enemy,run.owned)
+ const owned=run.owned
+ let done=false
+ root.innerHTML=`<h1>新しい能力を手に入れよう！</h1>
+ <div class="skill-slots">${slots(owned)}</div>
+ <div class="reward-list">${choices.map(id=>`<button class="ability-card" data-pick="${id}" data-type="${abilities[id].type}">${abilities[id].name}</button>`).join('')}</div>
+ <div class="reward-info" aria-live="polite"></div>
+ <button data-skip>能力を獲得せずに進む</button><dialog class="skill-paper"></dialog>`
+ const dialog=root.querySelector('dialog')
+ const info=root.querySelector('.reward-info')
+ const buttons=root.querySelectorAll('.reward-list button')
+ function preview(button){
+  if(button.classList.contains('highlight'))return
+  for(const item of buttons)item.classList.toggle('highlight',item===button)
+  info.dataset.type=button.dataset.type
+  info.innerHTML=describe(button.dataset.pick,true)
+ }
+ for(const button of buttons){
+  button.onpointerenter=button.onfocus=()=>preview(button)
+ }
+ if(buttons.length)preview(buttons[0])
+ else info.hidden=true
+ function finish(index,id){
+  if(done||run.choices!==choices)return
+  done=true
+  if(id)owned[index]=id
+  run.choices=null
+  dialog.close()
+  next()
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b||done)return
+  if(b.hasAttribute('data-skip'))return finish()
+  const id=b.dataset.pick
+  if(!choices.includes(id))return
+  preview(b)
+  const indices=abilities[id].type==='active'?[0]:[1,2]
+  let index=indices.find(i=>!owned[i])
+  const swap=index===undefined
+  if(swap&&indices.length===1)index=0
+  dialog.innerHTML='<h2>獲得する能力</h2>'+describe(id)+(swap?
+   '<h3>現在の能力'+(index===undefined?' ・ 手放す能力を選択':'')+'</h3>'+indices.map(i=>`<label>${indices.length>1?`<input type="radio" name="drop" value="${i}">${labels[i]}`:''}${describe(owned[i])}</label>`).join(''):'')+
+   `<button class="primary" ${index===undefined?'disabled':''}>${swap?'入れ替える':'獲得を確定'}</button> <button data-cancel>やめる</button>`
+  const confirm=dialog.querySelector('.primary')
+  dialog.onchange=e=>{index=+e.target.value;confirm.disabled=false}
+  confirm.onclick=()=>finish(index,id)
+  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close()
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+}
+for(const i of [0,1]){
+const root=document.createElement('section')
+root.className='help rewards'
+document.body.append(root)
+const run={owned:[],choices:['feint','save','surprise','pride']}
+mountRewards(root,run,1,()=>{})
+const b=root.querySelectorAll('[data-pick]')[i]
+b.dispatchEvent(new Event('pointerenter'))
+if(root.querySelector('.reward-info').dataset.type!==b.dataset.type)throw Error()
+b.click()
+root.querySelector('.primary').click()
+if(run.owned[i]!==b.dataset.pick)throw Error()
+}
+document.title='PASS'
+</script>
+<section class="help rewards"><h1>新しい能力を手に入れよう！</h1>
+ <div class="skill-slots"><span>アクティブ　<b>なし</b></span><span>パッシブ①　<b>なし</b></span><span>パッシブ②　<b>なし</b></span></div>
+ <div class="reward-list"><button class="ability-card highlight" data-pick="feint" data-type="active">フェイント</button><button class="ability-card" data-pick="save" data-type="passive">貯金上手</button><button class="ability-card" data-pick="surprise" data-type="active">予想外の一撃</button><button class="ability-card" data-pick="pride" data-type="passive">負けず嫌い</button></div>
+ <div class="reward-info" aria-live="polite" data-type="active"><strong>アクティブ　消費チャージ 0</strong>　★<div>相手がガードなら相手のチャージ−1。</div></div>
+ <button data-skip="">能力を獲得せずに進む</button><dialog class="skill-paper"><h2>獲得する能力</h2><p><strong class="ability-active">フェイント</strong>（アクティブ）<br>汎用能力 ・ ★<br>消費チャージ 0 ／ 回数制限 なし<br>条件・効果　相手がガードなら相手のチャージ−1。</p><button class="primary">獲得を確定</button> <button data-cancel="">やめる</button></dialog></section><section class="help rewards"><h1>新しい能力を手に入れよう！</h1>
+ <div class="skill-slots"><span>アクティブ　<b>なし</b></span><span>パッシブ①　<b>なし</b></span><span>パッシブ②　<b>なし</b></span></div>
+ <div class="reward-list"><button class="ability-card" data-pick="feint" data-type="active">フェイント</button><button class="ability-card highlight" data-pick="save" data-type="passive">貯金上手</button><button class="ability-card" data-pick="surprise" data-type="active">予想外の一撃</button><button class="ability-card" data-pick="pride" data-type="passive">負けず嫌い</button></div>
+ <div class="reward-info" aria-live="polite" data-type="passive"><strong>パッシブ　消費なし</strong>　★<div>必殺技使用後にチャージが1残る。</div></div>
+ <button data-skip="">能力を獲得せずに進む</button><dialog class="skill-paper"><h2>獲得する能力</h2><p><strong class="ability-passive">貯金上手</strong>（パッシブ）<br>汎用能力 ・ ★<br>消費チャージ なし ／ 回数制限 なし<br>条件・効果　必殺技使用後にチャージが1残る。</p><button class="primary">獲得を確定</button> <button data-cancel="">やめる</button></dialog></section></body></html>
