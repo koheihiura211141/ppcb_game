@@ -10,6 +10,17 @@ export async function reachMenu(frame){
  }
  throw Error('Startup did not reach menu');
 }
+export function confirmMenuReturn(frame){
+ const doc=frame.contentDocument,button=doc.querySelector('[data-confirm-menu]'),dialog=doc.querySelector('#return-title');
+ if(button?.textContent!=='メニューに戻る')throw Error('メニューに戻るボタンがありません');
+ button.click();
+ if(!dialog.open)throw Error('確認画面が開きません');
+ dialog.querySelector('[value=no]').click();
+ if(dialog.open||!button.isConnected)throw Error('キャンセル後に元の画面に戻れません');
+ button.click();
+ dialog.querySelector('[value=yes]').click();
+ if(dialog.open||doc.querySelector('#app').dataset.phase!=='menu')throw Error('メニューに戻れません');
+}
 export async function selectOpponent(doc,id){
  doc.querySelector('[data-menu="free"]').click()
  for(let i=0;i<600&&!doc.querySelector('[data-character]');i++)await new Promise(r=>setTimeout(r,30))

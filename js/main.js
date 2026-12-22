@@ -94,7 +94,6 @@ function arrangeBattleOverlays(){
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
 function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function title(){music(null);storyRun=null;storyRequest++;phase='title';startStartup({menuReady,onMenu:menu,titleOnly:true})}
 function menu(){music('menu');storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){
  phase='story';
@@ -162,7 +161,7 @@ async function select(){music('menu');storyRun=null;
   phase='select';show('');$('app').append(...prepared.childNodes);disposeMenu=dispose;
  }catch(error){if(request===selectionRequest)fatal(error);}
 }
-function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5、特殊能力アリは10）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu">タイトルへ</button></section>`)}
+function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5、特殊能力アリは10）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu" data-confirm-menu>メニューに戻る</button></section>`)}
 function prepare(){hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:choose(id,flip(s),score[0],hist,Math.random,match?.[1])}
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
@@ -226,7 +225,7 @@ function tutorialMessage(text,next=false){
 function mountTutorial(){
  if(!tutorial)return;
  document.querySelector('.section-heading h2').textContent='チュートリアル';
- document.querySelector('[data-nav="title"]').hidden=true;
+ document.querySelector('[data-confirm-menu]').hidden=true;
  const navigation=document.querySelector('.battle-navigation');
  const utilities=document.createElement('div');
  utilities.className='tutorial-utilities';
@@ -271,7 +270,7 @@ async function tutorialNext(){
  phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);
 }
 function battle(){
- show(`<div class="section-heading"><h2>${stages[id]}</h2><aside id="hud" class="round-panel" aria-label="ラウンドとターン"></aside><div class="battle-navigation"><button data-nav="title">タイトルへ</button></div></div>
+ show(`<div class="section-heading"><h2>${stages[id]}</h2><aside id="hud" class="round-panel" aria-label="ラウンドとターン"></aside><div class="battle-navigation"><button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></div>
  <div class="battle-layout">
   <section class="battle-stage" aria-label="バトル表示">
    <div class="arena">${characterMarkup('idle','boy')}<div class="effect" id="effect"></div><div id="opponent-status" class="opponent-status" aria-label="相手の状態"></div></div>
@@ -409,16 +408,17 @@ async function act(cmd){
 function resultScreen(v,finished){if(tutorial){
  if(finished){tutorial.complete({outcome:v,finished});phase='tutorial-after';update();tutorialMessage(v===1?'正良ジンタに勝利！ 2本先取で対戦の勝利です。':'実践バトル終了。下のボタンから実践を再挑戦できます。',true);return}
  phase='tutorial-round';update();tutorialMessage(v===0?'引き分け。同じラウンドをやり直します。':'ラウンド終了。現在 '+score[0]+' 対 '+score[1]+'。次はHP4・チャージ0からです。',true);return;
- }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:match?'<p>次のラウンドへ！</p>':'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="title">タイトルへ</button></div></section>`)}
+ }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:match?'<p>次のラウンドへ！</p>':'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></section>`)}
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isRulebookOpen())return;
- if(b.dataset.nav==='title'&&b.closest('.result-screen')){
+ if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
+ if(b.hasAttribute('data-confirm-menu')){
   sound('back');
   const dialog=$('return-title');
   dialog.onclick=event=>{
    const choice=event.target.closest('button');
    if(!choice)return;
    dialog.close();
-   if(choice.value==='yes')title();
+   if(choice.value==='yes')menu();
   };
   dialog.showModal();
   return;
@@ -431,9 +431,9 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='tutorial-round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal);tutorialMessage('自由にコマンドを選んで、2本先取を目指そう。');return}
  if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);return}
  tutorialNext().catch(fatal);return}return}
- if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
- if(['title','menu'].includes(b.dataset.nav))sound('back');
- if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
+
+ if(b.dataset.nav==='menu')sound('back');
+ if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
 $('watch-ending').onclick=()=>withMusicPaused(()=>playEnding({sound:$('sound').checked,volume:+$('volume').value}));
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});

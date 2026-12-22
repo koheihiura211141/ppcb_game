@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><iframe src="../index.html" style="width:100%;height:900px"></iframe><script type="module">
-import {reachMenu} from './startup-helper.js';
+import {confirmMenuReturn,reachMenu} from './startup-helper.js';
 const frame=document.querySelector('iframe'),delay=ms=>new Promise(r=>setTimeout(r,ms));let checks=0;
 const assert=(v,m)=>{checks++;if(!v)throw Error(m)};
 async function until(fn){for(let i=0;i<3000;i++){if(fn())return;await delay(10)}throw Error('timeout')}
@@ -12,7 +12,7 @@ assert([...d.querySelectorAll('[data-action]')].every(b=>b.disabled),'commands d
 d.querySelector('[data-action="0"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));assert(app.dataset.phase==='round-cutin','synthetic input ignored');
 d.querySelector('.arena').click();await delay(150);assert(app.dataset.phase==='round-cutin','tap cannot skip');
 await until(()=>app.dataset.phase==='play');assert(!d.querySelector('.round-cutin'),'removed before input');
-d.querySelector('[data-nav="title"]').click();await reachMenu(frame);
+confirmMenuReturn(frame);
 d.querySelector('[data-menu="free"]').click();await until(()=>d.querySelector('[data-character]'));d.querySelector('[data-character="1"]').click();d.querySelector('.selection-yes').click();await until(()=>d.querySelector('.round-cutin'));assert(d.querySelector('.round-cutin').src.endsWith('round1.png'),'new battle resets round');await until(()=>app.dataset.phase==='play');
 document.querySelector('#result').textContent='PASS '+checks+' integration checks';
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}

@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
 <iframe src="../index.html" style="width:1100px;height:840px"></iframe><section></section>
 <script type="module">
-import {reachMenu} from './startup-helper.js'
+import {confirmMenuReturn,reachMenu} from './startup-helper.js'
 import {mountBook,mountRewards} from '../js/ability-ui.js'
 import {abilities} from '../js/abilities.js'
 const out=document.querySelector('pre'),frame=document.querySelector('iframe')
@@ -79,7 +79,7 @@ try{
   q('[data-active=feint]').click()
   await wait('[data-phase=play]')
   check(q('#log').textContent.includes('フェイント'),'active')
-  q('[data-nav=title]').click();await reachMenu(frame)
+  confirmMenuReturn(frame)
  }
  out.textContent='PASS book, filters, swaps, cancel, skip, desktop/mobile loadout and combat'
 }catch(e){out.textContent='FAIL '+e.stack}

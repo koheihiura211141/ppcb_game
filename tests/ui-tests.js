@@ -1,4 +1,4 @@
-import {reachMenu,selectOpponent} from './startup-helper.js';
+import {confirmMenuReturn,reachMenu,selectOpponent} from './startup-helper.js';
 const frame=document.querySelector('iframe'),output=document.querySelector('pre');const params=new URLSearchParams(location.search);frame.style.width=(Number(params.get('width'))||(params.has('mobile')?390:1280))+'px';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));async function ready(doc){for(let n=0;n<2000&&doc.querySelector('#app').dataset.phase!=='play';n++)await delay(10)}let checks=0;const assert=(x,s)=>{checks++;if(!x)throw Error(s)};
 try{
@@ -18,7 +18,7 @@ try{
    const enabled=[...doc.querySelectorAll('[data-action]:not(:disabled)')];assert(enabled.length>0,'入力受付');const attacks=enabled.filter(b=>+b.dataset.action>=2);const b=attacks.length?attacks.at(-1):enabled[0];b.click();b.click();assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'演出中ロック');
    for(let n=0;n<2000&&doc.querySelector('[data-action]')?.disabled;n++)await delay(5);
   }
-  assert(doc.querySelector('[data-next="rematch"]'),'対戦結果まで進行');doc.querySelector('[data-next="rematch"]').click();await ready(doc);assert(doc.querySelector('#hud').textContent.includes('TURN 1'),'再戦リセット');doc.querySelector('[data-nav="title"]').click();await reachMenu(frame);
+  assert(doc.querySelector('[data-next="rematch"]'),'対戦結果まで進行');doc.querySelector('[data-next="rematch"]').click();await ready(doc);assert(doc.querySelector('#hud').textContent.includes('TURN 1'),'再戦リセット');confirmMenuReturn(frame);
  }
  assert(completed===7,'7AI対戦完了');assert(errors.length===0,'ブラウザエラーなし: '+errors.join());
  await selectOpponent(doc,1);await ready(doc);

@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
 <iframe src="../index.html" style="width:1100px;height:850px"></iframe>
 <script type="module">
-import {reachMenu} from './startup-helper.js'
+import {confirmMenuReturn,reachMenu} from './startup-helper.js'
 const frame=document.querySelector('iframe'),out=document.querySelector('#result')
 const delay=ms=>new Promise(r=>setTimeout(r,ms))
 try{
@@ -36,13 +36,13 @@ try{
   q('#skill-panel').close()
   q('[data-action="0"]').click()
   await wait('[data-phase="play"]')
-  q('[data-nav="title"]').click();await reachMenu(frame)
+  confirmMenuReturn(frame)
   q('[data-menu="story"]').click()
   ;(await wait(width===375?'[data-nav="roguelite"]':'[data-nav="normal"]')).click()
   ;(await wait('.dialogue-controls button')).click()
   await wait('[data-phase="play"]')
   if(!!q('#skill-open')!==(width===375))throw Error('mode')
-  q('[data-nav="title"]').click();await reachMenu(frame)
+  confirmMenuReturn(frame)
  }
  out.textContent='PASS desktop/mobile free → normal/roguelite'
 }catch(e){out.textContent='FAIL '+e.stack}
