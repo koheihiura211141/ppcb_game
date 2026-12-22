@@ -5,7 +5,8 @@ import {settings} from './settings.js';
 const loops={
  menu:[2.14,80.685],
  battle:[0.75,62.72],
- showdown:[1.53,112.02]
+ showdown:[1.53,112.02],
+ 'sibling-clash':[21.3,117.375]
 };
 export function battleMusic(id){
  return [1,2,3].includes(id)?'battle':[4,5,6].includes(id)?'showdown':null;
@@ -43,20 +44,27 @@ export async function withMusicPaused(play){
  try{return await play()}finally{paused=false;sync()}
 }
 
-export async function music(name){
+export function prepareMusic(name){
+ return settings.sound?loadLoop(name).catch(()=>null):null;
+}
+
+export async function music(name,{immediate=false,prepared}={}){
  if(name===track&&(active||pending))return;
  track=name;
  pending=null;
  if(active){
   const {source,gain}=active,now=source.context.currentTime;
-  gain.gain.setTargetAtTime(0,now,.035);
-  source.stop(now+.2);
+  if(immediate)source.stop(now);
+  else{
+   gain.gain.setTargetAtTime(0,now,.035);
+   source.stop(now+.2);
+  }
   active=null;
  }
  if(!name||!volume())return;
  const context=unlockAudio();
  if(!context)return;
- const request=pending=loadLoop(name);
+ const request=pending=prepared?Promise.resolve(prepared):loadLoop(name);
  try{
   const buffer=await request;
   if(request!==pending)return;

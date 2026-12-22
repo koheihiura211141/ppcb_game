@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
+<script type="module">
+// Exercise the real result and reward screens with deterministic match outcomes.
+// Skip media playback and dialogue timing inside an isolated copy of the page.
+const frame=document.createElement('iframe')
+const out=document.querySelector('pre')
+try{
+ const html=await fetch('../index.html').then(r=>r.text())
+ const source=await fetch('../js/main.js').then(r=>r.text())
+ const script=source.replaceAll('\r','').replaceAll("from './","from '"+new URL('../js/',location.href).href)
+  .replace(/async function playStoryScene[\s\S]*?async function storyMode/, `
+   const scenes=[]
+   function playStoryScene(scene,next){scenes.push(scene);next()}
+   async function storyMode`)
+  .replace('initializeRound()\n if(tutorial)', 'initializeRound()\n return\n if(tutorial)')
+  .replace('startStartup({menuReady,onMenu:menu});',`
+    storyData=await loadStory()
+    window.runTest=async()=>{
+     function check(ok,label){if(!ok)throw Error(label)}
+     const q=s=>document.querySelector(s)
+     const finish=v=>{score=v===1?[2,0]:[0,2];resultScreen(v,true);q('[data-story=result]').click()}
+     await storyMode('ローグライトモード')
+     resultScreen(1,false)
+     check(!q('.rewards'),'round reward')
+     for(let i=1;i<=7;i++){
+      check(id===i&&match[0].ids.size===(i===1?0:1),'stage '+i)
+      check(!match[0].sealed&&!match[0].blood&&!match[0].uses.aid,'temporary state')
+      match[0].sealed=3;match[0].blood=2;match[0].uses.aid=1
+      finish(1)
+      if(i===7)break
+      check(document.querySelectorAll('.ability-card').length===4,'choices')
+      if(i===1){q('.ability-card').click();q('.rewards .primary').click()}
+      else q('[data-skip]').click()
+     }
+     check(phase==='story-ending'&&scenes.at(-1)===storyData.ending,'ending')
+     await storyMode('ローグライトモード')
+     finish(1);q('.ability-card').click();q('.rewards .primary').click()
+     finish(-1);q('[data-story=retry]').click()
+     check(id===1&&!match[0].ids.size,'retry')
+    }
+  `)
+ const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+ frame.srcdoc=html.replace('<head>','<head><base href="../">').replace(/js\/main.js[^"]+/,url)
+ document.body.append(frame)
+ for(let i=0;i<200&&!frame.contentWindow.runTest;i++)await new Promise(r=>setTimeout(r,50))
+ await frame.contentWindow.runTest()
+ URL.revokeObjectURL(url)
+ out.textContent='PASS 7 stages, 6 reward screens, carryover, ending and retry'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

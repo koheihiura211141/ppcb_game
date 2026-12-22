@@ -60,9 +60,13 @@ export async function showSkill(arena,id,side){
  }finally{layer.remove()}
 }
 
-export async function showPassives(arena,events){
+export async function showPassives(arena,events,onActivate){
  for(const {id,side} of events){
-  if(abilities[id].cost==null)await showSkill(arena,id,side)
+  if(!arena.isConnected)return
+  if(abilities[id].cost==null){
+   onActivate?.(id,side)
+   await showSkill(arena,id,side)
+  }
  }
 }
 

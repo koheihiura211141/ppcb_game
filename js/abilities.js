@@ -25,8 +25,72 @@ export function skillName(id){
  return `<strong class="ability-${cost==null?'passive':'active'}">${name}</strong>`
 }
 
+
+const general=[
+ [1,'aid','応急処置',1,'被ダメージがなければHPを2回復。',1],
+ [1,'feint','フェイント',0,'相手がガードなら相手のチャージ−1。'],
+ [1,'roll','受け身',0,'被ダメージを3軽減。相手が攻撃ならチャージ＋1。',1],
+ [1,'save','貯金上手',null,'必殺技使用後にチャージが1残る。'],
+ [1,'overkill','オーバーキル',null,'ガードされていない必殺技のダメージ＋2。'],
+ [1,'first','先手必勝',null,'各ラウンド初めてダメージを与えるとき、それまで被弾していなければダメージ＋1。',1],
+ [2,'halt','足止め',1,'相手がチャージなら失敗させ、次ターンもチャージ禁止。成功時は自分のチャージ＋1。',1],
+ [2,'reckless','捨て身の一撃',1,'HP2以上で使用可。HPを1消費して強攻撃。'],
+ [2,'convert','エネルギー変換',0,'HP2以上で使用可。HPを1消費しチャージ＋2。攻撃されると失敗しHPのみ消費。',2],
+ [2,'disarm','武装解除',1,'相手が通常攻撃か強攻撃なら攻撃を無効化し、相手のチャージをさらに−2。'],
+ [2,'health','体力自慢',null,'各ラウンドの初期・最大HP＋1。'],
+ [2,'desperate','背水の陣',null,'残りHP1で全攻撃のダメージ＋1。'],
+ [2,'economy','省エネ戦法',null,'各ラウンド最初の強攻撃の消費が1になる。',1],
+ [2,'clash','相殺上手',null,'攻撃が相殺されたときチャージ＋1。'],
+ [3,'reverse','一発逆転',2,'相手よりHPが低いとき、HP差＋1（最大4）の強攻撃。',0,1],
+ [3,'equal','強制平等',0,'相手のチャージが成功した後、自分も同じチャージ量になる。',1],
+ [3,'retaliate','大反撃',3,'ガードし、次の3ターン通常攻撃と強攻撃の消費が0になる。',1],
+ [3,'seal','封印',2,'次の3ターン、相手のアクティブ使用とパッシブの新規発動を封じる。発動済みの効果は継続。',1],
+ [3,'quick','速攻必殺',null,'チャージ3から通常と同じ計算で必殺技を使える。'],
+ [3,'vampire','吸血鬼',null,'ラウンド内の累計与ダメージ3ごとにHPを1回復（最大HPまで）。'],
+ [3,'master','強攻撃の達人',null,'強攻撃のダメージ＋1。'],
+ [3,'last','最後の切り札',null,'負けると敗北が確定するラウンドでアクティブの消費−1、ラウンドごとの使用上限＋1。']
+]
+for(const [rarity,id,name,cost,effect,roundLimit,matchLimit] of general)
+ abilities[id]={rarity,name,cost,effect,roundLimit,matchLimit}
+
+// Hooks run with the holder first, regardless of which side selected the command.
+const hooks={
+ smash:{power:()=>3},
+ reverse:{power:(u,v)=>Math.min(4,v.hp-u.hp+1)},
+ roll:{prevent:u=>{u.reduced=Math.min(3,u.hit);u.hit-=u.reduced},charge:(u,v)=>Number(v.power>0)},
+ halt:{charge:(u,v)=>Number(v.a===0)},
+ convert:{charge:(u,v)=>v.power?0:2,hpCost:1},
+ reckless:{hpCost:1},
+ aid:{recover:u=>{
+  if(!u.hit){u.healed=Math.min(2,u.p.max-u.remaining);u.remaining+=u.healed}
+ }},
+ vampire:{recover:(u,v)=>{
+  u.p.blood+=v.hit
+  const amount=u.remaining?Math.min(u.p.max-u.remaining,Math.floor(u.p.blood/3)):0
+  u.p.blood%=3
+  if(amount){u.remaining+=amount;u.emit('vampire','HP＋'+amount)}
+ }},
+ overkill:{bonus:(u,v)=>u.a===4&&!v.block?2:0},
+ master:{bonus:u=>Number(u.a===3)},
+ desperate:{bonus:u=>Number(u.hp===1)},
+ mercy:{bonus:(u,v)=>Number(!v.block&&v.hp<=v.p.max/2)}
+}
+
+const owners=['','正良ジンタ','日向ヒカル','藤本シゲオ','瀬村ツキコ','柴山タケシ','白原クリス','姉']
+for(const [id,d] of Object.entries(abilities)){
+ const owner=kits.findIndex(ids=>ids.includes(id))
+ Object.assign(d,{id,hooks:hooks[id]??{},cost:d.cost??null,owner:owner<0?null:owner,rarity:d.rarity??null,
+  type:d.cost==null?'passive':'active',category:owner<0?'汎用能力':'固有能力',
+  action:({surprise:2,pierce:2,smash:3,reckless:3,reverse:3,retaliate:1})[id]??-1,
+  roundLimit:d.roundLimit??Number(['surprise','smash','grit','denial'].includes(id)),
+  matchLimit:d.matchLimit??Number(id==='gamble'),cooldown:id==='analyze'?10:0,
+  condition:({reckless:(h)=>h>1,convert:(h)=>h>1,reverse:(h,e)=>h<e,
+   surprise:(h,e,c,f)=>f>0,steal:(h,e,c,f)=>c>0&&f>0,gamble:(h,e,c,f)=>c>0&&f>0})[id]
+ })
+}
 export function describe(id){
- const {cost,effect}=abilities[id]
- const limit=({surprise:'各ラウンド1回',smash:'各ラウンド1回',grit:'各ラウンド1回',denial:'各ラウンド1回',gamble:'対戦中1回',pierce:'通常攻撃を2回防がれるごとに1回'})[id]??'なし'
- return `<p>★ ${skillName(id)}（${cost==null?'パッシブ':'アクティブ'}）<br>消費チャージ ${cost??'なし'} ／ 回数制限 ${limit} ／ クールタイム ${id==='analyze'?'10ターンに1回':'なし'}<br>条件・効果　${effect}</p>`
+ const d=abilities[id]
+ const limit=d.roundLimit?'各ラウンド'+d.roundLimit+'回':d.matchLimit?'対戦中1回':id==='pierce'?'通常攻撃を2回防がれるごとに1回':'なし'
+ const source=d.owner?owners[d.owner]:'★'.repeat(d.rarity)
+ return `<p>${skillName(id)}（${d.cost==null?'パッシブ':'アクティブ'}）<br>${d.category} ・ ${source}<br>消費チャージ ${d.cost??'なし'} ／ 回数制限 ${limit}${d.cooldown?' ／ クールタイム '+d.cooldown+'ターンに1回':''}<br>条件・効果　${d.effect}</p>`
 }

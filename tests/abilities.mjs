@@ -5,7 +5,7 @@ const {createMatch,resetRound,play,status}=await import('../js/ability-match.js'
 const {ai,simulateOne,record,flip,end,rngSeed,resolve,legal}=await import('../js/legacy-core.js')
 const {choose}=await import('../js/ability-ai.js')
 const {kits,abilities}=await import('../js/abilities.js')
-assert.equal(Object.keys(abilities).length,19)
+assert.equal(Object.keys(abilities).length,41)
 const free=id=>createMatch('free',id,true)
 let m
 function setup(id,loss=0){

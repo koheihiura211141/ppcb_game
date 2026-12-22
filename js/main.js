@@ -1,6 +1,7 @@
-import {music,battleMusic,withMusicPaused} from './music.js';
-import {abilities,kits,describe,skillName} from './abilities.js'
-import {createMatch,resetRound,status,play} from './ability-match.js'
+import {mountRewards,mountBook} from './ability-ui.js'
+import {music,battleMusic,prepareMusic,withMusicPaused} from './music.js';
+import {abilities,describe,skillName} from './abilities.js'
+import {createMatch,resetRound,basic,status,play} from './ability-match.js'
 import {choose} from './ability-ai.js'
 import {prepareCutins,revealPose,showSkill,showPassives} from './special-cutin.js';
 import {playEnding} from './ending.js';
@@ -9,7 +10,7 @@ import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.j
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {battleDelay,whenBattleResumed} from './battle-pause.js';
 import {Tutorial} from './tutorial.js';
-import {selectionCharacters,mountCharacterSelect,preloadSelectionImages} from './character-select.js';
+import {mountCharacterSelect,preloadSelectionImages} from './character-select.js';
 import {mountMenu,menuReady} from './menu.js';
 
 import {resolve,legal,end,flip} from './battle-engine.js';
@@ -20,7 +21,9 @@ import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,set
 import {sound,unlockAudio,battleCue,actionSoundsReady} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
+const freeOwned=[null,null,null]
 let match,opening=[],pendingRound,freeSkills=false
+let wallMusicPending=false
 function initializeRound(loser){
  s=[4,0,4,0]
  opening=[]
@@ -41,16 +44,16 @@ function abilityPanel(){
  const dialog=$('skill-panel')
  dialog.innerHTML='<form method="dialog"><button>閉じる</button></form>'+match.map((p,i)=>
   [...p.ids].map(key=>{
-   const active=status(p,key,s[2*i+1],s[3-2*i])
+   const active=status(p,key,s[2*i+1],s[3-2*i],s[2*i],s[2-2*i])
    const state=active?.label??({
-    iron:'ガード成功 '+p.guards+'回',siege:'ガード成功 '+p.guards+'回'+(p.ready?'・強化中':''),
+    vampire:'累計 '+p.blood+'/3',iron:'ガード成功 '+p.guards+'回',siege:'ガード成功 '+p.guards+'回'+(p.ready?'・強化中':''),
     denial:p.used.has(key)?'使用済み':'残り1回',grit:p.used.has(key)?'使用済み':'残り1回',
     miracle:p.turn===1?'初手は無効':'発動確率50％',
     pride:opening.some(event=>event.side===i&&event.id==='pride')?'発動済み':'未発動',
     justice:p.deciding?'敗北で決着':'決着前',wall:'最大HP '+p.max,
     mercy:s[2-2*i]<=match[1-i].max/2?'強化中':'未発動'
    })[key]??''
-   return '<b>'+(i?'相手':'あなた')+'　'+state+'</b>'+describe(key)
+   return '<b>'+(i?'相手':'あなた')+'　'+(p.sealed?'封印 残り'+p.sealed+'ターン ':'')+state+'</b>'+describe(key)
   }).join('')).join('')
  dialog.showModal()
 }
@@ -118,7 +121,7 @@ async function playStoryScene(sceneId,next){
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
- tutorial=null;storyRun={mode,index:0,owned:[]};
+ tutorial=null;storyRun={mode,index:0,owned:[null,null,null]};
  await playStoryScene(null,storyBeforeBattle);
 }
 function storyBeforeBattle(){
@@ -134,21 +137,23 @@ function storyAfterBattle(won){
  });
   const next=()=>{if(++storyRun.index<storyData.stages.length)storyBeforeBattle();else playStoryScene(storyData.endingBefore,()=>playStoryScene(storyData.ending,storyEnding))};
   if(storyRun.mode==='ローグライトモード'&&storyRun.index<storyData.stages.length-1){
-   const run=storyRun;let resumed=false;const resume=()=>{if(resumed||storyRun!==run)return;resumed=true;next()};
-   const event=new CustomEvent('panpan-story-reward',{cancelable:true,detail:{stage:storyRun.index+1,resume,grant:key=>{if(run===storyRun&&Object.hasOwn(abilities,key)&&!run.owned.includes(key))run.owned.push(key)}}});
-   if(!window.dispatchEvent(event))return;
-   phase='story-reward';show('<section class="help"><h1>対戦クリア！</h1><p>報酬選択機能は準備中です。</p><button data-story="continue">次の対戦へ</button><button data-nav="menu">メニューへ</button></section>');
-   document.querySelector('[data-story="continue"]').onclick=resume;
+   phase='story-reward'
+   show('<section class="help rewards"></section>')
+   mountRewards(document.querySelector('.rewards'),storyRun,stage.opponent,next)
   }else next();
 }
 function storyEnding(){phase='story-ending';show('<section class="help"><h1>全対戦クリア！</h1><button data-nav="menu">メニューへ</button></section>')}
-function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><div class="skill-book">${[...selectionCharacters,{name:"汎用",id:0}].map(c=>kits[c.id].length?`<details><summary>${c.name}　${kits[c.id].map(skillName).join("・")}</summary>${kits[c.id].map(describe).join("")}</details>`:"").join("")}</div><button data-nav="menu">もどる</button></section>`)}
+function encyclopedia(){
+ phase='encyclopedia'
+ show('<section class="help"><h1>能力図鑑</h1><button data-nav="menu">もどる</button><div class="skill-book"></div></section>')
+ mountBook(document.querySelector('.skill-book'))
+}
 async function select(){music('menu');storyRun=null;
  const request=++selectionRequest;
  try{
   await preloadSelectionImages();
   const prepared=document.createElement('div');
-  const dispose=mountCharacterSelect(prepared,{onStart:(n,enabled)=>{freeSkills=enabled;start(n).catch(fatal)},onBack:menu});
+  const dispose=mountCharacterSelect(prepared,{owned:freeOwned,onStart:(n,enabled)=>{freeSkills=enabled;start(n).catch(fatal)},onBack:menu});
   try{await Promise.all([...prepared.querySelectorAll('img')].map(img=>img.decode()));}
   catch(error){dispose();throw error;}
   if(request!==selectionRequest){dispose();return;}
@@ -168,27 +173,37 @@ async function beginRound(){
  const arena=document.querySelector('.battle-stage .arena')
  if(await playRoundCutin(arena,round)){
   if(pendingRound){
-   await showPassives(arena,opening)
+   let switchMusic=false,prepared
+   await showPassives(arena,opening,(skill,side)=>{
+    if(wallMusicPending&&side===1&&skill==='wall'){
+     wallMusicPending=false
+     switchMusic=true
+     music(null,{immediate:true})
+     prepared=prepareMusic('sibling-clash')
+    }
+   })
    if(!arena.isConnected)return
    match=pendingRound.match;s=pendingRound.s;pendingRound=null
    const messages=skillResults(opening)
    logs.unshift(messages)
    $('callout').innerHTML=messages
    update()
-   await wait(800)
+   const [,buffer]=await Promise.all([wait(800),prepared])
    if(!arena.isConnected)return
+   if(switchMusic)music('sibling-clash',{prepared:buffer})
   }
   await beginTurn()
  }
 }
 async function start(n=id){
  id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;
- match=createMatch(tutorial?'tutorial':storyRun?.mode??'free',id,freeSkills,storyRun?.owned)
+ match=createMatch(tutorial?'tutorial':storyRun?.mode??'free',id,freeSkills,(storyRun?.owned??freeOwned).filter(Boolean))
  initializeRound()
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
   await Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]);
-  music(battleMusic(id));
+  wallMusicPending=storyRun?.mode==='ローグライトモード'&&id===7
+  music(wallMusicPending?'showdown':battleMusic(id));
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }
@@ -279,17 +294,24 @@ function update(){
  }
  $('hud').classList.remove('tutorial-meter-focus');
  $('hud').innerHTML=`<strong>ROUND ${round}</strong><hr><strong>TURN ${turn}</strong><small>${phase==='play'?'コマンド選択':phase==='clapping'?'拍手中':'結果表示'}</small>`;
- $('opponent-status').innerHTML=fighter(match?'<button id="skill-open">相手の能力</button>':'相手',s[2],s[3],score[1],true,pendingRound?4:match?.[1].max);
+ $('opponent-status').innerHTML=fighter(match?'<button id="skill-open">能力詳細</button>':'相手',s[2],s[3],score[1],true,pendingRound?4:match?.[1].max);
  $('player-status').innerHTML=fighter('あなた',s[0],s[1],score[0],false,pendingRound?4:match?.[0].max);
- if(match){
+ if(pendingRound&&match)$('skill-open').disabled=true
+ if(match&&!pendingRound){
   $('skill-open').onclick=abilityPanel
   $('skill-open').disabled=phase!=='play'
   $('owned-skills').innerHTML=[...match[0].ids].map(key=>{
-   const st=status(match[0],key,s[1],s[3])
-   return st?`<button data-active="${key}" ${phase==='play'&&st.ok?'':'disabled'}>${abilities[key].name}</button>`:''
-  }).join('')
+   const st=status(match[0],key,s[1],s[3],s[0],s[2])
+   return st?`<button data-active="${key}" ${phase==='play'&&st.ok?'':'disabled'}>${abilities[key].name}　消費${st.pay}${isFinite(st.left)?'・残'+st.left+'回':''}${st.cooldown?'・待ち'+st.cooldown:''}</button>`:skillName(key)
+  }).join(' ')
+  const p=match[0]
+  $('owned-skills').append([p.free&&'攻撃消費0 残り'+p.free+'ターン',p.locked&&'チャージ禁止',p.sealed&&'封印 残り'+p.sealed+'ターン'].filter(Boolean).join('・'))
  }
- document.querySelectorAll('[data-action]').forEach(b=>{b.disabled=phase!=='play'||!legal(s[1]).includes(+b.dataset.action)||(tutorial&&!tutorial.allowed(+b.dataset.action));b.classList.toggle('tutorial-highlight',!!tutorial&&phase==='play'&&tutorial.step.highlight?.includes(+b.dataset.action))});
+ document.querySelectorAll('[data-action]').forEach(b=>{
+  const a=+b.dataset.action
+  const choice=match&&!pendingRound?basic(match[0],a,s[1]):null
+  if(choice&&a>=2)b.querySelector('small').textContent=a===4?choice.minimum+'以上 · 全消費':'消費'+choice.pay
+  b.disabled=phase!=='play'||!(choice?choice.ok:legal(s[1]).includes(a))||(tutorial&&!tutorial.allowed(+b.dataset.action));b.classList.toggle('tutorial-highlight',!!tutorial&&phase==='play'&&tutorial.step.highlight?.includes(+b.dataset.action))});
  highlightTutorialChanges();
  $('history-panel').hidden=!settings.history;$('log').innerHTML=logs.slice(0,30).map(l=>`<li>${l}</li>`).join('');
 }
@@ -308,7 +330,7 @@ async function revealAction(a,b,result){
 }
 async function act(cmd){
  if(isRulebookOpen()||phase!=='play')return
- if(typeof cmd==='string'?!match||!status(match[0],cmd,s[1],s[3])?.ok:!legal(s[1]).includes(cmd)||(tutorial&&!tutorial.allowed(cmd)))return
+ if(typeof cmd==='string'?!match||!status(match[0],cmd,s[1],s[3],s[0],s[2])?.ok:!(match?basic(match[0],cmd,s[1]).ok:legal(s[1]).includes(cmd))||(tutorial&&!tutorial.allowed(cmd)))return
  phase='animating';update()
  const old=s.slice(),commands=[cmd,hidden.a]
  const arena=$('effect').parentElement
@@ -338,7 +360,7 @@ async function act(cmd){
  if(damage)sound(damage===1?'damage-small':'damage-large')
  record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;
  shakeDamage($('effect').parentElement,Math.max(r.x,r.y));
- if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y&&(!match||a===b&&(a!==4||old[1]===old[3]));if(clash)playClash($('effect'));await wait(animation.damageMs);await whenBattleResumed();const results=r.events?.length?skillResults(r.events):''
+ if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y&&(!match||r.clash);if(clash)playClash($('effect'));await wait(animation.damageMs);await whenBattleResumed();const results=r.events?.length?skillResults(r.events):''
  const extras=[]
  if(!match)for(const [who,action,damage,c,nc] of [['あなた',a,r.x,old[1],s[1]],['相手',b,r.y,old[3],s[3]]]){if(action===0)extras.push(`${who}：${damage?'チャージ失敗'+(c?'・蓄積−1':''):nc===c?'チャージMAX':'チャージ成功＋1'}`);if(action===1&&[2,3].includes(who==='あなた'?b:a))extras.push(`${who}：ガード成功`);if(action===1&&(who==='あなた'?b:a)===4)extras.push(`${who}：ガードで1軽減`)}if(match){
   for(const [i,action] of [a,b].entries()){
@@ -381,7 +403,7 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   dialog.showModal();
   return;
  }
- if(b.dataset.story==='retry'){storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
+ if(b.dataset.story==='retry'){if(storyRun.mode==='ローグライトモード')storyMode(storyRun.mode);else storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
  if(b.dataset.tutorial==='exit'){sound('back');menu();return}
  if(b.dataset.tutorial==='previous'){sound('back');tutorialPrevious();return}
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}

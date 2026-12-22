@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
+<iframe src="../index.html" style="width:1100px;height:840px"></iframe><section></section>
+<script type="module">
+import {reachMenu} from './startup-helper.js'
+import {mountBook,mountRewards} from '../js/ability-ui.js'
+import {abilities} from '../js/abilities.js'
+const out=document.querySelector('pre'),frame=document.querySelector('iframe')
+const check=(value,label)=>{if(!value)throw Error(label)}
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+try{
+ const root=document.querySelector('section'),find=s=>root.querySelector(s)
+ mountBook(root)
+ check(root.querySelectorAll('details').length===41,'book')
+ const [group,type]=root.querySelectorAll('select')
+ for(const t of ['active','passive'])for(let g=0;g<=3;g++){
+  type.value=t;group.value=g;root.onchange()
+  check(root.querySelectorAll('details').length===Object.values(abilities).filter(d=>d.type===t&&(d.rarity??0)===g).length,'filter')
+ }
+ root.onchange=null
+ for(const key of ['roll','health','skip']){
+  let n=0
+  const run={index:0,owned:['aid','wall','save'],choices:['roll','health','surprise','pride']}
+  mountRewards(root,run,1,()=>n++)
+  if(key==='skip')find('[data-skip]').click()
+  else{
+   const pick=find('[data-pick='+key+']')
+   pick.click();find('[data-cancel]').click()
+   check(!n&&run.owned.join()==='aid,wall,save','cancel')
+   pick.click()
+   if(key==='health'){
+    check(find('.primary').disabled,'require slot')
+    find('input[value="2"]').click()
+   }
+   find('.primary').click();find('.primary').click()
+   check(run.owned[key==='health'?2:0]===key,'swap')
+  }
+  check(n===1,'single grant')
+ }
+ await reachMenu(frame)
+ const doc=frame.contentDocument,q=s=>doc.querySelector(s)
+ async function wait(selector){
+  for(let n=0;n<600;n++){if(q(selector))return q(selector);await delay(50)}
+  throw Error(selector+' '+doc.body.innerText.slice(0,150))
+ }
+ for(const width of [1100,375]){
+  frame.style.width=width+'px'
+  q('[data-menu="free"]').click()
+  ;(await wait('[data-character="1"]')).click()
+  q('[data-skill="0"]').click()
+  await delay(400)
+  const button=q('[data-configure]'),rect=button.getBoundingClientRect()
+  check(doc.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===button,'setup covered '+width)
+  for(const [index,id] of ['feint','health','wall'].entries()){
+   const slot=q('[data-loadout="'+index+'"]')
+   if(index===0){button.click();q('[data-slot="0"]').click()}
+   else slot.click()
+   check(q('[data-slot="'+index+'"]').getAttribute('aria-pressed')==='true','direct slot')
+   if(index===2)check(!q('[data-pick=health]'),'duplicate')
+   check(q('.skill-editor').scrollWidth<=q('.skill-editor').clientWidth+1,'dialog overflow')
+   const editor=q('.skill-editor'),groups=editor.querySelectorAll('details')
+   check(groups.length===4&&!editor.querySelector('details[open]'),'collapsed groups')
+   check(editor.scrollHeight<=editor.clientHeight+1,'groups require scrolling')
+   const pick=q('[data-pick='+id+']')
+   groups[1].querySelector('summary').click()
+   if(!pick.closest('details').open)pick.closest('details').querySelector('summary').click()
+   check(editor.querySelectorAll('details[open]').length===1&&pick.getClientRects().length,'open group')
+   pick.click()
+   check(slot.textContent.includes(abilities[id].name),'selected name')
+  }
+  q('[data-skill="1"]').click();check(button.hidden,'hidden')
+  q('[data-skill="0"]').click()
+  q('.selection-yes').click()
+  await wait('[data-phase=play]')
+  check(q('#player-status .hp').getAttribute('aria-label')==='HP 5/5','hp')
+  check(q('#owned-skills').textContent.includes('越えるべき壁'),'sister')
+  q('[data-active=feint]').click()
+  await wait('[data-phase=play]')
+  check(q('#log').textContent.includes('フェイント'),'active')
+  q('[data-nav=title]').click();await reachMenu(frame)
+ }
+ out.textContent='PASS book, filters, swaps, cancel, skip, desktop/mobile loadout and combat'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

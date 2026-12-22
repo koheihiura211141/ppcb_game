@@ -1,3 +1,4 @@
+import {configure,mountLoadout} from './ability-ui.js'
 import {kits,describe} from './abilities.js';
 import {sound} from './audio.js';
 
@@ -21,7 +22,7 @@ export function preloadSelectionImages(){
  })).catch(error=>{preloadTask=null;throw error});
 }
 
-export function mountCharacterSelect(root,{onStart,onBack}){
+export function mountCharacterSelect(root,{onStart,onBack,owned=[null,null,null]}){
  root.innerHTML=`<section class="character-select" aria-label="フリーバトルのキャラクター選択"><div class="selection-layout"><section class="selection-board" aria-labelledby="selection-heading"><h1 id="selection-heading"><i class="selection-pin"></i>キャラクターを えらんでください<i class="selection-pin"></i></h1><div class="selection-cards">${selectionCharacters.map((c,i)=>`<button type="button" class="selection-card" data-character="${c.id}" aria-pressed="false" style="--pin:${['#da8180','#7da3cb','#dec368','#d98589','#dc8e83','#d8b761','#87a4cd'][i]}"><i class="selection-pin" aria-hidden="true"></i><img src="${c.image}" alt="" draggable="false"><span>${c.name}</span></button>`).join('')}</div></section><aside class="selection-paper" aria-label="キャラクター詳細"><div class="selection-detail" aria-live="polite"></div></aside></div><div class="selection-footer"><button type="button" class="selection-back">← もどる</button><div class="selection-options"></div></div></section>`;
  const screen=root.firstElementChild,detail=screen.querySelector('.selection-detail'),cards=[...screen.querySelectorAll('[data-character]')];
  const frame=document.createElement('div');frame.className='selection-frame';root.append(frame);frame.append(screen);
@@ -34,6 +35,14 @@ export function mountCharacterSelect(root,{onStart,onBack}){
   <button type="button" data-skill="1" role="radio" aria-checked="true">なし</button>
  </div>`
  const choice=options.firstElementChild
+ const setup=document.createElement('button')
+ setup.textContent='主人公設定'
+ setup.dataset.configure=''
+ choice.append(setup)
+ const editor=document.createElement('dialog')
+ editor.className='skill-paper skill-editor'
+ frame.append(editor)
+ setup.onclick=()=>configure(editor,owned,undefined,refreshLoadout)
  const info=document.createElement('button')
  info.type='button';info.dataset.info='';info.textContent='説明'
  const empty=document.createElement('div')
@@ -49,8 +58,14 @@ export function mountCharacterSelect(root,{onStart,onBack}){
   <p>このキャラと<br>たいせんしますか？</p>
   <div class="selection-answers"><button type="button" class="selection-yes">はい</button><button type="button" class="selection-no">いいえ</button></div>`
  const dialog=confirm.querySelector('dialog')
+ const loadout=document.createElement('div')
+ loadout.className='hero-loadout'
+ const refreshLoadout=mountLoadout(loadout,editor,owned)
+ confirm.prepend(loadout)
  function setSkills(value){
   enabled=value
+  setup.hidden=!enabled
+  loadout.hidden=!enabled
   for(const button of choice.querySelectorAll('[data-skill]')){
    button.setAttribute('aria-checked',String(enabled===(button.dataset.skill==='0')))
   }
@@ -74,7 +89,7 @@ export function mountCharacterSelect(root,{onStart,onBack}){
   }
   // Keep the buttons mounted while switching opponents, even during the fade.
   if(confirm.parentNode!==detail){
-   choice.append(info)
+   choice.append(info,setup)
    confirm.prepend(choice)
    detail.replaceChildren(profile,confirm)
   }

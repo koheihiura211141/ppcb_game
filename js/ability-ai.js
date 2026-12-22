@@ -6,6 +6,7 @@ export function choose(id,s,lost,hist,rng,p){
  const [h,c,e,f]=s
  // The original policy table only covers HP 1..4.
  const base=ai(id,[Math.min(h,4),c,Math.min(e,4),f],lost,hist,rng)
+ if(p.locked&&base.a===0)base.a=1
  const recent=hist.slice(-10)
  const rate=test=>(1+recent.filter(r=>test(r.a)).length)/(4+recent.length)
  const attack=rate(a=>a>=2),guard=rate(a=>a===1),charge=rate(a=>a===0)
@@ -24,12 +25,12 @@ export function choose(id,s,lost,hist,rng,p){
   steal:f<4&&(charge>=.3||f===1&&attack<.4)?Math.min(.86,charge+(safe ? 0.23 : 0.04)):0
  }
  for(const skill of p.ids){
-  if(status(p,skill,c,f)?.ok&&rng()<chances[skill])return {a:skill}
+  if(status(p,skill,c,f,h,e)?.ok&&rng()<(chances[skill]??.2))return {a:skill}
  }
  if(p.ids.has('rush')&&c&&(!f||e===1)&&rng()<.7)return {a:2}
  if(p.ids.has('iron')&&f&&(p.guards%2||f>=4&&h>f-2)&&rng()<.35)return {a:1}
  if(p.ids.has('ruthless')&&c>=2&&(e===1||stubborn)&&rng()<.5)return {a:3}
  if(c&&(p.ready||bonus)&&(!f||charge>.4)&&rng()<.8)return {a:e<=1+bonus+Number(p.ready)||c===1?2:3}
- if(safe&&base.a===1&&c<5&&rng()<.75)return {a:0}
+ if(!p.locked&&safe&&base.a===1&&c<5&&rng()<.75)return {a:0}
  return base
 }
