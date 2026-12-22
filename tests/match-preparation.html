@@ -1,0 +1,32 @@
+﻿<!doctype html><meta charset="utf-8"><base href="../">
+<link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-layout.css"><link rel="stylesheet" href="css/battle-background.css">
+<pre id="result">RUNNING</pre>
+<script type="module">
+import {assets,setCharacter,prepareSprites} from './js/animation.js';
+const result=document.querySelector('#result');
+try{
+ let count=0;
+ const seen=new Set();
+ const observer=new MutationObserver(()=>{
+  const actor=document.querySelector('[data-sprite-warmup] .character');
+  if(!actor)return;
+  if(actor.offsetWidth)seen.add(actor.dataset.pose);
+ });
+ observer.observe(document.body,{subtree:true,attributes:true,childList:true});
+ for(let id=1;id<=7;id++){
+  setCharacter(id);
+  await prepareSprites();
+  for(let match=0;match<2;match++){
+   seen.clear();
+   await prepareSprites(true);
+   for(const pose in assets.poses)if(!seen.has(pose))throw Error(id+' missing '+pose);
+   if(document.querySelector('[data-sprite-warmup]'))throw Error('arena leak');
+   seen.clear();await prepareSprites();
+   if(seen.size)throw Error('unexpected turn warmup');
+   result.textContent='RUNNING '+(++count);
+  }
+ }
+ observer.disconnect();
+ result.textContent='PASS '+count+' matches';
+}catch(e){result.textContent='FAIL '+e.stack}
+</script>

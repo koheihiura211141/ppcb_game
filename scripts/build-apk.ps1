@@ -27,7 +27,10 @@ try {
   $html=[IO.File]::ReadAllText("$stage\index.html").Replace('<script defer src="js/install.js"></script>','') -replace '(?s)<details .*?</details>',''
   [IO.File]::WriteAllText("$stage\index.html",$html,[Text.UTF8Encoding]::new($false))
   Invoke-BuildTool "$bt\aapt2.exe" link -I $api --manifest android/AndroidManifest.xml -o "$work\base.apk" "$work\res.zip"
-  Invoke-BuildTool jar uf "$work\base.apk" -C "$work\dex" classes.dex -C $work assets
+  # Only package files in the current manifest, even when the staging directory contains old sprites.
+  $entries=foreach($file in $files){'-C "'+$work.Replace('\','/')+'" "assets/'+$file+'"'}
+  [IO.File]::WriteAllLines("$work\entries.txt",$entries,[Text.UTF8Encoding]::new($false))
+  Invoke-BuildTool jar uf "$work\base.apk" -C "$work\dex" classes.dex "@$work\entries.txt"
   Invoke-BuildTool "$bt\zipalign.exe" -f 4 "$work\base.apk" "$work\aligned.apk"
   $key="$tools\private-test.jks"
   $pass="$tools\signing.txt"

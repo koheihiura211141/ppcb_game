@@ -5,7 +5,7 @@ try {
   $files = @((Get-ChildItem assets,css,data,icons,js -Recurse -File); (Get-Item index.html,developer.html,app.webmanifest)) |
     Where-Object Extension -NotIn '.md','.gitkeep' |
     ForEach-Object { $_.FullName.Substring($root.Length+1).Replace('\','/') } |
-    Where-Object { $_ -notin 'assets/characters/glasses/poses.png','assets/characters/sporty/poses.png','assets/characters/sister/clap.png' } |
+    Where-Object { $_ -notin 'assets/characters/boy/aligned/poses.png','assets/characters/boy/aligned/poses-cutout-v2.png','assets/characters/boy/aligned/charge-cleanup.png','assets/characters/boy/aligned/charge-repair-mask.svg','assets/characters/glasses/poses.png','assets/characters/sporty/poses.png','assets/characters/sister/clap.png','assets/characters/theorist/poses-sharp-v3.png','assets/characters/sister/poses.png','assets/characters/sister/clap-v2.png' } |
     Sort-Object
   $hashes = foreach ($file in $files) { $file + (Get-FileHash -LiteralPath $file).Hash }
   $sha = [Security.Cryptography.SHA256]::Create()

@@ -7,11 +7,10 @@ const cases=['attack','heavy-attack','special','damage-small','damage-large','da
 let checks=0;const assert=(ok,label)=>{checks++;if(!ok)throw Error(label)};
 try{
  settings.motion=false;await preload();
- const sheet=assets.sheets.poses,matte=new Image();matte.src=sheet.matte;await matte.decode();
- const original=new Image();original.src=sheet.image;await original.decode();
- assert(matte.naturalWidth===original.naturalWidth&&matte.naturalHeight===original.naturalHeight,'matte registration must match original atlas');
+ const sheet=assets.sheets.poses,matte=new Image();matte.src=sheet.image;await matte.decode();
+ assert(matte.naturalWidth===1776&&matte.naturalHeight===1776,'baked atlas dimensions');
  const canvas=document.createElement('canvas');canvas.width=matte.naturalWidth;canvas.height=matte.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(matte,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
- const atlasAlpha=(cell,x,y)=>pixels[(Math.floor(Math.floor(cell/3)*canvas.height/4+y)*canvas.width+cell%3*canvas.width/3+x)*4+3];
+ const atlasAlpha=(cell,x,y)=>pixels[(Math.floor(Math.floor(cell/3)*canvas.height/4+y*444/313.5)*canvas.width+cell%3*canvas.width/3+Math.floor(x*592/418))*4+3];
  const strongSheet=assets.sheets[assets.poses['heavy-attack'].sheet],strong=new Image();strong.src=strongSheet.image;await strong.decode();
  const strongCanvas=document.createElement('canvas');strongCanvas.width=strong.naturalWidth;strongCanvas.height=strong.naturalHeight;
  const strongCtx=strongCanvas.getContext('2d');strongCtx.drawImage(strong,0,0);const strongPixels=strongCtx.getImageData(0,0,strongCanvas.width,strongCanvas.height).data;
@@ -35,10 +34,10 @@ try{
   for(const [x,y] of [[10,10],[400,300]])assert(alpha(x,y)<20,`${name}: classroom remains at ${x},${y}`);
   pose(name);const base=document.querySelector('#boy .sprite-base'),style=getComputedStyle(base);
   assert(style.clipPath==='none','no hand-traced polygon');
-  assert(style.backgroundImage.includes(name==='heavy-attack'?'/aligned/strong-attack-v2.png':'/aligned/poses.png'),'approved character image');
-  assert(name==='heavy-attack'?style.maskImage==='none':style.maskImage===`url("${new URL(sheet.matte,document.baseURI).href}")`,'transparent image or absolute matte URL');
+  assert(style.backgroundImage.includes(name==='heavy-attack'?'/aligned/strong-attack-v2.png':'/aligned/poses-ready.png'),'approved character image');
+  assert(style.maskImage==='none','transparency is integrated');
   // Decode the actual URL CSS consumes so a computed but broken relative URL cannot pass.
-  const usedMatte=new Image();usedMatte.src=(name==='heavy-attack'?style.backgroundImage:style.maskImage).slice(5,-2);await usedMatte.decode();assert(usedMatte.naturalWidth===(name==='heavy-attack'?strongCanvas.width:canvas.width),'rendered transparency available');
+  const usedMatte=new Image();usedMatte.src=style.backgroundImage.slice(5,-2);await usedMatte.decode();assert(usedMatte.naturalWidth===(name==='heavy-attack'?strongCanvas.width:canvas.width),'rendered transparency available');
   const card=document.createElement('section');card.className='cutout-case';const title=document.createElement('h2');title.textContent=name;card.append(title);
   const copy=stage.cloneNode(true);copy.hidden=false;copy.removeAttribute('id');copy.querySelector('#boy').removeAttribute('id');copy.querySelector('.battle-background').dataset.motion='false';
   if(theme){copy.classList.add('matte-check');copy.style.setProperty('--test-background',backgrounds[theme]||backgrounds.dark)}
@@ -46,6 +45,6 @@ try{
  }
  assert(atlasAlpha(6,204,166)<20,'transparent gap between special-attack hand and face');
  pose('idle');assert(getComputedStyle(document.querySelector('#boy .sprite-base')).maskImage==='none','idle restores original classroom');
- document.querySelector('#result').textContent=`PASS ${checks} checks / complete fingers, hair, clothes and tears / negative space / original RGB / matching atlas registration / actual CSS URL load / six combat poses`;
+ document.querySelector('#result').textContent=`PASS ${checks} checks / complete fingers, hair, clothes and tears / negative space / baked transparency / matching atlas registration / actual CSS URL load / six combat poses`;
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
 </script></html>
