@@ -83,8 +83,7 @@ for($i=0;$i -lt 6;$i++) {
  $g.Restore($state);$clean.Dispose();$cel.Dispose()
 }
 $g.Dispose();$sourceImage.Dispose()
-$result.Save((Join-Path (Get-Location) $Output),[Drawing.Imaging.ImageFormat]::Png)
-$result.Dispose()
+$steady=$result
 if($IdleSource) {
  $idle=[Drawing.Bitmap]::FromFile((Join-Path (Get-Location) $IdleSource))
  $clean=[HikaruMatte]::Clean($idle)
@@ -96,3 +95,20 @@ if($IdleSource) {
  $result.Save((Join-Path (Split-Path (Join-Path (Get-Location) $Output)) 'idle-video-last-v4.png'),[Drawing.Imaging.ImageFormat]::Png)
  $result.Dispose()
 }
+
+# Keep the portrait steady across idle and both claps. Stop above the
+# fingertips and copy alpha too, so the old silhouette cannot show through.
+$idlePath=Join-Path (Split-Path (Join-Path (Get-Location) $Source)) 'idle-video-last-v4.png'
+if($IdleSource){$idlePath=Join-Path (Split-Path (Join-Path (Get-Location) $Output)) 'idle-video-last-v4.png'}
+$idle=[Drawing.Bitmap]::FromFile($idlePath)
+$g=[Drawing.Graphics]::FromImage($steady)
+$g.CompositingMode=[Drawing.Drawing2D.CompositingMode]::SourceCopy
+for($i=0;$i -lt 6;$i++) {
+ $x=($i%3)*1024;$y=[int][math]::Floor($i/3)*768
+ $height=if($i -eq 0){768}else{464}
+ $g.SetClip([Drawing.Rectangle]::new($x,$y,1024,$height))
+ $g.DrawImageUnscaled($idle,$x,$y)
+}
+$g.Dispose();$idle.Dispose()
+$steady.Save((Join-Path (Get-Location) $Output),[Drawing.Imaging.ImageFormat]::Png)
+$steady.Dispose()

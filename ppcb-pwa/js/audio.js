@@ -11,6 +11,7 @@ function loadSample(kind,file){
  .then(buffer=>{samples.set(kind,buffer)})
  .catch(error=>console.warn(kind+' audio unavailable',error));
 }
+export const roundReady=loadSample('round','round-bell.wav');
 export const clapReady=loadSample('clap','cutin_clap_1.wav');
 export const specialReady=loadSample('special','kyupin_cutin_1.wav');
 export const actionSoundsReady=Promise.all([
@@ -72,6 +73,7 @@ export function sound(kind='clap'){
   gain.gain.value=settings.volume;
   source.connect(gain);
   source.start(now,kind==='clap' ? .005 : 0); // Skip the quiet lead-in just before the attack.
+  if(kind==='round')return ()=>source.stop();
   return source.buffer.duration*1000;
  }
  const o=audio.createOscillator();

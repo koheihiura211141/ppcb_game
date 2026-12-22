@@ -1,3 +1,5 @@
+import {roundReady,sound} from './audio.js';
+
 // Timing in milliseconds; placement is controlled by --round-cutin-bottom in CSS.
 export const roundCutinTiming={enter:250,hold:1000,exit:250};
 let images,ready,active;
@@ -11,10 +13,10 @@ export function preloadRoundCutins(){
 export function resetRoundCutin(){active?.cancel();active=null;}
 export async function playRoundCutin(arena,round){
  if(active)return false;
- const playback={cancel(){playback.cancelled=true;playback.animation?.cancel();playback.image?.remove()}};
+ const playback={cancel(){playback.cancelled=true;playback.stopCue?.();playback.animation?.cancel();playback.image?.remove()}};
  active=playback;
  try{
-  await preloadRoundCutins();
+  await Promise.all([preloadRoundCutins(),roundReady]);
   if(playback.cancelled||!arena.isConnected)return false;
   const image=images[Math.min(3,Math.max(1,round))-1];
   playback.image=image;image.className='round-cutin';image.alt=`ラウンド${round}`;
@@ -28,6 +30,7 @@ export async function playRoundCutin(arena,round){
    {transform:'translateX(0) scaleY(1)',offset:(enter+hold)/total,easing:'ease-in'},
    {transform:'translateX(0) scaleY(0)',offset:1}
   ],{duration:total,fill:'forwards'});
+  playback.stopCue=sound('round');
   await playback.animation.finished;
   return !playback.cancelled&&arena.isConnected;
  }catch(error){if(!playback.cancelled)throw error;return false}

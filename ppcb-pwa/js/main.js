@@ -1,3 +1,4 @@
+import {music,battleMusic,withMusicPaused} from './music.js';
 import {abilities,kits,describe,skillName} from './abilities.js'
 import {createMatch,resetRound,status,play} from './ability-match.js'
 import {choose} from './ability-ai.js'
@@ -90,8 +91,8 @@ function arrangeBattleOverlays(){
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
 function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function title(){storyRun=null;storyRequest++;phase='title';startStartup({menuReady,onMenu:menu,titleOnly:true})}
-function menu(){storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function title(){music(null);storyRun=null;storyRequest++;phase='title';startStartup({menuReady,onMenu:menu,titleOnly:true})}
+function menu(){music('menu');storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){
  phase='story';
  show(`<section class="story-picker" aria-label="ストーリーモード">
@@ -126,6 +127,7 @@ function storyBeforeBattle(){
  playStoryScene(stage.before,()=>start(stage.opponent));
 }
 function storyAfterBattle(won){
+ music(storyRun?.index===storyData.stages.length-1&&won?null:'menu');
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
   phase='story-result';show('<section class="help"><h1>もう一度挑戦しよう</h1><button data-story="retry">再挑戦</button><button data-nav="menu">メニューへ</button></section>');
@@ -141,7 +143,7 @@ function storyAfterBattle(won){
 }
 function storyEnding(){phase='story-ending';show('<section class="help"><h1>全対戦クリア！</h1><button data-nav="menu">メニューへ</button></section>')}
 function encyclopedia(){phase='encyclopedia';show(`<section class="help"><h1>能力図鑑</h1><p>チャージをためて、相手の一手を読もう。</p><dl><dt>チャージ</dt><dd>チャージを1ためる（最大5）。攻撃を受けると失敗し、蓄積分も1減少。</dd><dt>ガード</dt><dd>通常攻撃・強攻撃を防ぐ。必殺技は1ダメージだけ軽減。</dd><dt>通常攻撃</dt><dd>消費1。チャージ中の相手に1ダメージ。</dd><dt>強攻撃</dt><dd>消費2。チャージ中に2、通常攻撃中に1ダメージ。</dd><dt>必殺技</dt><dd>チャージ4以上で全消費。その数だけダメージ。</dd></dl><div class="skill-book">${[...selectionCharacters,{name:"汎用",id:0}].map(c=>kits[c.id].length?`<details><summary>${c.name}　${kits[c.id].map(skillName).join("・")}</summary>${kits[c.id].map(describe).join("")}</details>`:"").join("")}</div><button data-nav="menu">もどる</button></section>`)}
-async function select(){storyRun=null;
+async function select(){music('menu');storyRun=null;
  const request=++selectionRequest;
  try{
   await preloadSelectionImages();
@@ -186,6 +188,7 @@ async function start(n=id){
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
   await Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]);
+  music(battleMusic(id));
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }
@@ -389,10 +392,10 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
  if(['title','menu'].includes(b.dataset.nav))sound('back');
  if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({title,menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
-$('watch-ending').onclick=()=>playEnding({sound:$('sound').checked,volume:+$('volume').value});
+$('watch-ending').onclick=()=>withMusicPaused(()=>playEnding({sound:$('sound').checked,volume:+$('volume').value}));
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
-function fatal(e){disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
+function fatal(e){music(null);disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
 prepareSprites().catch(console.error);
 preloadRoundCutins().catch(console.error);
 startStartup({menuReady,onMenu:menu});

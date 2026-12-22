@@ -1,5 +1,6 @@
 {
   "backgrounds": {
+    "living_room": "assets/story/backgrounds/living_room.png",
     "classroom_day": "assets/story/backgrounds/classroom_day.png"
   },
   "characters": {
