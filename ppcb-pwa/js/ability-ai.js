@@ -1,11 +1,12 @@
+import {rules} from './battle-engine.js'
 import {ai} from './ai-engine.js'
 import {status} from './ability-match.js'
 
 export function choose(id,s,lost,hist,rng,p){
  if(!p)return ai(id,s,lost,hist,rng)
  const [h,c,e,f]=s
- // The original policy table only covers HP 1..4.
- const base=ai(id,[Math.min(h,4),c,Math.min(e,4),f],lost,hist,rng)
+ // The original policy table only covers HP 1..4 and charge 0..5.
+ const base=ai(id,[Math.min(h,4),Math.min(c,rules.maxCharge),Math.min(e,4),Math.min(f,rules.maxCharge)],lost,hist,rng)
  const recent=hist.slice(-10)
  const rate=test=>(1+recent.filter(r=>test(r.a)).length)/(4+recent.length)
  const attack=rate(a=>a>=2),guard=rate(a=>a===1),charge=rate(a=>a===0)
@@ -30,6 +31,6 @@ export function choose(id,s,lost,hist,rng,p){
  if(p.ids.has('iron')&&f&&(p.guards%2||f>=4&&h>f-2)&&rng()<.35)return {a:1}
  if(p.ids.has('ruthless')&&c>=2&&(e===1||stubborn)&&rng()<.5)return {a:3}
  if(c&&(p.ready||bonus)&&(!f||charge>.4)&&rng()<.8)return {a:e<=1+bonus+Number(p.ready)||c===1?2:3}
- if(safe&&base.a===1&&c<5&&rng()<.75)return {a:0}
+ if(safe&&base.a===1&&c<rules.abilityMaxCharge&&rng()<.75)return {a:0}
  return base
 }

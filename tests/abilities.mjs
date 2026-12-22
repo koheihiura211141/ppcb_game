@@ -97,10 +97,16 @@ assert.deepEqual(turn(1,2,[2,1,4,1]).s,[3,2,4,0])
 assert.equal(turn('smash',0,[2,3,4,0]).y,4)
 assert.equal(turn('surprise',0,[2,0,4,1]).y,1)
 assert.throws(()=>turn('surprise',0))
+setup(0)
+assert.deepEqual(turn(0,0,[4,9,4,10]).s,[4,10,4,10])
+assert.deepEqual(turn(4,4,[4,10,4,8]).s,[4,0,2,0])
 for(let c=0;c<=5;c++)for(let f=0;f<=5;f++)for(const a of legal(c))for(const b of legal(f)){
  const state=[4,c,4,f]
  setup(0)
- assert.deepEqual(turn(a,b,state).s,resolve(state,a,b).s)
+ const expected=resolve(state,a,b).s
+ if(a===0&&c===5&&b<=1)expected[1]=6
+ if(b===0&&f===5&&a<=1)expected[3]=6
+ assert.deepEqual(turn(a,b,state).s,expected)
  for(let id=1;id<=7;id++)assert.deepEqual(choose(id,state,0,[],rngSeed(9)),ai(id,state,0,[],rngSeed(9)))
 }
 console.log('PASS abilities, mode gates, base commands and AI')
@@ -111,8 +117,8 @@ function battle(id,rng,counts,opponent){
   let {s,events}=resetRound(game,wins,loser)
   counts.events+=events.length
   for(let t=1;t<=100;t++){
-   // Replay the original opponent policy on the closest supported HP.
-   const view=[s[0],s[1],Math.min(4,s[2]),s[3]]
+   // Replay the original opponent policy on the closest supported HP and charge.
+   const view=[s[0],Math.min(5,s[1]),Math.min(4,s[2]),Math.min(5,s[3])]
    const a=ai(opponent,view,wins[1],ha,rng).a
    const b=choose(id,flip(s),wins[0],hb,rng,game[1]).a
    const r=play(game,s,[a,b],rng)
@@ -120,7 +126,7 @@ function battle(id,rng,counts,opponent){
    counts.events+=r.events.length
    record(ha,flip(s),r.actions[1]);record(hb,s,a)
    s=r.s;turns++
-   assert(s[1]>=0&&s[3]>=0&&s[1]<=5&&s[3]<=5)
+   assert(s[1]>=0&&s[3]>=0&&s[1]<=10&&s[3]<=10)
    if(end(s)!==null){loser=s[0]===0?0:1;wins[1-loser]++;break}
    if(t===100)return {winner:-1,turns}
   }

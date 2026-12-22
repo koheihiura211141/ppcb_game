@@ -112,7 +112,7 @@ export function play(match,s,commands,rng=Math.random){
  each((u,v)=>{
   const {p,skill,has,emit}=u
   const gain=(id,n)=>{
-   const after=Math.min(rules.maxCharge,Math.max(0,u.next+n))
+   const after=Math.min(rules.abilityMaxCharge,Math.max(0,u.next+n))
    if(after!==u.next)emit(id,'チャージ'+(n>0?'＋':'')+(after-u.next))
    u.next=after
   }
@@ -120,14 +120,14 @@ export function play(match,s,commands,rng=Math.random){
    if(v.skill==='steal')u.next--
    else u.next+=v.power?-rules.chargeHitPenalty:1
    if(has('miracle')&&p.turn>1&&(v.a===0||v.power)&&rng()<.5){
-    u.next=Math.max(0,Math.min(rules.maxCharge,u.next));gain('miracle',v.power?-1:1)
+    u.next=Math.max(0,Math.min(rules.abilityMaxCharge,u.next));gain('miracle',v.power?-1:1)
    }
   }
   if(u.a===2&&v.hit&&u.pay&&has('rush'))gain('rush',u.pay)
   if(u.block&&p.guards%2===0&&has('iron'))gain('iron',1)
   if(skill==='gamble'&&!v.power)u.next+=3
   if(skill==='steal')u.next+=v.a===0?1:u.hit?-1:0
-  u.next=Math.max(0,Math.min(rules.maxCharge,u.next))
+  u.next=Math.max(0,Math.min(rules.abilityMaxCharge,u.next))
   if(has('justice')&&p.deciding&&u.hp>1&&u.remaining===1)gain('justice',3)
   if(skill){
    const success=skill==='analyze'||(skill==='counter'?v.a===4:skill==='gamble'?!v.power:skill==='steal'?v.a===0:v.hit>0)

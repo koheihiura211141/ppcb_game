@@ -31,6 +31,35 @@ loadSample('menuConfirm','shot_01.wav');
 loadSample('hover','hover_02.wav');
 loadSample('back','beam_04.wav');
 
+// Latch clicks, a moving hinge and two muffled footsteps.
+function doorOpenBuffer(audio){
+ const rate=22050,buffer=audio.createBuffer(1,Math.ceil(rate*1.5),rate);
+ const data=buffer.getChannelData(0);
+ function impact(at,hz,level,decay){
+  let noise=0;
+  for(let i=0;i<rate*decay*7;i++){
+   const t=i/rate,p=2*Math.PI*hz*t;
+   noise=.65*noise+.35*(Math.random()*2-1);
+   data[Math.round(at*rate)+i]+=level*Math.exp(-t/decay)*(
+    Math.sin(p)+.4*Math.sin(2.71*p)+1.8*noise*Math.exp(-t/.015));
+  }
+ }
+ impact(0,890,.14,.019);
+ impact(.062,490,.22,.031);
+ impact(.15,142,.24,.052);
+ impact(.16,1310,.08,.028);
+ let phase=0;
+ for(let i=0;i<rate*.55;i++){
+  const u=i/(rate*.55);
+  phase+=2*Math.PI*(345-135*u+13*Math.sin(29*u))/rate;
+  data[Math.round(.18*rate)+i]+=.05*Math.sin(Math.PI*u)*
+   (.75+.25*Math.sin(110*u))*(Math.sin(phase)+.35*Math.sin(2*phase));
+ }
+ impact(.76,104,.17,.045);
+ impact(1.12,91,.2,.05);
+ return buffer;
+}
+
 export function sound(kind='clap'){
  if(!settings.sound)return;
  const audio=unlockAudio();
@@ -66,6 +95,7 @@ export function sound(kind='clap'){
   }
   return 300;
  }
+ if(kind==='doorOpen'&&!samples.has(kind))samples.set(kind,doorOpenBuffer(audio));
  if(samples.has(kind)){
   if(!samples.get(kind))return;
   const source=audio.createBufferSource();

@@ -7,7 +7,8 @@ const loops={
  battle:[0.75,62.72],
  showdown:[1.53,112.02]
 };
-export function battleMusic(id){
+export function battleMusic(id,mode){
+ if(id===7&&mode!=='ローグライトモード')return 'after-school-shenanigans';
  return [1,2,3].includes(id)?'battle':[4,5,6].includes(id)?'showdown':null;
 }
 

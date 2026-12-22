@@ -142,7 +142,7 @@ main.battle-page{max-width:1480px}
  .battle-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
  .battle-stage .arena{--versus-space:calc((100vw - 24px)*.82*82/614 + 8px);width:min(100%,calc((100dvh - 410px - var(--versus-space))*4/3 + 8px));border-width:4px}
  .battle-stage #opponent-status{position:static;inset:auto;width:100%;margin:0;pointer-events:auto}
- #opponent-status .fighter.cpu{grid-template-columns:42px minmax(0,1fr);column-gap:4px;padding:4px 8px}
+ #opponent-status .fighter.cpu{grid-template-columns:minmax(42px,max-content) minmax(0,1fr);column-gap:4px;padding:4px 8px}
  #opponent-status .round-marks{font-size:15px;letter-spacing:1px;line-height:1.2}
  #opponent-status .fighter.cpu h3{font-size:13px;line-height:1.2}
  #opponent-status .meter>span{width:25px;font-size:10px}

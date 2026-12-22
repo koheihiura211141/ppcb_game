@@ -8,7 +8,8 @@ const loops={
  showdown:[1.53,112.02],
  'sibling-clash':[21.3,117.375]
 };
-export function battleMusic(id){
+export function battleMusic(id,mode){
+ if(id===7&&mode!=='ローグライトモード')return 'after-school-shenanigans';
  return [1,2,3].includes(id)?'battle':[4,5,6].includes(id)?'showdown':null;
 }
 

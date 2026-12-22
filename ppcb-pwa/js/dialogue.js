@@ -1,6 +1,8 @@
+import {sound} from './audio.js';
+import {settings} from './settings.js';
 // Scene content and assets are deliberately independent of the renderer.
 export async function loadStory(){
- const read=async path=>{const r=await fetch(new URL('../'+path,import.meta.url));if(!r.ok)throw Error(path);return r.json()};
+ const read=async path=>{const r=await fetch(new URL('../'+path,import.meta.url),{cache:'no-cache'});if(!r.ok)throw Error(path);return r.json()};
  const [assets,story]=await Promise.all([read('data/story/assets.json'),read('data/story/scenes.json')]);
  return {assets,...story};
 }
@@ -45,7 +47,16 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
   shown=resize?Math.min(Math.max(0,revealedOffset-offset),pages[page].length):0;paint();tick();
  }
  function paint(){text.textContent=pages[page].slice(0,shown).join('');mark.hidden=shown<pages[page].length;root.dataset.typing=String(mark.hidden)}
- function tick(){clearTimeout(timer);if(disposed||shown>=pages[page].length)return;timer=setTimeout(()=>{shown++;paint();tick()},Math.max(0,options.characterMs??scene.characterMs??35))}
+ function tick(){
+  clearTimeout(timer);
+  if(disposed||finished||shown>=pages[page].length)return;
+  const base=options.characterMs??scene.characterMs??35;
+  const speed=settings.dialogueSpeed;
+  const delay=speed==='instant'?0:speed==='slow'?base*2:speed==='fast'?base/2:base;
+  if(delay<=0){shown=pages[page].length;paint();return}
+  timer=setTimeout(()=>{shown++;paint();tick()},delay);
+ }
+ window.addEventListener('panpan-settings-change',tick,{signal});
  function imagePath(slot){const character=assets.characters?.[slot.character];const key=String(slot.expression??'normal');return character?.expressions?.[/^[1-9]$/.test(key)?key.padStart(2,'0'):key]}
  function portraits(line){
   const layer=el('.dialogue-portraits');
@@ -65,10 +76,22 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
    img.style.setProperty('--portrait-scale',Math.max(.1,Math.min(2,slot.scale??defaults.scale??1)));
    img.style.setProperty('--portrait-x',(slot.x??defaults.x??0)+'%');img.style.setProperty('--portrait-y',Math.max(0,slot.y??defaults.y??0)+'%');
    img.style.transitionDuration=Math.max(0,slot.fadeMs??180)+'ms';img.style.filter=line.activeSpeaker&&line.activeSpeaker!==position?'brightness(.65)':'';
-   img.onload=()=>{if(!disposed)img.style.opacity=1};img.onerror=()=>img.remove();img.src=src;layer.append(img);
+   img.onload=()=>{
+    if(disposed||img.dataset.position!==position)return;
+    img.style.opacity=1;
+    if(slot.runRight){
+     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+     const frames=reduced?[{opacity:1},{opacity:0}]:
+      Array.from({length:9},(_,i)=>({translate:(i*7)+'cqw '+(i%2?-2:0)+'cqh'}));
+     const exit=img.animate(frames,{delay:500,duration:reduced?150:600,fill:'forwards'});
+     exit.finished.then(()=>img.remove(),()=>{});
+    }
+   };img.onerror=()=>img.remove();img.src=src;layer.append(img);
   }
  }
- function showLine(){const line=lines[index];const bg=assets.backgrounds?.[line.background??scene.background];el('.dialogue-background').style.backgroundImage=bg?'url('+JSON.stringify(bg)+')':'none';name.textContent=line.speaker||'';name.hidden=!line.speaker;portraits(line);page=shown=0;paginate()}
+ function showLine(){const line=lines[index];
+  if(line.sound)sound(line.sound);
+  const bg=assets.backgrounds?.[line.background??scene.background];el('.dialogue-background').style.backgroundImage=bg?'url('+JSON.stringify(bg)+')':'none';name.textContent=line.speaker||'';name.hidden=!line.speaker;portraits(line);page=shown=0;paginate()}
  function advance(){if(disposed||document.querySelector('dialog[open]'))return;const now=performance.now();if(now-lastInput<150)return;lastInput=now;
   clearTimeout(timer);if(shown<pages[page].length){shown=pages[page].length;paint();return}
   if(page<pages.length-1){page++;shown=0;paint();tick();return}
