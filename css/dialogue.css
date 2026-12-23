@@ -25,6 +25,8 @@ body.dialogue-screen>footer{display:none}
 .ending-movie .unmute{left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top))}
 .ending-movie .play{left:50%;top:50%;transform:translate(-50%,-50%)}
 .ending-movie [hidden]{display:none}
+.story-clear{display:flex;flex-direction:column;align-items:center;gap:16px}
+.story-clear img{width:100%;max-height:70svh;object-fit:contain}
 .dialogue-controls{display:flex;gap:8px}
 .dialogue-log{width:min(90vw,640px);padding:0;color:#283957;background:#fffaf0;border:3px solid #283957;border-radius:14px;text-align:left}
 .dialogue-log header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#f6e9ce;font-size:20px;font-weight:bold}

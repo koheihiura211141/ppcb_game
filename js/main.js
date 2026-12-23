@@ -144,7 +144,13 @@ function storyAfterBattle(won){
    mountRewards(document.querySelector('.rewards'),storyRun,stage.opponent,next)
   }else next();
 }
-function storyEnding(){phase='story-ending';show('<section class="help"><h1>全対戦クリア！</h1><button data-nav="menu">メニューへ</button></section>')}
+function storyEnding(){
+ phase='story-ending';
+ show(`<section class="story-clear">
+  <img src="assets/story/clear.png" alt="全対戦クリア！ 教室でお祝いする仲間たち">
+  <button data-nav="menu">メニューへ</button>
+ </section>`);
+}
 function encyclopedia(){
  phase='encyclopedia'
  show('<section class="book-page"><div class="book-heading"><h1>能力図鑑</h1><button data-nav="menu">もどる</button></div><div class="skill-book"></div></section>')
