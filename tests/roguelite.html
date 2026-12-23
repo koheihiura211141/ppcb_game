@@ -3,6 +3,8 @@
 // Exercise the real result and reward screens with deterministic match outcomes.
 // Skip media playback and dialogue timing inside an isolated copy of the page.
 const frame=document.createElement('iframe')
+// This flow confirms a reward with one click. Mobile first opens a preview.
+frame.width='1024'
 const out=document.querySelector('pre')
 try{
  const html=await fetch('../index.html').then(r=>r.text())

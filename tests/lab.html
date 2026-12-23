@@ -1,0 +1,40 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="result">Running</pre>
+<iframe src="../lab.html"></iframe>
+<script type="module">
+const output=document.querySelector('pre')
+const frame=document.querySelector('iframe')
+const sleep=ms=>new Promise(done=>setTimeout(done,ms))
+try{
+ if(!frame.contentDocument.getElementById('editor'))await new Promise(done=>frame.onload=done)
+ for(let i=0;i<300&&!frame.contentDocument.querySelector("#editor input");i++)await sleep(50)
+ const $=id=>frame.contentDocument.getElementById(id)
+ const check=ok=>{if(!ok)throw Error($('status').textContent+' '+$('results').textContent.slice(0,100))}
+ async function execute(){
+  $('start').click()
+  check($('start').disabled)
+  while($('start').disabled)await sleep(60)
+  check(!$('json').disabled&&$('bar').value===1)
+ }
+ $('count').value=100
+ $('compare').click()
+ $('editor').querySelector('input').value=30
+ await execute()
+ check($('detail').textContent.includes('→'))
+ $('reset').click()
+ check($('editor').querySelector('input').value==='0')
+ $('compare').click()
+ $('mode').value='grid'
+ $('mode').onchange()
+ $('enabled').click()
+ await execute()
+ check($('results').querySelectorAll('[data-index]').length===49)
+ $('results').querySelector('[data-index="48"]').click()
+ check($('detail').textContent.includes('姉'))
+ $('count').value=100000
+ $('start').click()
+ await sleep(250)
+ $('stop').click()
+ check($('status').textContent.includes('中断'))
+ output.textContent='PASS lab'
+}catch(e){output.textContent='FAIL '+e.stack}
+</script>

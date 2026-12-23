@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PANPAN BATTLE LAB</title>
+<link rel="stylesheet" href="css/lab.css">
+<header><main><small>DEVELOPER TOOLS　 /　 AI SIMULATION</small><h1>PANPAN <span>BATTLE LAB</span></h1></main></header>
+<main>
+<form id="form">
+<fieldset id="setup">
+<div class="flex">
+<label>分析モード<select id="mode"><option value="pair">個別対戦</option><option value="grid">総当たり · 49組</option></select></label>
+<label>1組あたり<select id="count"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select></label>
+<label>乱数シード<input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+<label>試合ターン上限<input id="limit" type="number" min="1" max="10000" value="300" required></label>
+<label><input id="enabled" type="checkbox" checked> 特殊能力あり</label>
+</div>
+<div id="pair" class="duo"></div>
+<p id="gridNote" hidden>全員が両サイドで対戦します。能力ありの場合は各キャラクターの標準装備を使います。</p>
+<details><summary>AI パラメータ調整</summary>
+<p>各行は使用可能な行動の相対重みです。特殊な優先行動や禁止行動は本編通りです。</p>
+<div id="editor"></div>
+<button type="button" id="reset">AI を初期値に戻す</button>
+</details>
+<label><input type="checkbox" id="compare"> 初期 AI と比較する（対戦数 × 2）</label>
+</fieldset>
+<div class="flex"><button id="start" disabled>▶　分析開始</button><button type="button" disabled id="stop">中断</button><progress value="0" max="1" id="bar"></progress><output id="status">待機中</output></div>
+</form>
+<section><div class="flex"><h2>分析結果</h2><button id="csv" disabled>↓ CSV</button><button id="json" disabled>↓ JSON</button></div>
+<div id="results"><p>条件を設定して分析を開始してください。</p></div>
+<details><summary>指標の読み方</summary>
+<p>勝率 ＝ 勝利数 ÷ 上限超過を除く試合数。平均ターンと平均ラウンドは決着試合のみ。引き分けラウンドは同じ番号で再戦し、ターンには含めます。ラウンド勝率は各番号で終了した全ラウンド（引き分け込み）が分母です。上限超過で連勝は途切れます。</p>
+<p>行動統計には上限超過までの全ターンを含めます。使用率は各側の全選択回数に対する割合。平均与ダメージは判定値の合計 ÷ 使用数。ガードは攻撃系行動に対し被ダメージゼロ、チャージは残量増加を成功とし、各使用数で割ります。能力は成功イベント数 ÷ 発動イベント数。パッシブは効果通知を成功とします。分母ゼロは「—」です。</p>
+</details></section>
+</main>
+<script type="module" src="js/lab.js"></script></html>

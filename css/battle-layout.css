@@ -142,11 +142,12 @@ main.battle-page{max-width:1480px}
  .battle-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
  .battle-stage .arena{--versus-space:calc((100vw - 24px)*.82*82/614 + 8px);width:min(100%,calc((100dvh - 410px - var(--versus-space))*4/3 + 8px));border-width:4px}
  .battle-stage #opponent-status{position:static;inset:auto;width:100%;margin:0;pointer-events:auto}
- #opponent-status .fighter.cpu{grid-template-columns:minmax(42px,max-content) minmax(0,1fr);column-gap:4px;padding:4px 8px}
+ #opponent-status .fighter.cpu{grid-template-columns:62px minmax(0,1fr);column-gap:8px;padding:5px 10px}
  #opponent-status .round-marks{font-size:15px;letter-spacing:1px;line-height:1.2}
  #opponent-status .fighter.cpu h3{font-size:13px;line-height:1.2}
- #opponent-status .meter>span{width:25px;font-size:10px}
+ #opponent-status .meter>span{width:32px;font-size:11px}
  #opponent-status .meter>small{font-size:11px}
+ #opponent-status .meter.ch i{height:11px;max-width:none}
  #opponent-status .meter.hp .heart{width:20px;height:20px}
  #opponent-status .heart-icons{gap:2px}
  .battle-stage .arena #callout{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 16px);padding:3px 6px;font-size:12px;line-height:1.3;height:auto;min-height:0;border-radius:6px}
@@ -160,16 +161,16 @@ main.battle-page{max-width:1480px}
  .battle-layout #player-status .fighter h3{grid-row:span 2;display:block;align-self:center;font-size:13px;margin:0}
  .battle-layout #player-status .round-marks{display:block;font-size:16px}
  .battle-layout #player-status .meter{margin:0;gap:4px;line-height:1.3}
- .battle-layout #player-status .meter>span{font-size:11px;width:28px}
+ .battle-layout #player-status .meter>span{font-size:11px;width:32px}
  .battle-layout #player-status .meter>small{font-size:11px}
  .battle-layout #player-status .meter.hp .heart{width:22px;height:22px}
  .battle-layout #player-status .meter.ch i{height:11px;max-width:none}
  .battle-controls .command-panel{padding:6px;border-radius:10px}
  .battle-layout .battle-controls .actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .battle-layout .battle-controls .actions button{min-height:44px;padding:4px 2px;font-size:12px;border-radius:7px}
+ .battle-layout .battle-controls .actions button{min-height:50px;padding:4px 2px;font-size:clamp(13px,3.6vw,15px);border-radius:7px}
  .battle-layout .battle-controls .actions b{display:inline-block;font-size:15px;margin:0 3px 0 0}
- .battle-layout .battle-controls .actions small{font-size:9px;margin-top:2px;white-space:nowrap}
- .battle-layout .battle-controls .actions button:last-child{grid-column:span 2;min-height:44px}
+ .battle-layout .battle-controls .actions small{font-size:12px;margin-top:2px;white-space:nowrap}
+ .battle-layout .battle-controls .actions button:last-child{grid-column:span 2;min-height:50px}
 }
 
 /* Keep battle navigation together at the right of the heading. */
@@ -183,3 +184,32 @@ main.battle-page{max-width:1480px}
 #opponent-status:has(#skill-open) h3{gap:2px;flex-wrap:wrap}
 #opponent-status .meter.hp .heart-icons:has(i:nth-child(7)) i.heart{width:clamp(13px,4vw,22px);height:clamp(13px,4vw,22px)}
 #owned-skills:empty{display:none}
+/* Commands and charge state */
+.battle-controls .actions button{
+ background:linear-gradient(#ffffff18,transparent 60%),var(--action);
+ box-shadow:inset 0 2px #ffffff42,inset 0 -3px #0002,0 2px var(--ink);
+ white-space:nowrap
+}
+.battle-controls .actions button:enabled:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #0003}
+.battle-controls .actions button:disabled{
+ opacity:1;background:#e4e5df!important;color:#485461!important;
+ border-color:#919995;box-shadow:inset 0 2px #fff8
+}
+.battle-controls .actions button small{
+ width:fit-content;margin-inline:auto;padding:1px 9px;border-radius:12px;
+ color:var(--ink);background:#fff9eb;font-weight:700;font-size:12px;line-height:1.3
+}
+.battle-controls .actions button:disabled small{color:#414c57;background:#fff9}
+.battle-controls .actions [data-action="4"]:enabled{
+ background:linear-gradient(115deg,#482577,#843a9a 55%,#482577);
+ box-shadow:inset 0 0 0 2px #ffda61,0 2px var(--ink),0 0 9px #ffb819
+}
+.battle-controls .actions [data-action="4"]:enabled :is(b,small){color:#ffe475}
+.battle-controls .actions [data-action="4"]:enabled small{background:#371956}
+.battle-layout .fighter .meter>small{font-weight:700;font-variant-numeric:tabular-nums}
+.battle-layout .meter.ch .on{background:linear-gradient(#ffe677,#ffbf17);border-color:#ad7300}
+#opponent-status .meter.special-ready>span{width:32px;font-size:10px;color:#922749;font-weight:900}
+#opponent-status .meter.special-ready .on{background:#ffab22;border-color:#c45016;box-shadow:0 0 4px #ffad26}
+@media(max-width:365px){
+ .battle-layout .battle-controls .actions b{display:none}
+}

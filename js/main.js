@@ -13,7 +13,7 @@ import {Tutorial} from './tutorial.js';
 import {mountCharacterSelect,preloadSelectionImages,selectionCharacters} from './character-select.js';
 import {mountMenu,menuReady} from './menu.js';
 
-import {resolve,legal,end,flip,rules} from './battle-engine.js';
+import {resolve,legal,end,flip,rules,cost} from './battle-engine.js';
 import {record,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
@@ -299,7 +299,7 @@ function battle(){
   <aside class="battle-controls">
    <div class="versus-divider"><img src="assets/ui/vs_retro.png" alt="VS" width="614" height="82"></div>
    <section id="player-status" aria-label="プレイヤーの状態"></section>
-   <section class="command-panel" aria-label="コマンド選択"><div class="actions">${names.map((n,a)=>`<button data-action="${a}" style="--action:${colors[a]}"><b>${icons[a]}</b>${n}<small>${['チャージ＋1','消費0','消費1','消費2','4以上 · 全消費'][a]}</small></button>`).join('')}</div></section>
+   <section class="command-panel" aria-label="コマンド選択"><div class="actions">${names.map((n,a)=>`<button data-action="${a}" style="--action:${colors[a]}"><b aria-hidden="true">${icons[a]}</b>${n}<small></small></button>`).join('')}</div></section>
   </aside>
  </div>
  ${match?'<dialog class="skill-paper" id="skill-panel"></dialog><div id="owned-skills"></div>':''}
@@ -348,11 +348,28 @@ function update(){
   const p=match[0]
   $('owned-skills').append([p.free&&'攻撃消費0 残り'+p.free+'ターン',p.locked&&'チャージ禁止',p.sealed&&'ラウンド終了まで封印中'].filter(Boolean).join('・'))
  }
+ const abilitiesActive=match&&!pendingRound
+ const enemyReady=abilitiesActive?basic(match[1],4,s[3]).ok:s[3]>=rules.specialMinimum
+ if(enemyReady){
+  const meter=$('opponent-status').querySelector('.ch')
+  meter.classList.add('special-ready')
+  meter.querySelector('span').textContent='必殺可'
+ }
  document.querySelectorAll('[data-action]').forEach(b=>{
   const a=+b.dataset.action
-  const choice=match&&!pendingRound?basic(match[0],a,s[1]):null
-  if(choice&&a>=2)b.querySelector('small').textContent=a===4?choice.minimum+'以上 · 全消費':'消費'+choice.pay
-  b.disabled=phase!=='play'||!(choice?choice.ok:legal(s[1]).includes(a))||(tutorial&&!tutorial.allowed(+b.dataset.action));b.classList.toggle('tutorial-highlight',!!tutorial&&phase==='play'&&tutorial.step.highlight?.includes(+b.dataset.action))});
+  const charge=s[1]
+  const choice=abilitiesActive?basic(match[0],a,charge):{
+   ok:legal(charge).includes(a),pay:cost(a,charge),minimum:rules.specialMinimum
+  }
+  const need=a===4?choice.minimum:choice.pay
+  let hint='消費 '+choice.pay
+  if(a===0)hint=!choice.ok?'禁止中':charge>=rules.maxCharge?'上限到達':'＋1'
+  else if(a===4)hint=(choice.ok?'発動可':'あと '+(need-charge))+'・全消費'
+  else if(!choice.ok)hint='あと '+(need-charge)
+  b.querySelector('small').textContent=hint
+  b.disabled=phase!=='play'||!choice.ok||(tutorial&&!tutorial.allowed(a))
+  b.classList.toggle('tutorial-highlight',!!tutorial&&phase==='play'&&tutorial.step.highlight?.includes(a))
+ })
  highlightTutorialChanges();
  $('history-panel').hidden=!settings.history;$('log').innerHTML=logs.slice(0,30).map(l=>`<li>${l}</li>`).join('');
 }
