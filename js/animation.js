@@ -123,4 +123,21 @@ function spriteStyle(frame){
 export function characterMarkup(name='idle',id=''){return `<div ${id?`id="${id}"`:''} class="character" role="img" aria-label="${assets.label||'赤い帽子の対戦相手の少年'}" data-character="${assets.kind||'boy'}" data-pose="${name}" data-expression="normal"><div class="sprite-base" style="${spriteStyle(assets.poses[name])}"></div>${clapLayers()}<div class="sprite-hands" hidden></div><div class="sprite-eyes" hidden></div></div>`;}
 export function renderFrame(frame,element=document.querySelector('#boy')){if(!element)return;element.dataset.lockedClap='false';element.dataset.fullClap='false';element.querySelectorAll('.sprite-clap-frame').forEach(n=>n.style.visibility='hidden');element.dataset.movingHands=String(!!frame.handsOnly&&frame.cell!==0);const base=element.querySelector('.sprite-base'),hands=element.querySelector('.sprite-hands');if(frame.handsOnly){base.style.cssText=spriteStyle(assets.poses.idle);hands.style.cssText=spriteStyle(frame);hands.hidden=frame.cell===0}else{base.style.cssText=spriteStyle(frame);hands.hidden=true}const eyes=element.querySelector(".sprite-eyes"),smile=frame.handsOnly&&assets.clap.expression;if(eyes){eyes.hidden=!smile;if(smile)eyes.style.cssText=spriteStyle(assets.clap.expression)}element.dataset.expression=smile?"smile":"normal";element.dataset.frame=`${frame.sheet}:${frame.cell}`;}
 export function pose(name,scenery=name){const el=document.querySelector('#boy');if(!el)return;renderFrame(assets.poses[name],el);el.dataset.pose=name;backgroundPose(scenery,el);}
-export async function clap(){if(settings.sound)await clapReady;await whenBattleResumed();const el=document.querySelector('#boy');if(!el)return;el.dataset.pose='clap';backgroundPose('clap',el);if(settings.speed==='none')return;for(let n=0;n<animation.repetitions;n++)for(let i=0;i<assets.clap.frames.length;i++){if(assets.clap.lockedLayers)renderLockedClap(i,el);else renderFrame(assets.clap.frames[i],el);if(i+1===animation.contactFrame)sound();await wait(animation.frameDurationMs)}}
+export async function clap(){
+ if(settings.sound)await clapReady;
+ await whenBattleResumed();
+ const el=document.querySelector('#boy');
+ if(!el)return;
+ el.dataset.pose='clap';backgroundPose('clap',el);
+ if(settings.speed==='none')return;
+ const {frames,lockedLayers,contactFrame=animation.contactFrame}=assets.clap;
+ const contact=contactFrame-1;
+ for(let n=0;n<animation.repetitions;n++){
+  for(let i=0;i<frames.length;i++){
+   if(lockedLayers)renderLockedClap(i,el);
+   else renderFrame(frames[i],el);
+   if(i===contact)sound();
+   await wait(animation.frameDurationMs);
+  }
+ }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日向ヒカルの拍手</title>
+<style>
+ body{margin:0;display:grid;min-height:100svh;place-content:center;background:#17273c;color:white;font-family:sans-serif}
+ main{width:min(92vw,680px);text-align:center}
+ canvas{width:100%;background:center / cover url(../assets/backgrounds/bg-classroom.png);border-radius:16px}
+ button{margin:16px 4px;padding:10px 20px;border:0;border-radius:20px;font-weight:bold;cursor:pointer}
+ [aria-pressed=true]{background:#ffce66}
+</style>
+<main>
+ <canvas width="1024" height="768" aria-label="日向ヒカルが2回拍手する様子"></canvas>
+ <div><button aria-pressed="true">通常</button><button aria-pressed="false">スロー</button><button aria-pressed="false">一時停止</button></div>
+</main>
+<script>
+ const ctx=document.querySelector('canvas').getContext('2d'),sheet=new Image();
+ const buttons=document.querySelectorAll('button');
+ let speed=1,elapsed=1080,last=0,frame=-1;
+ buttons.forEach((b,i)=>b.onclick=()=>{
+   speed=[1,.35,0][i];
+   buttons.forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
+ });
+ function tick(now){
+   if(last)elapsed+=(now-last)*speed;
+   last=now;
+   const i=Math.floor(elapsed/90)%20;
+   const cell=i<12?i%6:0;
+   if(cell!==frame){
+     frame=cell;
+     ctx.clearRect(0,0,1024,768);
+     ctx.drawImage(sheet,cell%3*768,Math.floor(cell/3)*576,768,576,0,0,1024,768);
+   }
+   requestAnimationFrame(tick);
+ }
+ sheet.src='../assets/characters/sporty/update-v2/clap-v5.png';
+ sheet.decode().then(()=>requestAnimationFrame(tick));
+</script>
+</html>

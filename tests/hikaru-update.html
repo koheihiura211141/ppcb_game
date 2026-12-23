@@ -11,10 +11,10 @@ try{
  assert(assets.label==='日向ヒカル','Hikaru mapping');
  assert(Object.keys(assets.poses).length===12,'12 battle poses');
  for(const [name,frame] of Object.entries(assets.poses)){
-  assert(frame.sheet===(name==='idle'?'idleVideo':'poses')&&frame.offsetY===undefined,'new pose without legacy offsets: '+name);
+  assert(frame.sheet===(name==='idle'?'clap':'poses'),'pose sheet: '+name);
   gallery.insertAdjacentHTML('beforeend',`<section><p>${name}</p>${characterMarkup(name)}</section>`);
  }
- assert(new Set(assets.clap.frames.map(f=>f.cell)).size===6,'six video cels');
+ assert(new Set(assets.clap.frames.map(f=>f.cell)).size===6&&assets.clap.contactFrame===3,'six video cels');
  for(const frame of assets.clap.frames){
   const section=document.createElement('section');section.innerHTML=`<p>clap ${frame.cell+1}</p>${characterMarkup()}`;
   gallery.append(section);renderFrame(frame,section.querySelector('.character'));

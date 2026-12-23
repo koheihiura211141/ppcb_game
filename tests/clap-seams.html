@@ -19,14 +19,14 @@ try{
     if(shown.some(n=>getComputedStyle(n).clipPath!=='none'))errors.push('hand/head cut still active');
     if(!el.querySelector('.sprite-hands').hidden)errors.push('polygon hand overlay active');
     const r=el.getBoundingClientRect();if(r.width!==bounds.width||r.height!==bounds.height)errors.push('layout changed');
-    if(speed==='normal'&&[0,2,4].includes(index)&&(!filter||filter===id)){
-     const f=document.createElement('figure'),arena=document.createElement('div');arena.className='arena';const copy=el.cloneNode(true);copy.removeAttribute('id');arena.append(copy);f.append(arena);const caption=document.createElement('figcaption');caption.textContent=`${assets.label} / ${index===0?'開く':index===2?'近づける':'合わせる'}`;f.append(caption);gallery.append(f);
+    if(speed==='normal'&&(id===2?[0,1,2]:[0,2,4]).includes(index)&&(!filter||filter===id)){
+     const f=document.createElement('figure'),arena=document.createElement('div');arena.className='arena';const copy=el.cloneNode(true);copy.removeAttribute('id');arena.append(copy);f.append(arena);const caption=document.createElement('figcaption');caption.textContent=`${assets.label} / ${index===0?'開く':index===(id===2?1:2)?'近づける':'合わせる'}`;f.append(caption);gallery.append(f);
     }
    });
    observer.observe(el,{attributes:true,attributeFilter:['data-frame']});await clap();observer.disconnect();
    assert(errors.length===0,id+'/'+speed+' '+errors.join(', '));assert(frames.length===animation.repetitions*assets.clap.frames.length,'frame count');
-   frames.forEach((frame,i)=>{const expected=assets.clap.frames[i%6];assert(frame===`${expected.sheet}:${expected.cell}`,'frame order '+id+'/'+speed+'/'+i)});
-   const contact=assets.clap.frames[animation.contactFrame-1];assert(frames.filter(f=>f===`${contact.sheet}:${contact.cell}`).length===2,'two clap contacts');
+   frames.forEach((frame,i)=>{const expected=assets.clap.frames[i%assets.clap.frames.length];assert(frame===`${expected.sheet}:${expected.cell}`,'frame order '+id+'/'+speed+'/'+i)});
+   const contact=assets.clap.frames[(assets.clap.contactFrame||animation.contactFrame)-1];assert(frames.filter(f=>f===`${contact.sheet}:${contact.cell}`).length===2,'two clap contacts');
    pose('idle');assert(getComputedStyle(base).visibility==='visible'&&el.dataset.fullClap==='false','idle cleanup');assert(!stage.querySelector('.battle-background-image'),'classroom restored');
   }
  }

@@ -393,7 +393,7 @@
                        "sporty": {
                            "label":  "日向ヒカル",
                            "kind":  "sporty",
-                           "sheets":  {"idleVideo":{"columns":1,"rows":1,"image":"assets/characters/sporty/update-v2/idle-video-last-v4.png"},
+                           "sheets":  {
                                           "poses":  {
                                                         "columns":  3,
                                                         "rows":  4,
@@ -402,12 +402,12 @@
                                           "clap":  {
                                                        "columns":  3,
                                                        "rows":  2,
-                                                       "image":  "assets/characters/sporty/update-v2/clap-clean-v4.png"
+                                                       "image":  "assets/characters/sporty/update-v2/clap-v5.png"
                                                    }
                                       },
                            "poses":  {
                                          "idle":  {
-                                                      "sheet":  "idleVideo",
+                                                      "sheet":  "clap",
                                                       "cell":  0
                                                   },
                                          "clap":  {
@@ -456,32 +456,15 @@
                                                              }
                                      },
                            "clap":  {
+                                        "contactFrame":  3,
                                         "frames":  [
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  0
-                                                       },
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  1
-                                                       },
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  2
-                                                       },
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  3
-                                                       },
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  4
-                                                       },
-                                                       {
-                                                           "sheet":  "clap",
-                                                           "cell":  5
-                                                       }
-                                                   ],
+                                            {"sheet":"clap","cell":0},
+                                            {"sheet":"clap","cell":1},
+                                            {"sheet":"clap","cell":2},
+                                            {"sheet":"clap","cell":3},
+                                            {"sheet":"clap","cell":4},
+                                            {"sheet":"clap","cell":5}
+                                        ],
                                         "lockedLayers":  true,
                                         "fullFrames":  true
                                     }

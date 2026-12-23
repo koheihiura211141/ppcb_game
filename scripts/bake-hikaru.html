@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><body><script>
+const data=Uint8Array.from(atob('VIDEO_BYTES'),x=>x.charCodeAt(0));
+const view=new DataView(data.buffer),word=i=>view.getUint32(i);
+const boxes=new TextDecoder('latin1').decode(data);
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+canvas.width=314;canvas.height=418;
+const frames=[];
+function decode(){
+ const decoder=new VideoDecoder({output:f=>{
+  ctx.drawImage(f,0,0);frames.push(ctx.getImageData(0,0,314,418));f.close();
+ },error:e=>document.body.innerText=e});
+ const avc=boxes.indexOf('avcC');
+ decoder.configure({codec:'avc1.64001f',description:data.slice(avc+4,avc-4+word(avc-4)),hardwareAcceleration:'prefer-software'});
+ const sz=boxes.indexOf('stsz'),ct=boxes.indexOf('ctts');
+ let offset=word(boxes.indexOf('stco')+12),run=0;
+ const pts=[];
+ for(let i=0;i<word(ct+8);i++)for(let j=0;j<word(ct+12+i*8);j++)pts.push(pts.length+word(ct+16+i*8)/128-2);
+ for(let i=0;i<word(sz+12);i++){
+  const size=word(sz+16+i*4);
+  decoder.decode(new EncodedVideoChunk({type:i?'delta':'key',timestamp:pts[i]*10000,data:data.subarray(offset,offset+size)}));
+  offset+=size;
+ }
+ return decoder.flush();
+}
+// The supplied 314 x 418 clip has a gray matte and a black line on the last column.
+function cutout(frame){
+ const p=frame.data,w=314,h=418,mask=new Uint8Array(w*h),queue=[];
+ function nearGray(i){
+  const [r,g,b]=[p[i*4],p[i*4+1],p[i*4+2]];
+  return Math.max(r,g,b)-Math.min(r,g,b)<27 && g>143 && g<244;
+ }
+ function add(i){
+  if(!mask[i]&&(nearGray(i)||i%w===w-1)){mask[i]=1;queue.push(i)}
+ }
+ function neighbors(i,fn){
+  if(i>=w)fn(i-w);if(i+w<w*h)fn(i+w);
+  if(i%w)fn(i-1);if(i%w<w-1)fn(i+1);
+ }
+ for(let i=0;i<w*h;i++){
+  const x=i%w,y=Math.floor(i/w);
+  // Include the enclosed gaps below the hair and between the arms and waist.
+  if(!x||!y||x===w-1||y===h-1||
+     (x===141&&y===222))add(i);
+ }
+ for(let j=0;j<queue.length;j++)neighbors(queue[j],add);
+ const clean=new ImageData(w,h),q=clean.data;
+ q.set(p);
+ for(let i=0;i<mask.length;i++){
+  const k=i*4;
+  if(mask[i]){q[k+3]=0;continue}
+  let edge=false;
+  neighbors(i,j=>{if(mask[j])edge=true});
+  if(!edge)continue;
+  // Undo the gray backdrop mixed into partially covered ink pixels.
+  const a=Math.min(1,(223-p[k+1])/202);
+  q[k+3]=255*a;
+  for(let m=0;m<3;m++)q[k+m]=(p[k+m]-223*(1-a))/Math.max(.01,a);
+ }
+ return clean;
+}
+decode().then(()=>{
+ if(frames.length!==108)throw Error('Expected two 54-frame cycles');
+ const sheet=document.createElement('canvas'),g=sheet.getContext('2d');
+ sheet.width=2304;sheet.height=1152;
+ g.imageSmoothingQuality='high';
+ // Reuse exact repeats so encoder noise cannot flicker during holds.
+ for(const [i,index] of [0,9,18,18,36,0].entries()){
+  ctx.putImageData(cutout(frames[index]),0,0);
+  const x=i%3*768,y=Math.floor(i/3)*576;
+  g.save();g.beginPath();g.rect(x,y,768,576);g.clip();
+  g.drawImage(canvas,x+147,y+5,452,602);g.restore();
+ }
+ document.body.innerHTML='<p>ready</p><pre>'+sheet.toDataURL().split(',')[1]+'</pre>';
+}).catch(e=>document.body.innerText=String(e));
+</script>
