@@ -27,6 +27,21 @@ try{
  assert.equal(result.s[1],1)
  assert.doesNotThrow(()=>choose(6,flip(result.s),0,[],rng,chris[1]))
 }
+{
+ const chris=free(6)
+ resetRound(chris,[0,0])
+ const respond=(c,f,hist,roll)=>choose(6,[4,c,4,f],0,hist,()=>roll,chris[1]).a
+ const guards=Array(3).fill({band:1,a:1})
+ const loop=[{band:0,a:0},{band:1,a:1},{band:0,a:0},{band:1,a:1}]
+ assert.equal(respond(2,1,guards,.199),0)
+ assert.equal(respond(2,1,guards,.2),1)
+ assert.equal(respond(1,4,[],.199),0)
+ assert.equal(respond(1,4,[],.2),1)
+ assert.equal(respond(4,3,loop,.199),4)
+ assert.equal(respond(4,3,loop,.2),0)
+ chris[1].locked=1
+ assert.notEqual(respond(1,4,loop.concat(guards),.199),0)
+}
 let m
 function setup(id,loss=0){
  m=free(id)

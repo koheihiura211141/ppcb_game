@@ -3,6 +3,8 @@ import {rules} from './battle-engine.js'
 import {ai} from './ai-engine.js'
 import {status} from './ability-match.js'
 
+const chrisResponseRate=.2
+
 // Only roguelite supplies the hero. Decisions use public state before commands are revealed.
 export function choose(id,s,lost,hist,rng,p,hero){
  if(!p)return ai(id,s,lost,hist,rng)
@@ -46,6 +48,20 @@ export function choose(id,s,lost,hist,rng,p,hero){
        ready('reckless')||hero.free||equipped('master')&&f>=2)&&!shield&&rng()<.75)return {a:1}
    if(c>=2&&(equipped('iron')||equipped('siege'))&&canCharge&&rng()<.6)return {a:c>=4?4:0}
   }
+ }
+ if(id===6){
+  const canFinish=c>=rules.specialMinimum
+  // record() groups Chris's charge into bands 0, 1–3 and 4+.
+  const empty=recent.filter(r=>r.band===0)
+  const mid=recent.filter(r=>r.band===1)
+  const loop=empty.length>=2&&mid.length>=2&&empty.every(r=>r.a===0)&&mid.every(r=>r.a===1)
+  const frequentGuard=recent.slice(-5).filter(r=>r.a===1).length>=3
+  // Each matching condition gets an independent roll until one succeeds.
+  if((canFinish||!p.locked)&&(
+   (loop&&rng()<chrisResponseRate)||
+   (f>=rules.specialMinimum&&rng()<chrisResponseRate)||
+   (frequentGuard&&!canFinish&&rng()<chrisResponseRate)
+  ))return {a:canFinish?4:0}
  }
  const activeThreat=hero&&id===6&&[...hero.ids].some(ready)
  const chances={
