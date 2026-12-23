@@ -447,10 +447,21 @@ async function act(cmd){
  if(tutorial.step.ability==='rush')tutorial.feedback.unshift({target:'#player-status .ch',label:'チャージを維持',before:old[1],after:s[1]});
  if(tutorial.index===2&&r.x===0)tutorial.feedback.unshift({target:'#player-status .hp',label:'ガード成功！ あなたのHPは減らない',before:old[0],after:s[0]});
  }if(tutorial&&!tutorial.step.practice){tutorial.complete({old,state:s,action:a,enemy:b,result:r});phase='tutorial-after';update();tutorialMessage(tutorial.step.after,tutorial.canAdvance);return}if(v!==null){const result=award(score,v);score=result.score;lastDraw=v===0;phase=result.finished?'match':'round';resultScreen(v,result.finished)}else{turn++;await beginTurn()}}
+const storyWinPortraits={
+ 1:['jinta','09'],2:['hikaru','13'],3:['shigeo','13'],4:['tsukiko','09'],
+ 5:['takeshi','13'],6:['chris','09'],7:['sister','15']
+};
+function resultCharacter(v,finished){
+ if(v===1 && (finished ? storyRun : id===6)){
+  const [character,expression]=finished?storyWinPortraits[id]:['chris','07'];
+  return `<div class="character" data-character="${character}"><img class="result-portrait" src="assets/story/portraits/${character}/${expression}.png" alt="${selectionCharacters[id-1].name}"></div>`;
+ }
+ return characterMarkup(v===1?'defeat':v===-1?'victory':'idle');
+}
 function resultScreen(v,finished){if(tutorial){
  if(finished){tutorial.complete({outcome:v,finished});phase='tutorial-after';update();tutorialMessage(v===1?'正良ジンタに勝利！ 2本先取で対戦の勝利です。':'実践バトル終了。下のボタンから実践を再挑戦できます。',true);return}
  phase='tutorial-round';update();tutorialMessage(v===0?'引き分け。同じラウンドをやり直します。':'ラウンド終了。現在 '+score[0]+' 対 '+score[1]+'。次はHP4・チャージ0からです。',true);return;
- }if(finished&&storyRun){phase='story-result';show(`<section class="help"><h1>対戦${v===1?'勝利！':'敗北'}</h1><p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${characterMarkup(v===1?"defeat":v===-1?"victory":"idle")}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:match?'<p>次のラウンドへ！</p>':'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></section>`)}
+ }if(finished&&storyRun){phase='story-result';show(`<section class="help result-screen"><h1>対戦${v===1?'勝利！':'敗北'}</h1>${v===1?resultCharacter(v,finished):''}<p>${score[0]} − ${score[1]}</p><button data-story="result">次へ</button></section>`);document.querySelector('[data-story="result"]').onclick=()=>{if(phase!=='story-result')return;phase='story-transition';storyAfterBattle(v===1)};return}const label=v===0?'引き分け':v===1?'勝利！':'敗北';show(`<section class="result-screen"><p class="eyebrow">${finished?'MATCH RESULT':`ROUND ${round} RESULT`}</p><h1>${finished?'対戦':'ラウンド'}${label}</h1>${resultCharacter(v,finished)}<p class="score">${score[0]} − ${score[1]}</p><p>あなた ／ 相手</p>${finished?`<p>合計 ${total}ターン ／ 与えたダメージ ${dealt} ／ 受けたダメージ ${taken}</p>`:match?'<p>次のラウンドへ！</p>':'<p>次もHP4・チャージ0から、もう一本。</p>'}<div class="menu">${finished?'<button class="primary" data-next="rematch">同じAIと再戦</button><button data-nav="select">AIを選び直す</button>':'<button class="primary" data-next="round">'+(v===0?'同じラウンドを再戦':'次のラウンドへ →')+'</button>'}<button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></section>`)}
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isRulebookOpen())return;
  if(phase==='loading'||phase==='animating'||phase==='clapping'||phase==='round-cutin')return;
  if(b.hasAttribute('data-confirm-menu')){
