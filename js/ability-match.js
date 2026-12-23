@@ -17,7 +17,7 @@ export function resetRound(match,score,loser){
   const max=wall+Number(p.ids.has('health'))
   const charge=p.ids.has('pride')&&loser===i?1:0
   Object.assign(p,{max,deciding:score[1-i]===rules.roundsToWin-1,guards:0,blocked:0,
-   uses:{},sealed:0,locked:0,free:0,blood:0,wounded:false,dealt:false,heavy:false,ready:false,used:new Set(),turn:1})
+   uses:{},sealed:false,locked:0,free:0,blood:0,wounded:false,dealt:false,heavy:false,ready:false,used:new Set(),turn:1})
   if(p.ids.has('health'))events.push(abilityEvent(i,'health','最大HP＋1'))
   if(p.deciding&&p.ids.has('last'))events.push(abilityEvent(i,'last','消費−1・回数＋1'))
   if(wall===7)events.push(abilityEvent(i,'wall','HP7'))
@@ -91,6 +91,10 @@ export function play(match,s,commands,rng=Math.random){
  const hits=damage(l.a,r.a,l.power,r.power)
  each((u,v,i)=>{
   u.hit=hits[i]
+  if(v.skill==='seal'&&u.a===0){
+   u.p.sealed=true
+   u.hit=1
+  }
   u.block=u.a===1&&v.power>0&&v.skill!=='pierce'
   if(u.skill==='counter'&&v.a===4)u.hit=0
   if(v.skill==='counter'&&u.a===4)u.hit=3
@@ -120,6 +124,7 @@ export function play(match,s,commands,rng=Math.random){
  each((u,v)=>{
   const {p,has,emit}=u
   u.hooks?.prevent?.(u,v)
+  u.retaliated=u.skill==='retaliate'&&u.block&&!u.hit
   if(u.hit&&has('denial')&&!p.used.has('denial')){
    emit('denial',u.hit+'ダメージ無効');u.hit=0;p.used.add('denial')
   }
@@ -160,12 +165,18 @@ export function play(match,s,commands,rng=Math.random){
   if(clash&&has('clash'))gain('clash',1)
   if(u.a===0){
    if(v.skill==='steal')u.next--
-   else if(v.skill!=='halt')u.next+=v.power?-rules.chargeHitPenalty:1
+   else if(v.skill!=='halt'){
+    if(v.power)u.next-=rules.chargeHitPenalty
+    else if(u.next<rules.maxCharge)u.next++
+   }
    if(has('miracle')&&p.turn>1&&(v.a===0||v.power)&&rng()<.5){
     u.next=Math.max(0,Math.min(rules.abilityMaxCharge,u.next));gain('miracle',v.power?-1:1)
    }
   }
-  if(u.a===2&&v.hit&&u.pay&&has('rush'))gain('rush',u.pay)
+  if(u.a===2&&v.hit&&u.pay&&has('rush')&&(p.uses.rush||0)<abilities.rush.roundLimit){
+   p.uses.rush=(p.uses.rush||0)+1
+   gain('rush',u.pay)
+  }
   if(u.block&&p.guards%2===0&&has('iron'))gain('iron',1)
   if(skill==='gamble'&&!v.power)u.next+=3
   if(skill==='steal')u.next+=v.a===0?1:u.hit?-1:0
@@ -182,7 +193,8 @@ export function play(match,s,commands,rng=Math.random){
     aid:[!u.hit,'HP＋'+(u.healed||0)],feint:[v.a===1,v.a===1?'相手チャージ−1':''],
     roll:[!!v.power,u.reduced+'軽減'],halt:[v.a===0,v.a===0?'チャージ阻止・次ターン禁止':''],
     convert:[!v.power,'HP−1'],disarm:[u.disarmed,u.disarmed?'攻撃無効・相手チャージ−2':''],
-    equal:[v.a===0,''],retaliate:[true,'ガード・次の3ターン攻撃消費0'],seal:[true,'次の3ターン封印']
+    equal:[v.a===0,''],retaliate:[u.retaliated,u.retaliated?'次の3ターン攻撃消費0':''],
+    seal:[v.a===0,v.a===0?v.hit+'ダメージ・ラウンド終了まで封印':'']
    }
    const success=skill==='analyze'||(skill==='counter'?v.a===4:skill==='gamble'?!v.power:skill==='steal'?v.a===0:v.hit>0)
    const info=skill==='steal'?(success?'相手のチャージ失敗・−1':u.hit?'被弾 −1':''):
@@ -192,8 +204,7 @@ export function play(match,s,commands,rng=Math.random){
    const [done,result]=details[skill]??[success,(skill==='reckless'?'HP−1・':'')+info]
    emit(skill,(done?'成功 ':'失敗 ')+result+'（CHG '+u.c+'→'+u.next+'）')
   }
-  p.free=skill==='retaliate'?3:Math.max(0,p.free-1)
-  p.sealed=v.skill==='seal'?3:Math.max(0,p.sealed-1)
+  p.free=u.retaliated?3:Math.max(0,p.free-1)
   p.locked=Number(v.skill==='halt'&&u.a===0)
   p.turn++;p.cool=Math.max(0,p.cool-1)
  })

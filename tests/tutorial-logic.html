@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><script type="module">
 import {Tutorial} from '../js/tutorial.js';
 import {resolve,legal} from '../js/battle-engine.js';
+import {createMatch,resetRound,play} from '../js/ability-match.js';
 try{
  const t=new Tutorial();
  for(let i=0;i<9;i++){
@@ -10,9 +11,17 @@ try{
   if(!t.complete({old:step.initial,state:result.s,action,enemy:step.enemy,result}))throw Error('Clear failed '+i);
   if(!t.advance())throw Error('Transition failed '+i);
  }
+ for(const ability of ['smash','rush']){
+  const {initial,enemy}=t.step,action=ability==='smash'?'smash':2;
+  if(t.step.ability!==ability||!t.allowed(action)||t.allowed(0))throw Error('Invalid lesson '+ability);
+  const match=createMatch('free',0,true,[ability]);
+  resetRound(match,[0,0]);
+  const result=play(match,initial,[action,enemy]);
+  if(result.s[1]!== (ability==='rush'?1:0)||!t.complete({result})||!t.advance())throw Error('Effect failed '+ability);
+ }
  if(!t.step.practice||![0,1,2,3,4].every(a=>t.allowed(a)))throw Error('Practice restrictions');
  if(t.complete({finished:true,outcome:-1}))throw Error('Loss cleared');
  if(!t.complete({finished:true,outcome:1}))throw Error('Win not cleared');
- document.querySelector('#result').textContent='PASS 9 lessons use official resolver / practice commands / win and loss transitions';
+ document.querySelector('#result').textContent='PASS 11 lessons use official resolver / practice commands / win and loss transitions';
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
 </script>

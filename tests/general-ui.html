@@ -9,8 +9,31 @@ const check=(value,label)=>{if(!value)throw Error(label)}
 const delay=ms=>new Promise(r=>setTimeout(r,ms))
 try{
  const root=document.querySelector('section'),find=s=>root.querySelector(s)
- mountBook(root)
+ const disposeBook=mountBook(root)
+ const mobile=root.classList.contains('book-mobile')
+ if(mobile)check(find('article').hidden,'initial detail hidden')
  check(root.querySelectorAll('.book-list button').length===41,'book')
+ const family=find('[aria-label="系統"]')
+ check(family.options.length===9,'eight families')
+ check(Object.values(abilities).every(d=>d.families.length&&d.families.every(f=>Array.from(family.options).some(o=>o.value===f))),'all classified')
+ for(const option of Array.from(family.options).slice(1)){
+  family.value=option.value
+  root.onchange()
+  const expected=Object.values(abilities).filter(d=>d.families.includes(family.value))
+  check(expected.length&&root.querySelectorAll('.book-list button').length===expected.length,'family count')
+  if(mobile){
+   check(find('article').hidden,'filter closes detail')
+   find('.book-list button').click()
+  }
+  check(find('article').textContent.includes(family.value),'family detail')
+  if(mobile){
+   find('article p').click()
+   check(find('article').hidden&&!find('[aria-pressed="true"]'),'tap closes detail')
+  }
+  for(const d of expected)check(find('button[value="'+d.id+'"]').textContent.includes(family.value),'family list')
+ }
+ family.value=''
+ root.onchange()
  const second=root.querySelectorAll('.book-list button')[1]
  second.click()
  check(root.querySelector('article h2').textContent===abilities[second.value].name,'book selection')
@@ -19,6 +42,7 @@ try{
   type.value=t;group.value=g;root.onchange()
   check(root.querySelectorAll('.book-list button').length===Object.values(abilities).filter(d=>d.type===t&&(d.rarity??0)===g).length,'filter')
  }
+ disposeBook()
  root.onchange=null
  for(const key of ['roll','health','skip']){
   let n=0

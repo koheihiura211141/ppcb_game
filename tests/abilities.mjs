@@ -7,6 +7,26 @@ const {choose}=await import('../js/ability-ai.js')
 const {kits,abilities}=await import('../js/abilities.js')
 assert.equal(Object.keys(abilities).length,41)
 const free=id=>createMatch('free',id,true)
+// A cached pre-ability rule file must still produce a usable second turn.
+const fetchCurrent=globalThis.fetch
+globalThis.fetch=async url=>{
+ const data=await fetchCurrent(url).then(r=>r.json())
+ delete data.abilityMaxCharge
+ return {json:async()=>data}
+}
+try{
+ const {rules}=await import('../js/battle-engine.js?legacy-rules')
+ assert.equal(rules.abilityMaxCharge,10)
+}finally{globalThis.fetch=fetchCurrent}
+{
+ const chris=free(6)
+ const initial=resetRound(chris,[0,0]).s
+ const rng=rngSeed(6)
+ const first=choose(6,flip(initial),0,[],rng,chris[1])
+ const result=play(chris,initial,[0,first.a],rng)
+ assert.equal(result.s[1],1)
+ assert.doesNotThrow(()=>choose(6,flip(result.s),0,[],rng,chris[1]))
+}
 let m
 function setup(id,loss=0){
  m=free(id)
@@ -98,14 +118,18 @@ assert.equal(turn('smash',0,[2,3,4,0]).y,4)
 assert.equal(turn('surprise',0,[2,0,4,1]).y,1)
 assert.throws(()=>turn('surprise',0))
 setup(0)
-assert.deepEqual(turn(0,0,[4,9,4,10]).s,[4,10,4,10])
+assert.deepEqual(turn(0,0,[4,9,4,10]).s,[4,9,4,10])
+assert.deepEqual(turn(0,2,[4,7,4,1]).s,[3,6,4,0])
+setup(4)
+assert.deepEqual(turn(0,0,[4,5,4,5]).s,[4,5,4,5])
+assert.deepEqual(turn(0,0,[4,5,4,5]).s,[4,5,4,6])
+assert.deepEqual(turn(0,0,[4,5,4,10]).s,[4,5,4,10])
+setup(0)
 assert.deepEqual(turn(4,4,[4,10,4,8]).s,[4,0,2,0])
 for(let c=0;c<=5;c++)for(let f=0;f<=5;f++)for(const a of legal(c))for(const b of legal(f)){
  const state=[4,c,4,f]
  setup(0)
  const expected=resolve(state,a,b).s
- if(a===0&&c===5&&b<=1)expected[1]=6
- if(b===0&&f===5&&a<=1)expected[3]=6
  assert.deepEqual(turn(a,b,state).s,expected)
  for(let id=1;id<=7;id++)assert.deepEqual(choose(id,state,0,[],rngSeed(9)),ai(id,state,0,[],rngSeed(9)))
 }

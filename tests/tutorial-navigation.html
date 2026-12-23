@@ -1,0 +1,47 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><iframe width="375" height="812" src="../index.html"></iframe><script type="module">
+import {reachMenu} from './startup-helper.js';
+const frame=document.querySelector('iframe'),result=document.querySelector('#result');
+try{
+ await reachMenu(frame);
+ const doc=frame.contentDocument,get=s=>doc.querySelector(s);
+ const wait=async phase=>{
+  for(let i=0;i<500;i++){
+   if(get('#app').dataset.phase===phase)return;
+   await new Promise(resolve=>setTimeout(resolve,30));
+  }
+  throw Error(phase+' timeout '+get('#app').innerText.slice(0,250));
+ };
+ const jump=step=>{
+  const select=get('.tutorial-panel select');
+  select.value=step-1;
+  select.dispatchEvent(new Event('change'));
+ };
+ const next=()=>get('[data-tutorial=next]').click();
+ get('[data-menu=tutorial]').click();
+ await wait('tutorial-before');
+ jump(10);
+ for(const selector of ['[data-active=smash]','[data-action="2"]']){
+  next();
+  await wait('play');
+  get(selector+'.tutorial-highlight').click();
+  await wait('tutorial-after');
+  if(get('[data-tutorial=next]').disabled)throw Error('Ability failed '+selector);
+  next();
+ }
+ if(get('#owned-skills')||get('.tutorial-panel strong').textContent!=='STEP 12　正良ジンタとの実践')throw Error('Practice');
+ jump(4);
+ next();
+ await wait('play');
+ get('[data-action="0"]').click();
+ await wait('tutorial-after');
+ const hp=get('#player-status .hp'),ch=get('#player-status .ch');
+ for(const meter of [hp,ch]){
+  const note=meter.nextElementSibling;
+  const a=meter.getBoundingClientRect(),b=note.getBoundingClientRect();
+  if(!note.matches('.tutorial-change-note')||b.top<a.bottom+22||Math.abs(a.left+a.right-b.left-b.right)>2)throw Error('Note position '+note.outerHTML);
+ }
+ if(hp.nextElementSibling.getBoundingClientRect().bottom>ch.getBoundingClientRect().top)throw Error('Overlap');
+ result.textContent='PASS tutorial navigation and mobile feedback';
+}catch(e){result.textContent='FAIL '+e.stack}
+document.title=result.textContent;</script>
+

@@ -3,7 +3,7 @@ export const abilities={
  surprise:{name:'予想外の一撃',cost:0,effect:'1ラウンドに1回使える。通常攻撃を行う。相手のチャージが0の場合は使えない。'},
  pride:{name:'負けず嫌い',effect:'1ラウンド取られた場合、次のラウンドでチャージが1たまった状態で始まる。'},
  pierce:{name:'水滴石を穿つ',cost:1,effect:'通常攻撃が2回ガードされるたびに1回使える。通常攻撃を行う。この攻撃はガードされない。相手がガードを選択していた場合、相手のチャージを−1する。'},
- rush:{name:'攻めるが勝ち',effect:'通常攻撃でダメージを与えた際、チャージが減らない。'},
+ rush:{roundLimit:3,name:'攻めるが勝ち',effect:'通常攻撃でダメージを与えた際、チャージが減らない。'},
  counter:{name:'びくびくカウンター',cost:2,effect:'能力を発動したターンに相手が必殺技を打ってきた際、必殺技を打ち消し3ダメージを与える。'},
  iron:{name:'鉄壁',effect:'ガードが2回成功するたびに、チャージが＋1される。'},
  trench:{name:'塹壕戦',effect:'相手の必殺技をガードした際、軽減されるダメージは2となる。'},
@@ -42,11 +42,11 @@ const general=[
  [2,'economy','省エネ戦法',null,'各ラウンド最初の強攻撃の消費が1になる。',1],
  [2,'clash','相殺上手',null,'攻撃が相殺されたときチャージ＋1。'],
  [3,'reverse','一発逆転',2,'相手よりHPが低いとき、HP差＋1（最大4）の強攻撃。',0,1],
- [3,'equal','強制平等',0,'相手のチャージが成功した後、自分も同じチャージ量になる。',1],
- [3,'retaliate','大反撃',3,'ガードし、次の3ターン通常攻撃と強攻撃の消費が0になる。',1],
- [3,'seal','封印',2,'次の3ターン、相手のアクティブ使用とパッシブの新規発動を封じる。発動済みの効果は継続。',1],
+ [3,'equal','強制平等',0,'相手がチャージを選んだときだけ発動。自分のチャージ量が相手のチャージ後の量と同じになる。',1],
+ [3,'retaliate','大反撃',0,'ガードで相手の攻撃を完全に防いだときだけ、次の3ターン通常攻撃と強攻撃の消費が0になる。',1],
+ [3,'seal','封印',2,'相手がチャージを選んだときだけ成功。相手に1ダメージを与え、ラウンド終了まで相手のアクティブとパッシブの新規発動を封じる。発動済みの効果は継続。',1],
  [3,'quick','速攻必殺',null,'チャージ3から通常と同じ計算で必殺技を使える。'],
- [3,'vampire','吸血鬼',null,'ラウンド内の累計与ダメージ3ごとにHPを1回復（最大HPまで）。'],
+ [3,'vampire','吸血鬼',null,'ラウンド内の累計与ダメージ2ごとにHPを1回復（最大HPまで）。'],
  [3,'master','強攻撃の達人',null,'強攻撃のダメージ＋1。'],
  [3,'last','最後の切り札',null,'負けると敗北が確定するラウンドでアクティブの消費−1、ラウンドごとの使用上限＋1。']
 ]
@@ -66,8 +66,8 @@ const hooks={
  }},
  vampire:{recover:(u,v)=>{
   u.p.blood+=v.hit
-  const amount=u.remaining?Math.min(u.p.max-u.remaining,Math.floor(u.p.blood/3)):0
-  u.p.blood%=3
+  const amount=u.remaining?Math.min(u.p.max-u.remaining,Math.floor(u.p.blood/2)):0
+  u.p.blood%=2
   if(amount){u.remaining+=amount;u.emit('vampire','HP＋'+amount)}
  }},
  overkill:{bonus:(u,v)=>u.a===4&&!v.block?2:0},
@@ -76,10 +76,21 @@ const hooks={
  mercy:{bonus:(u,v)=>Number(!v.block&&v.hp<=v.p.max/2)}
 }
 
+const families={
+ 攻撃系:['surprise','pierce','smash','ruthless','siege','mercy','overkill','first','reckless','desperate','reverse','master'],
+ 防御系:['counter','trench','grit','denial','wall','roll','disarm','health','retaliate'],
+ チャージ系:['pride','rush','iron','gamble','justice','miracle','steal','roll','save','halt','convert','economy','clash','equal','retaliate','quick','last'],
+ 回復系:['siege','aid','vampire'],
+ 妨害系:['pierce','steal','feint','halt','disarm','seal'],
+ 反撃系:['counter'],
+ 逆転系:['pride','justice','grit','wall','desperate','reverse','last'],
+ 戦術系:['analyze','quick','last']
+}
 const owners=['','正良ジンタ','日向ヒカル','藤本シゲオ','瀬村ツキコ','柴山タケシ','白原クリス','姉']
 for(const [id,d] of Object.entries(abilities)){
  const owner=kits.findIndex(ids=>ids.includes(id))
  Object.assign(d,{id,hooks:hooks[id]??{},cost:d.cost??null,owner:owner<0?null:owner,rarity:d.rarity??null,
+  families:Object.keys(families).filter(name=>families[name].includes(id)),
   type:d.cost==null?'passive':'active',category:owner<0?'汎用能力':'固有能力',
   action:({surprise:2,pierce:2,smash:3,reckless:3,reverse:3,retaliate:1})[id]??-1,
   roundLimit:d.roundLimit??Number(['surprise','smash','grit','denial'].includes(id)),

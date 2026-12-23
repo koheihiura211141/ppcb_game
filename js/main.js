@@ -46,14 +46,15 @@ function abilityPanel(){
   [...p.ids].map(key=>{
    const active=status(p,key,s[2*i+1],s[3-2*i],s[2*i],s[2-2*i])
    const state=active?.label??({
-    vampire:'累計 '+p.blood+'/3',iron:'ガード成功 '+p.guards+'回',siege:'ガード成功 '+p.guards+'回'+(p.ready?'・強化中':''),
+    rush:'残り'+(abilities.rush.roundLimit-(p.uses.rush||0))+'回',
+    vampire:'累計 '+p.blood+'/2',iron:'ガード成功 '+p.guards+'回',siege:'ガード成功 '+p.guards+'回'+(p.ready?'・強化中':''),
     denial:p.used.has(key)?'使用済み':'残り1回',grit:p.used.has(key)?'使用済み':'残り1回',
     miracle:p.turn===1?'初手は無効':'発動確率50％',
     pride:opening.some(event=>event.side===i&&event.id==='pride')?'発動済み':'未発動',
     justice:p.deciding?'敗北で決着':'決着前',wall:'最大HP '+p.max,
     mercy:s[2-2*i]<=match[1-i].max/2?'強化中':'未発動'
    })[key]??''
-   return '<b>'+(i?'相手':'あなた')+'　'+(p.sealed?'封印 残り'+p.sealed+'ターン ':'')+state+'</b>'+describe(key)
+   return '<b>'+(i?'相手':'あなた')+'　'+(p.sealed?'ラウンド終了まで封印中 ':'')+state+'</b>'+describe(key)
   }).join('')).join('')
  dialog.showModal()
 }
@@ -103,7 +104,7 @@ function story(){
   <button data-nav="roguelite" aria-label="ローグライト" aria-describedby="roguelite-description"></button>
   <div class="story-note">
    <div id="normal-description"><b>ノーマル：</b>勝ち進んでストーリーを楽しもう！</div>
-   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！</div>
+   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※コンティニューなし、激ムズ</span></div>
   </div>
   <button data-nav="menu" aria-label="戻る"></button>
  </section>`);
@@ -147,7 +148,7 @@ function storyEnding(){phase='story-ending';show('<section class="help"><h1>全�
 function encyclopedia(){
  phase='encyclopedia'
  show('<section class="book-page"><div class="book-heading"><h1>能力図鑑</h1><button data-nav="menu">もどる</button></div><div class="skill-book"></div></section>')
- mountBook(document.querySelector('.skill-book'))
+ disposeMenu=mountBook(document.querySelector('.skill-book'))
 }
 async function select(){music('menu');storyRun=null;
  const request=++selectionRequest;
@@ -162,7 +163,10 @@ async function select(){music('menu');storyRun=null;
  }catch(error){if(request===selectionRequest)fatal(error);}
 }
 function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5、特殊能力アリは10）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu" data-confirm-menu>メニューに戻る</button></section>`)}
-function prepare(){hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:choose(id,flip(s),score[0],hist,Math.random,match?.[1])}
+function prepare(){
+ const hero=storyRun?.mode==='ローグライトモード'?match?.[0]:null
+ hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:choose(id,flip(s),score[0],hist,Math.random,match?.[1],hero)
+}
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
  await prepareSprites();await whenBattleResumed();await clap();await whenBattleResumed();
@@ -220,7 +224,7 @@ function tutorialMessage(text,next=false){
  const nextButton=panel.querySelector('[data-tutorial="next"]');
  nextButton.disabled=!next;
  nextButton.textContent=phase==='tutorial-before'?'始める':'次へ';
- panel.querySelector('strong').textContent='STEP '+(tutorial.index+1)+' / '+tutorial.steps.length+' · '+tutorial.step.title;
+ panel.querySelector('strong').textContent='STEP '+(tutorial.index+1)+'　'+tutorial.step.title;
 }
 function mountTutorial(){
  if(!tutorial)return;
@@ -232,10 +236,18 @@ function mountTutorial(){
  utilities.append($('settings-open'),soundToggle);
  navigation.before(utilities);
  navigation.insertAdjacentHTML('beforeend','<button data-tutorial="restart">最初から</button><button data-tutorial="exit">途中終了</button>');
- navigation.querySelector('[data-tutorial="exit"]').textContent=tutorial.index===9?'終了する':'途中終了';
+ navigation.querySelector('[data-tutorial="exit"]').textContent=tutorial.step.practice?'終了する':'途中終了';
  const panel=document.createElement('section');panel.id='tutorial-panel';panel.className='tutorial-panel';
  panel.innerHTML='<div><strong></strong><p aria-live="polite"></p><nav><button data-tutorial="previous">前へ</button><button data-tutorial="next">次へ</button></nav></div>';
 
+ const jump=document.createElement('select');
+ jump.setAttribute('aria-label','チュートリアルの項目に移動');
+ jump.add(new Option('目次',''));
+ tutorial.steps.forEach((step,i)=>jump.add(new Option((i+1)+'．'+step.title,String(i))));
+ jump.onchange=()=>{
+  if(jump.value!==''&&!jump.disabled)showTutorialStep(Number(jump.value));
+ };
+ panel.querySelector('nav').prepend(jump);
  document.querySelector('.battle-layout').before(panel);arrangeTutorialPanel();
 }
 function highlightTutorialChanges(){
@@ -246,8 +258,8 @@ function highlightTutorialChanges(){
  const value=meter.querySelector('small');
  if(value)value.textContent=change.before+' → '+change.after;
  const note=document.createElement('p');note.className='tutorial-change-note';
- note.textContent='👈 ここを見よう：'+change.label+' '+change.before+' → '+change.after;
- meter.closest('.fighter').append(note);
+ note.textContent=change.label+' '+change.before+' → '+change.after;
+ meter.after(note);
  }
  if(tutorial.index===8){
  $('hud').classList.add('tutorial-meter-focus');
@@ -257,17 +269,25 @@ function highlightTutorialChanges(){
 function tutorialPrevious(){
  // Results go back to this lesson's introduction; introductions go to the preceding lesson.
  if(phase==='tutorial-before'&&tutorial.index>0)tutorial.index--;
+ showTutorialStep(tutorial.index);
+}
+function showTutorialStep(index){
+ tutorial.index=index;
  tutorial.canAdvance=false;
- s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];
- phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);
+ tutorial.feedback=[];
+ score=[0,0];round=turn=1;hist=[];logs=[];
+ const {ability,initial,before}=tutorial.step;
+ match=ability?createMatch('free',0,true,[ability]):null;
+ initializeRound();
+ s=initial.slice();
+ phase='tutorial-before';battle();tutorialMessage(before,true);
 }
 async function tutorialNext(){
  if(phase==='tutorial-complete'){sound('back');menu();return}
  if(phase==='tutorial-before'){await beginTurn();tutorialMessage(tutorial.step.before);return}
  if(phase!=='tutorial-after'||!tutorial.canAdvance)return;
  if(!tutorial.advance()){phase='tutorial-complete';update();tutorialMessage('チュートリアル完了！ 次へでメニューに戻ります。',true);return}
- s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];
- phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);
+ showTutorialStep(tutorial.index);
 }
 function battle(){
  show(`<div class="section-heading"><h2>${stages[id]}</h2><aside id="hud" class="round-panel" aria-label="ラウンドとターン"></aside><div class="battle-navigation"><button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></div>
@@ -307,15 +327,15 @@ function update(){
  $('app').dataset.phase=phase;if(!$('hud'))return;
  if(tutorial){
  const locked=['loading','animating','clapping'].includes(phase);
+ $('tutorial-panel').querySelector('select').disabled=locked;
  document.querySelectorAll('[data-tutorial="previous"],[data-tutorial="restart"],[data-tutorial="exit"]').forEach(b=>b.disabled=locked||(b.dataset.tutorial==='previous'&&phase==='tutorial-before'&&tutorial.index===0));
  if(locked&&$('tutorial-panel'))$('tutorial-panel').querySelector('[data-tutorial="next"]').disabled=true;
  }
  $('hud').classList.remove('tutorial-meter-focus');
  const phaseLabel=tutorial?'':`<small>${phase==='play'?'コマンド選択':phase==='clapping'?'拍手中':'結果表示'}</small>`;
  $('hud').innerHTML=`<strong>ROUND ${round}</strong><hr><strong>TURN ${turn}</strong>${phaseLabel}`;
- const chargeMax=match?rules.abilityMaxCharge:rules.maxCharge
- $('opponent-status').innerHTML=fighter(match?'<button id="skill-open">能力詳細</button>':'相手',s[2],s[3],score[1],true,pendingRound?4:match?.[1].max,chargeMax);
- $('player-status').innerHTML=fighter('あなた',s[0],s[1],score[0],false,pendingRound?4:match?.[0].max,chargeMax);
+ $('opponent-status').innerHTML=fighter(match?'<button id="skill-open">能力詳細</button>':'相手',s[2],s[3],score[1],true,pendingRound?4:match?.[1].max,Math.max(rules.maxCharge,s[3]));
+ $('player-status').innerHTML=fighter('あなた',s[0],s[1],score[0],false,pendingRound?4:match?.[0].max,Math.max(rules.maxCharge,s[1]));
  if(pendingRound&&match)$('skill-open').disabled=true
  if(match&&!pendingRound){
   $('skill-open').onclick=abilityPanel
@@ -324,8 +344,9 @@ function update(){
    const st=status(match[0],key,s[1],s[3],s[0],s[2])
    return st?`<button data-active="${key}" ${phase==='play'&&st.ok?'':'disabled'}>${abilities[key].name}　消費${st.pay}${isFinite(st.left)?'・残'+st.left+'回':''}${st.cooldown?'・待ち'+st.cooldown:''}</button>`:skillName(key)
   }).join(' ')
+  if(tutorial&&phase==='play')$('owned-skills').querySelector('[data-active]')?.classList.add('tutorial-highlight');
   const p=match[0]
-  $('owned-skills').append([p.free&&'攻撃消費0 残り'+p.free+'ターン',p.locked&&'チャージ禁止',p.sealed&&'封印 残り'+p.sealed+'ターン'].filter(Boolean).join('・'))
+  $('owned-skills').append([p.free&&'攻撃消費0 残り'+p.free+'ターン',p.locked&&'チャージ禁止',p.sealed&&'ラウンド終了まで封印中'].filter(Boolean).join('・'))
  }
  document.querySelectorAll('[data-action]').forEach(b=>{
   const a=+b.dataset.action
@@ -350,7 +371,8 @@ async function revealAction(a,b,result){
 }
 async function act(cmd){
  if(isRulebookOpen()||phase!=='play')return
- if(typeof cmd==='string'?!match||!status(match[0],cmd,s[1],s[3],s[0],s[2])?.ok:!(match?basic(match[0],cmd,s[1]).ok:legal(s[1]).includes(cmd))||(tutorial&&!tutorial.allowed(cmd)))return
+ if(tutorial&&!tutorial.allowed(cmd))return
+ if(typeof cmd==='string'?!match||!status(match[0],cmd,s[1],s[3],s[0],s[2])?.ok:!(match?basic(match[0],cmd,s[1]).ok:legal(s[1]).includes(cmd)))return
  phase='animating';update()
  const old=s.slice(),commands=[cmd,hidden.a]
  const arena=$('effect').parentElement
@@ -379,6 +401,7 @@ async function act(cmd){
  const damage=r.x||r.y
  if(damage)sound(damage===1?'damage-small':'damage-large')
  record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;
+ if(storyRun?.mode==='ローグライトモード'&&id===3&&a===4&&end(s)===1)match[1].lostToSpecial=true
  shakeDamage($('effect').parentElement,Math.max(r.x,r.y));
  if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y&&(!match||r.clash);if(clash)playClash($('effect'));await wait(animation.damageMs);await whenBattleResumed();const results=r.events?.length?skillResults(r.events):''
  const extras=[]
@@ -404,6 +427,7 @@ async function act(cmd){
  {target:'#opponent-status .hp',label:'相手のHP',before:old[2],after:s[2]},
  {target:'#opponent-status .ch',label:'相手のチャージ',before:old[3],after:s[3]}
  ].filter(change=>change.before!==change.after);
+ if(tutorial.step.ability==='rush')tutorial.feedback.unshift({target:'#player-status .ch',label:'チャージを維持',before:old[1],after:s[1]});
  if(tutorial.index===2&&r.x===0)tutorial.feedback.unshift({target:'#player-status .hp',label:'ガード成功！ あなたのHPは減らない',before:old[0],after:s[0]});
  }if(tutorial&&!tutorial.step.practice){tutorial.complete({old,state:s,action:a,enemy:b,result:r});phase='tutorial-after';update();tutorialMessage(tutorial.step.after,tutorial.canAdvance);return}if(v!==null){const result=award(score,v);score=result.score;lastDraw=v===0;phase=result.finished?'match':'round';resultScreen(v,result.finished)}else{turn++;await beginTurn()}}
 function resultScreen(v,finished){if(tutorial){
@@ -430,7 +454,7 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}
  if(b.dataset.tutorial==='next'){
  if(phase==='tutorial-round'){if(!lastDraw)round++;s=[4,0,4,0];turn=1;phase='clapping';battle();beginTurn().catch(fatal);tutorialMessage('自由にコマンドを選んで、2本先取を目指そう。');return}
- if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){s=tutorial.step.initial.slice();score=[0,0];round=turn=1;hist=[];logs=[];phase='tutorial-before';battle();update();tutorialMessage(tutorial.step.before,true);return}
+ if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){showTutorialStep(tutorial.index);return}
  tutorialNext().catch(fatal);return}return}
 
  if(b.dataset.nav==='menu')sound('back');
@@ -438,7 +462,7 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 $('watch-ending').onclick=()=>withMusicPaused(()=>playEnding({sound:$('sound').checked,volume:+$('volume').value}));
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
-function fatal(e){music(null);disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+'。HTTPサーバーから開いてください。';console.error(e)}
+function fatal(e){music(null);disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+(location.protocol==='file:'&&e instanceof TypeError?'。HTTPサーバーから開いてください。':'');console.error(e)}
 prepareSprites().catch(console.error);
 preloadRoundCutins().catch(console.error);
 startStartup({menuReady,onMenu:menu});

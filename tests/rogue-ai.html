@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><pre id="result"></pre>
+<script type="module">
+const out=document.querySelector('#result')
+import {choose} from '../js/ability-ai.js'
+import {rngSeed} from '../js/ai-engine.js'
+import {createMatch,resetRound} from '../js/ability-match.js'
+try{
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+ function rate(id,action,{c=2,f=2,history=[],skills=[],used={},special=false,free=false,lost=1}={}){
+  const game=createMatch(free?'free':'ローグライトモード',id,true,skills)
+  const [hero,p]=game
+  p.lostToSpecial=special
+  resetRound(game,[lost,0])
+  hero.uses=used
+  p.turn+=history.length
+  const hist=history.map(a=>({a,c:f,band:1}))
+  const rng=rngSeed(123)
+  let count=0
+  for(let i=0;i<5000;i++){
+   const move=choose(id,[4,c,4,f],lost,hist,rng,p,free?null:hero).a
+   if(move===action)count++
+  }
+  return count/5000
+ }
+ const guards={history:[1,0,1,2]}
+ check(Math.abs(rate(2,0,guards)-.4)<.025,'Hikaru')
+ check(rate(3,2,{special:true})>.65&&rate(3,2,{special:true,f:1})===rate(3,2,{f:1}),'Shigeo')
+ check(Math.abs(rate(4,3)-.1)<.02&&Math.abs(rate(4,3,{free:true,f:0})-.2)<.025,'Tsukiko heavy')
+ check(rate(4,2,{history:[0,0]})>.75&&rate(4,2,{history:[0,1]})===0,'Tsukiko')
+ check(rate(5,0,guards)>rate(5,0)&&rate(5,4,{...guards,c:4})>rate(5,4,{c:4}),'Takeshi')
+ check(rate(6,'analyze',{skills:['roll']})>.8&&rate(6,'analyze',{skills:['roll'],used:{roll:1}})<.15,'Chris')
+ check(rate(7,2,{skills:['denial']})>rate(7,2),'Sister')
+ out.textContent='PASS rogue AI'
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

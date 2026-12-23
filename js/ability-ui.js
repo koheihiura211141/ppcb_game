@@ -10,22 +10,90 @@ const slots=(owned,editable=false)=>labels.map((label,i)=>{
 }).join('')
 const card=id=>`<button class="ability-card" data-pick="${id}">${describe(id)}</button>`
 
+const familyIcons={攻撃系:'⚔️',防御系:'🛡️',チャージ系:'⚡',回復系:'❤️',妨害系:'💀',反撃系:'🔄',逆転系:'🔥',戦術系:'👁️'}
+const familyTags=d=>d.families.map(name=>
+ `<span class="book-family"><span aria-hidden="true">${familyIcons[name]}</span>${name}</span>`
+).join(' ')
+
+// Back hair, face outline and fringe in the same order as the character kits.
+const portraits=[
+ null,
+ // ジンタ
+ ['#423334','M8 23 2 26 6 19 2 19 9 13Q30 3 34 22Q39 32 27 32L9 29Z',
+  'M8 24Q5 14 17 10Q30 8 29 24L25 16 20 13 18 21 15 14 11 20 12 14Z',
+  '<path fill="#ef5945" d="M8 15C8 -2 33 -3 32 21Q24 8 8 15Z"/><path fill="#493437" d="M16 10Q19 4 24 10Z"/>'],
+ // ヒカル
+ ['#733f42','M7 30 3 30 5 25 1 26 4 18 2 17Q4 10 10 9L6 7Q14 3 19 7L17 2Q24 3 24 8Q34 8 33 21L35 20 32 26 34 27 27 31 26 34 18 31 11 34 12 30Z',
+  'M7 24Q2 9 17 8Q33 6 29 24L24 17 22 12 18 22 14 14 13 20 10 16Z'],
+ // シゲオ
+ ['#54392f','M7 14H32L29 25H10Z','M8 21 7 16 1 16 9 12 2 11 26 3 34 11 31 23 29 14 20 15 22 13 13 16 15 14 9 16Z'],
+ // ツキコ
+ ['#ffcd57','M10 10C0 5 -1 22 5 24Q10 27 4 30Q13 31 9 22Q5 17 12 15H24Q31 17 27 22Q23 31 32 30Q26 27 31 24C37 22 36 5 26 10Z',
+  'M8 24Q3 6 18 6Q33 6 28 24L24 17 20 12 22 19 15 13 16 18 12 13Z',
+  '<path fill="#7650ba" d="M9 12 7 3Q12 3 14 7ZM27 12 29 3Q24 3 22 7Z"/>'],
+ // タケシ
+ ['#493234','M5 25 2 21 5 18 1 15 6 14 3 9 9 10 8 5 14 7 16 2 19 6 25 2 24 7 31 5 29 10 34 10 32 15 35 17 31 21 32 25Z',
+  'M7 23 5 15 14 9 26 9 31 16 29 22 26 14 23 16 20 12 21 16 14 12 15 15 11 14Z'],
+ // クリス
+ ['#d6afdf','M10 11H29Q29 23 35 34L24 31 18 33 11 31 2 34Q9 23 10 11Z',
+  'M7 26 5 18 2 21 7 12 1 14 10 8 4 7Q31 -6 31 15L29 27 25 18 21 12 22 23 14 12 15 19 11 14Z'],
+ // 姉
+ ['#65343f','M9 9H27C36 24 32 25 35 33L25 31 18 34 11 31 1 33C4 25 0 24 9 9Z',
+  'M9 33Q0 6 18 6Q36 6 27 33L25 17 23 12 22 19 19 13 18 20 15 12 14 18 12 15Z',
+  '<path fill="#ae3746" d="M10 13 2 10 5 2 18 6 31 2 34 10 26 13 18 7Z"/>']
+]
+function ownerIcon(id){
+ const [color,back,front,accessory='']=portraits[abilities[id].owner]
+ const {source}=abilityInfo(id)
+ return `<svg class="book-owner" viewBox="-2 -2 40 40" role="img" aria-label="${source}">
+  <title>${source}</title>
+  <defs>
+   <radialGradient id="hair-${id}" cx="38%" cy="28%" r="72%">
+    <stop stop-color="white" stop-opacity=".34"/><stop offset=".54" stop-color="white" stop-opacity="0"/>
+    <stop offset="1" stop-color="#351728" stop-opacity=".38"/>
+   </radialGradient>
+   <radialGradient id="face-${id}" cx="45%" cy="42%" r="57%">
+    <stop stop-color="#fff1d9"/><stop offset=".66" stop-color="#ffe0bf"/><stop offset="1" stop-color="#e7a082"/>
+   </radialGradient>
+  </defs>
+  <ellipse cx="18" cy="33" rx="13" ry="2.5" fill="#80523e" opacity=".22"/>
+  <g transform="translate(0 2) scale(1 .93)" stroke="#502c37" stroke-opacity=".68" stroke-width="1.2" stroke-linejoin="round" fill="${color}">
+   <path d="${back}"/><path d="${back}" fill="url(#hair-${id})" stroke="none"/>
+   <path fill="url(#face-${id})" d="M6 20C1 18 2 27 7 27C9 36 27 36 29 27C34 27 35 18 30 20Q29 8 18 8T6 20Z"/>
+   <path d="${front}"/>${accessory}
+   <path d="${front}" fill="url(#hair-${id})" stroke="none"/>
+  </g></svg>`
+}
+
 export function mountBook(root){
  root.innerHTML=`<div class="book-filters"><select aria-label="分類"><option value="">すべての分類</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>
- <select aria-label="種類"><option value="">すべての種類</option><option value="active">アクティブ</option><option value="passive">パッシブ</option></select><output></output></div>
+ <select aria-label="種類"><option value="">すべての種類</option><option value="active">アクティブ</option><option value="passive">パッシブ</option></select>
+ <select aria-label="系統"><option value="">すべての系統</option>${Object.entries(familyIcons).map(([name,icon])=>`<option value="${name}">${icon} ${name}</option>`).join('')}</select><output></output></div>
  <div class="book-list"></div><article aria-live="polite"></article>`
- const [category,type]=root.querySelectorAll('select')
+ const [category,type,family]=root.querySelectorAll('select')
  const list=root.querySelector('.book-list'),detail=root.querySelector('article')
+ const mobile=matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)')
+ function closeDetail(){
+  list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false')
+  detail.hidden=true
+  detail.replaceChildren()
+ }
+ detail.onclick=()=>{if(mobile.matches)closeDetail()}
  const badge=d=>`<span class="book-tag ${d.type}">${d.type==='active'?'アクティブ':'パッシブ'}</span>`
  function select(button){
   list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false')
   button.setAttribute('aria-pressed','true')
   const id=button.value,d=abilities[id],{source,limit}=abilityInfo(id)
   detail.innerHTML=`${badge(d)} ${d.category} ・ ${source}
-   <h2>${d.name}</h2><h3>条件・効果</h3><p>${d.effect}</p>
+   <h2>${d.name}</h2>${familyTags(d)}<h3>条件・効果</h3><p>${d.effect}</p>
    <dl><dt>消費チャージ</dt><dd>${d.cost??'なし'}</dd>
    <dt>回数制限</dt><dd>${limit}</dd>
    ${d.cooldown?`<dt>クールタイム</dt><dd>${d.cooldown}ターンに1回</dd>`:''}</dl>`
+  detail.hidden=false
+  if(mobile.matches){
+   detail.insertAdjacentHTML('afterbegin','<button class="book-close">閉じる ×</button>')
+   button.scrollIntoView({block:'nearest'})
+  }
   detail.scrollTop=0
  }
  list.onclick=e=>{
@@ -33,19 +101,35 @@ export function mountBook(root){
   if(button)select(button)
  }
  root.onchange=()=>{
-  const matches=ids.filter(id=>(!category.value||group(id)===+category.value)&&(!type.value||abilities[id].type===type.value))
+  const matches=ids.filter(id=>
+   (!category.value||group(id)===+category.value)&&
+   (!type.value||abilities[id].type===type.value)&&
+   (!family.value||abilities[id].families.includes(family.value)))
   root.querySelector('output').textContent=matches.length+'件'
   list.innerHTML=matches.map(id=>{
    const d=abilities[id]
    return `<button value="${id}" data-rank="${group(id)}" aria-pressed="false">
-    ${badge(d)} <strong>${d.name}</strong> <small>${d.owner?'固有':abilityInfo(id).source}</small>
+    ${badge(d)} <strong>${d.name}</strong> ${d.owner?ownerIcon(id):`<small>${abilityInfo(id).source}</small>`}
+    <br>${familyTags(d)}
     <span class="book-effect">${d.effect}</span></button>`
   }).join('')
   list.scrollTop=0
-  if(matches.length)select(list.firstElementChild)
-  else detail.textContent='該当する能力がありません。絞り込みを変更してください。'
+  if(mobile.matches){
+   closeDetail()
+   if(!matches.length)list.textContent='該当する能力がありません。絞り込みを変更してください。'
+  }else if(matches.length)select(list.firstElementChild)
+  else{
+   detail.hidden=false
+   detail.textContent='該当する能力がありません。絞り込みを変更してください。'
+  }
  }
- root.onchange()
+ function layout(){
+  root.classList.toggle('book-mobile',mobile.matches)
+  root.onchange()
+ }
+ layout()
+ mobile.addEventListener('change',layout)
+ return ()=>mobile.removeEventListener('change',layout)
 }
 
 export function mountLoadout(root,dialog,owned){

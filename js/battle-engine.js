@@ -1,4 +1,6 @@
 export const rules=await fetch(new URL('../data/battle-rules.json',import.meta.url)).then(r=>r.json());
+// Older cached rule files predate the separate charge limit for ability battles.
+rules.abilityMaxCharge ??= 10;
 export const legal=c=>[0,1,...(c>=rules.attackCost?[2]:[]),...(c>=rules.heavyCost?[3]:[]),...(c>=rules.specialMinimum?[4]:[])];
 export const cost=(a,c)=>a===4?c:a===3?rules.heavyCost:a===2?rules.attackCost:0;
 export function resolve(s,a,b){let [h,c,e,f]=s;if(![h,e].every(x=>Number.isInteger(x)&&x>0&&x<=rules.initialHP)||![c,f].every(x=>Number.isInteger(x)&&x>=0&&x<=rules.maxCharge)||!legal(c).includes(a)||!legal(f).includes(b))throw Error('illegal state or action');const p=cost(a,c),q=cost(b,f),[x,y]=damage(a,b,p,q);return {s:[Math.max(0,h-x),a===0?Math.max(0,Math.min(rules.maxCharge,c+(x?-rules.chargeHitPenalty:1))):c-p,Math.max(0,e-y),b===0?Math.max(0,Math.min(rules.maxCharge,f+(y?-rules.chargeHitPenalty:1))):f-q],x,y};}
