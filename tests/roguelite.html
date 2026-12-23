@@ -32,7 +32,7 @@ try{
       if(i===7)break
       check(document.querySelectorAll('.ability-card').length===4,'choices')
       if(i===1){q('.ability-card').click();q('.rewards .primary').click()}
-      else q('[data-skip]').click()
+      else {q('[data-skip]').click();q('.rewards dialog .primary').click()}
      }
      check(phase==='story-ending'&&scenes.at(-1)===storyData.ending,'ending')
      await storyMode('ローグライトモード')

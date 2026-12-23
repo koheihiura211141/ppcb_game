@@ -1,6 +1,6 @@
 import {configure,mountLoadout} from './ability-ui.js'
 import {kits,describe} from './abilities.js';
-import {sound} from './audio.js';
+import {sound,bindSelectionSounds} from './audio.js';
 
 export const selectionCharacters = [
  ['正良ジンタ','01_jinta.png','まだまだ初心者。\n行動が読めないから一番戦いにくいかも！？'],
@@ -27,6 +27,7 @@ export function mountCharacterSelect(root,{onStart,onBack,owned=[null,null,null]
  const screen=root.firstElementChild,detail=screen.querySelector('.selection-detail'),cards=[...screen.querySelectorAll('[data-character]')];
  const frame=document.createElement('div');frame.className='selection-frame';root.append(frame);frame.append(screen);
  const controller=new AbortController(),timers=new Set();let enabled=false,selected=null,locked=false;
+ bindSelectionSounds(screen,controller.signal);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);}
  const options=screen.querySelector('.selection-options')

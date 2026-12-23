@@ -141,6 +141,13 @@ body.selection-screen #app{max-width:none;min-height:100svh;height:100svh;margin
 .reward-list button.highlight:before{content:'▶';position:absolute;left:5%;top:50%;transform:translateY(-50%);font-size:.8em}
 .reward-info{text-align:left;padding:12px 16px;margin-bottom:16px;min-height:7em;border-left-width:8px}
 .reward-info div{color:#172b43;margin-top:5px}
+.reward-actions [data-decide]{display:none}
+@media(max-width:600px),(max-height:500px) and (pointer:coarse){
+ .reward-actions{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:8px;background:#fff9eb;padding:6px 0 max(8px,env(safe-area-inset-bottom))}
+ .reward-actions button{min-height:44px;padding:6px 8px;font-size:14px}
+ .reward-actions [data-decide]:not([hidden]){display:block;flex:0 0 28%;background:var(--yellow);font-size:18px}
+ .reward-info{scroll-margin-bottom:72px}
+}
 @media(max-width:600px),(max-height:500px){
  .reward-list{gap:8px;margin:10px 0}
  .reward-list button{padding:6px 16px;min-height:44px}

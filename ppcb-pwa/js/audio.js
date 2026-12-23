@@ -3,6 +3,17 @@ let ctx;
 export function unlockAudio(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});return ctx;}catch{}}
 
 const samples=new Map();
+export function bindSelectionSounds(screen,signal){
+ screen.addEventListener('pointerover',event=>{
+  if(event.pointerType==='touch')return;
+  const button=event.target.closest('button:enabled');
+  if(button&&!button.contains(event.relatedTarget))sound('hover');
+ },{signal});
+ screen.addEventListener('focusin',event=>{
+  if(event.target.matches('button:enabled:focus-visible'))sound('hover');
+ },{signal});
+}
+
 function loadSample(kind,file){
  samples.set(kind,null);
  return fetch(new URL('../assets/audio/'+file,import.meta.url))

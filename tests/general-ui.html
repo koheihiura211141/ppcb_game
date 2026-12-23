@@ -48,7 +48,18 @@ try{
   let n=0
   const run={index:0,owned:['aid','wall','save'],choices:['roll','health','surprise','pride']}
   mountRewards(root,run,1,()=>n++)
-  if(key==='skip')find('[data-skip]').click()
+  check(find('[data-decide]').hidden,'no decision before selection')
+  if(key==='skip'){
+   if(mobile)find('[data-pick=roll]').click()
+   find('[data-skip]').click()
+   check(!n&&find('dialog').open,'confirm skip')
+   find('[data-cancel]').click()
+   check(!n&&!find('dialog').open&&run.choices.length===4,'cancel skip')
+   if(mobile)check(find('[data-pick=roll]').classList.contains('highlight'),'keep selection')
+   find('[data-skip]').click()
+   find('.primary').click()
+   check(run.owned.join()==='aid,wall,save','skip keeps abilities')
+  }
   else{
    const pick=find('[data-pick='+key+']')
    if(mobile){
@@ -59,7 +70,12 @@ try{
      check(!find('dialog').open&&find('.reward-info').innerHTML===describe(choice.dataset.pick,true),'preview only')
     }
    }
-   pick.click();find('[data-cancel]').click()
+   if(mobile){
+    check(!find('[data-decide]').hidden,'show decision')
+    find('[data-decide]').click()
+    check(find('dialog').open&&find('dialog').textContent.includes(abilities[key].name),'confirm selected ability')
+   }else pick.click()
+   find('[data-cancel]').click()
    check(!n&&run.owned.join()==='aid,wall,save','cancel')
    pick.click()
    if(key==='health'){

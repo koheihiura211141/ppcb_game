@@ -17,7 +17,7 @@ import {record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
 import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
-import {sound,unlockAudio,battleCue,actionSoundsReady} from './audio.js';
+import {sound,unlockAudio,battleCue,actionSoundsReady,bindSelectionSounds} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
 let match,opening=[],pendingRound,freeSkills=false
@@ -104,6 +104,7 @@ function story(){
   </div>
   <button data-nav="menu" aria-label="戻る"></button>
  </section>`);
+ bindSelectionSounds($('app').querySelector('.story-picker'));
 }
 let disposeDialogue,storyRun=null,storyData,storyRequest=0;
 async function playStoryScene(sceneId,next){

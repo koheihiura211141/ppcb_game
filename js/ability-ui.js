@@ -196,8 +196,12 @@ export function mountRewards(root,run,enemy,next){
  <div class="skill-slots">${slots(owned)}</div>
  <div class="reward-list">${choices.map(id=>`<button class="ability-card" data-pick="${id}" data-type="${abilities[id].type}">${abilities[id].name}</button>`).join('')}</div>
  <div class="reward-info" aria-live="polite"></div>
- <button data-skip>能力を獲得せずに進む</button><dialog class="skill-paper"></dialog>`
+ <div class="reward-actions">
+  <button data-skip>能力を獲得せずに進む</button>
+  <button data-decide hidden>決定</button>
+ </div><dialog class="skill-paper"></dialog>`
  const dialog=root.querySelector('dialog')
+ const decide=root.querySelector('[data-decide]')
  const info=root.querySelector('.reward-info')
  const buttons=root.querySelectorAll('.reward-list button')
  const mobile=matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)')
@@ -212,12 +216,13 @@ export function mountRewards(root,run,enemy,next){
   button.onpointerenter=button.onfocus=()=>{
    if(!mobile.matches){
     tapped=null
+    decide.hidden=true
     preview(button)
    }
   }
  }
  if(!buttons.length)info.hidden=true
- else if(mobile.matches)info.textContent='能力をタップすると説明が表示されます。同じ能力をもう一度タップすると確認画面が開きます。'
+ else if(mobile.matches)info.textContent='能力をタップすると説明が表示されます。「決定」か、同じ能力をもう一度タップすると確認画面が開きます。'
  else preview(buttons[0])
  function finish(index,id){
   if(done||run.choices!==choices)return
@@ -230,12 +235,20 @@ export function mountRewards(root,run,enemy,next){
  root.onclick=e=>{
   const b=e.target.closest('button')
   if(!b||done)return
-  if(b.hasAttribute('data-skip'))return finish()
-  const id=b.dataset.pick
+  if(b.hasAttribute('data-skip')){
+   dialog.innerHTML='<h2>能力を獲得せずに進みますか？</h2><button data-cancel autofocus>やめる</button> <button class="primary">獲得せずに進む</button>'
+   dialog.querySelector('[data-cancel]').onclick=()=>dialog.close()
+   dialog.querySelector('.primary').onclick=()=>finish()
+   dialog.showModal()
+   return
+  }
+  const pick=b===decide?tapped:b
+  const id=pick?.dataset.pick
   if(!choices.includes(id))return
-  preview(b)
-  if(mobile.matches&&tapped!==b){
-   tapped=b
+  preview(pick)
+  if(mobile.matches&&tapped!==pick){
+   tapped=pick
+   decide.hidden=false
    info.scrollIntoView({block:'nearest'})
    return
   }
