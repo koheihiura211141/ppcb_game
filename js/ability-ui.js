@@ -200,6 +200,8 @@ export function mountRewards(root,run,enemy,next){
  const dialog=root.querySelector('dialog')
  const info=root.querySelector('.reward-info')
  const buttons=root.querySelectorAll('.reward-list button')
+ const mobile=matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)')
+ let tapped=null
  function preview(button){
   if(button.classList.contains('highlight'))return
   for(const item of buttons)item.classList.toggle('highlight',item===button)
@@ -207,10 +209,16 @@ export function mountRewards(root,run,enemy,next){
   info.innerHTML=describe(button.dataset.pick,true)
  }
  for(const button of buttons){
-  button.onpointerenter=button.onfocus=()=>preview(button)
+  button.onpointerenter=button.onfocus=()=>{
+   if(!mobile.matches){
+    tapped=null
+    preview(button)
+   }
+  }
  }
- if(buttons.length)preview(buttons[0])
- else info.hidden=true
+ if(!buttons.length)info.hidden=true
+ else if(mobile.matches)info.textContent='能力をタップすると説明が表示されます。同じ能力をもう一度タップすると確認画面が開きます。'
+ else preview(buttons[0])
  function finish(index,id){
   if(done||run.choices!==choices)return
   done=true
@@ -226,6 +234,11 @@ export function mountRewards(root,run,enemy,next){
   const id=b.dataset.pick
   if(!choices.includes(id))return
   preview(b)
+  if(mobile.matches&&tapped!==b){
+   tapped=b
+   info.scrollIntoView({block:'nearest'})
+   return
+  }
   const indices=abilities[id].type==='active'?[0]:[1,2]
   let index=indices.find(i=>!owned[i])
   const swap=index===undefined

@@ -3,7 +3,7 @@
 <script type="module">
 import {confirmMenuReturn,reachMenu} from './startup-helper.js'
 import {mountBook,mountRewards} from '../js/ability-ui.js'
-import {abilities} from '../js/abilities.js'
+import {abilities,describe} from '../js/abilities.js'
 const out=document.querySelector('pre'),frame=document.querySelector('iframe')
 const check=(value,label)=>{if(!value)throw Error(label)}
 const delay=ms=>new Promise(r=>setTimeout(r,ms))
@@ -51,6 +51,14 @@ try{
   if(key==='skip')find('[data-skip]').click()
   else{
    const pick=find('[data-pick='+key+']')
+   if(mobile){
+    for(const choice of new Set([find('[data-pick=roll]'),pick])){
+     choice.dispatchEvent(new Event('pointerenter'))
+     choice.focus()
+     choice.click()
+     check(!find('dialog').open&&find('.reward-info').innerHTML===describe(choice.dataset.pick,true),'preview only')
+    }
+   }
    pick.click();find('[data-cancel]').click()
    check(!n&&run.owned.join()==='aid,wall,save','cancel')
    pick.click()

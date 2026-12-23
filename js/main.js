@@ -10,11 +10,11 @@ import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.j
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {battleDelay,whenBattleResumed} from './battle-pause.js';
 import {Tutorial} from './tutorial.js';
-import {mountCharacterSelect,preloadSelectionImages} from './character-select.js';
+import {mountCharacterSelect,preloadSelectionImages,selectionCharacters} from './character-select.js';
 import {mountMenu,menuReady} from './menu.js';
 
 import {resolve,legal,end,flip,rules} from './battle-engine.js';
-import {record,stages,names} from './ai-engine.js';
+import {record,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
 import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
@@ -290,7 +290,7 @@ async function tutorialNext(){
  showTutorialStep(tutorial.index);
 }
 function battle(){
- show(`<div class="section-heading"><h2>${stages[id]}</h2><aside id="hud" class="round-panel" aria-label="ラウンドとターン"></aside><div class="battle-navigation"><button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></div>
+ show(`<div class="section-heading"><h2>${selectionCharacters[id-1].name}</h2><aside id="hud" class="round-panel" aria-label="ラウンドとターン"></aside><div class="battle-navigation"><button data-nav="menu" data-confirm-menu>メニューに戻る</button></div></div>
  <div class="battle-layout">
   <section class="battle-stage" aria-label="バトル表示">
    <div class="arena">${characterMarkup('idle','boy')}<div class="effect" id="effect"></div><div id="opponent-status" class="opponent-status" aria-label="相手の状態"></div></div>
@@ -299,7 +299,7 @@ function battle(){
   <aside class="battle-controls">
    <div class="versus-divider"><img src="assets/ui/vs_retro.png" alt="VS" width="614" height="82"></div>
    <section id="player-status" aria-label="プレイヤーの状態"></section>
-   <section class="command-panel" aria-label="コマンド選択"><div class="actions">${names.map((n,a)=>`<button data-action="${a}" style="--action:${colors[a]}"><b>${icons[a]}</b>${n}<small>${['消費0 · チャージ＋1','消費0','消費1','消費2','4以上 · 全消費'][a]}</small></button>`).join('')}</div></section>
+   <section class="command-panel" aria-label="コマンド選択"><div class="actions">${names.map((n,a)=>`<button data-action="${a}" style="--action:${colors[a]}"><b>${icons[a]}</b>${n}<small>${['チャージ＋1','消費0','消費1','消費2','4以上 · 全消費'][a]}</small></button>`).join('')}</div></section>
   </aside>
  </div>
  ${match?'<dialog class="skill-paper" id="skill-panel"></dialog><div id="owned-skills"></div>':''}

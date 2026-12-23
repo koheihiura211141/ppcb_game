@@ -3,7 +3,7 @@ import {kits,describe} from './abilities.js';
 import {sound} from './audio.js';
 
 export const selectionCharacters = [
- ['正良ジンタ','01_jinta.png','まだまだ初心者。\nいろいろなわざを使って戦うぞ！'],
+ ['正良ジンタ','01_jinta.png','まだまだ初心者。\n行動が読めないから一番戦いにくいかも！？'],
  ['日向ヒカル','02_hikaru.png','チャージがたまるとすぐにこうげき！\nどんどん攻めてくるぞ！'],
  ['藤本シゲオ','03_shigeo.png','こうげきされるのがこわいので、ガードをよく使う。\nすきを見つけて攻めよう！'],
  ['瀬村ツキコ','04_tsukiko.png','チャージをたくさんためて、必殺技をねらってくる。\n必殺技を出される前に止めよう！'],
