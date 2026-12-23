@@ -78,6 +78,7 @@ assert.equal(turn(2,0).s[1],2)
 setup(['grit','justice'],[],[0,1])
 assert.deepEqual(turn(0,3,[2,0,4,2]).s,[1,3,4,0])
 setup(['analyze','desperate'])
+for(let i=0;i<10;i++)turn(1,1)
 assert.equal(turn('analyze',0,[1,1,4,0]).y,2)
 for(const d of Object.values(abilities).filter(d=>d.type==='active')){
  setup([d.id,'last'],[],[0,1])

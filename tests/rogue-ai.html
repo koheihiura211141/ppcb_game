@@ -13,6 +13,7 @@ try{
   resetRound(game,[lost,0])
   hero.uses=used
   p.turn+=history.length
+  p.cool=Math.max(0,p.cool-history.length)
   const hist=history.map(a=>({a,c:f,band:1}))
   const rng=rngSeed(123)
   let count=0
@@ -28,7 +29,9 @@ try{
  check(Math.abs(rate(4,3)-.1)<.02&&Math.abs(rate(4,3,{free:true,f:0})-.2)<.025,'Tsukiko heavy')
  check(rate(4,2,{history:[0,0]})>.75&&rate(4,2,{history:[0,1]})===0,'Tsukiko')
  check(rate(5,0,guards)>rate(5,0)&&rate(5,4,{...guards,c:4})>rate(5,4,{c:4}),'Takeshi')
- check(rate(6,'analyze',{skills:['roll']})>.8&&rate(6,'analyze',{skills:['roll'],used:{roll:1}})<.15,'Chris')
+ const chris={skills:['roll'],history:Array(10).fill(1)}
+ check(rate(6,'analyze',{skills:['roll']})===0,'Chris initial cooldown')
+ check(rate(6,'analyze',chris)>.8&&rate(6,'analyze',{...chris,used:{roll:1}})<.15,'Chris')
  check(rate(7,2,{skills:['denial']})>rate(7,2),'Sister')
  out.textContent='PASS rogue AI'
 }catch(e){out.textContent='FAIL '+e.stack}

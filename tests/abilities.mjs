@@ -82,6 +82,13 @@ setup(5)
 assert.equal(turn(4,0,[4,5,4,2]).s[2],0)
 for(const [a,b] of [[0,2],[1,0],[2,1],[3,1],[4,1]]){
  setup(6)
+ assert.throws(()=>turn(0,'analyze'))
+ for(let i=10;i>0;i--){
+  if(i===5)resetRound(m,[1,0])
+  assert.equal(status(m[1],'analyze',5,5).cooldown,i)
+  assert(!ok('analyze'))
+  turn(1,1)
+ }
  assert(!ok('analyze',0))
  assert.equal(turn(a,'analyze',[4,5,4,1]).actions[1],b)
  for(let i=0;i<9;i++){assert(!ok('analyze'));turn(1,1)}

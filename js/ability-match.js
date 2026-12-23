@@ -7,7 +7,7 @@ function abilityEvent(side,id,message){
 
 export function createMatch(mode,id,free=false,owned=[]){
  if(mode!=='ローグライトモード' && !(mode==='free' && free))return null
- return [owned,kits[id]].map(ids=>({ids:new Set(ids),cool:0,matchUses:{}}))
+ return [owned,kits[id]].map(ids=>({ids:new Set(ids),cool:abilities.analyze.cooldown,matchUses:{}}))
 }
 
 export function resetRound(match,score,loser){

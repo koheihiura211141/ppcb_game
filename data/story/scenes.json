@@ -262,9 +262,9 @@
     {"text":"・・・ありがとね、カケル。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"いいよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"・・・しかしずいぶん強くなったわね。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"01"},"background":"living_room"},
-    {"text":"昔は負けたらすぐ泣きだしてたくせに。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
+    {"text":"少し前まで、負けたらすぐ泣きだしたくせに。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"02"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"い・・・いつの話だよ！","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
-    {"text":"それでもすぐもう一回！もう一回！って。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
+    {"text":"それでもすぐ「もう一回！もう一回！」って。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"こっちは宿題もあるのにさ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"08"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"・・・そういえば最近姉ちゃんと遊んでなかったな。","speaker":"カケル","activeSpeaker":"left","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"02"},"background":"living_room"},
     {"text":"中学生もいろいろ忙しいのよ。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"10"},"right":{"character":"sister","expression":"01"},"background":"living_room"},
@@ -280,4 +280,4 @@
     {"text":"・・・ボッコボコにしてやる。","speaker":"姉","activeSpeaker":"right","left":{"character":"mamoru","expression":"05"},"right":{"character":"sister","expression":"08"},"background":"living_room"},
     {"text":"その日、二人は母親に叱られるまで","background":"living_room"},
     {"text":"ずっとゲームをしていた。","background":"living_room"},
-    {"text":"昔と同じように。","background":"living_room"}]}},"ending":"ending"}
+    {"text":"少し前の、あの日々のように。","background":"living_room"}]}},"ending":"ending"}
