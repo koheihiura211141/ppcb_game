@@ -38,27 +38,15 @@ body.dialogue-screen>footer{display:none}
 
 #app:has(>.story-retry){max-width:none;margin:0;padding:0;min-height:calc(100svh - 60px);display:grid;place-items:center}
 #app:has(>.story-retry)~footer{display:none}
-.story-retry{container-type:inline-size;position:relative;width:min(100vw,calc(150svh - 90px),1536px);aspect-ratio:3/2}
-.story-retry img{display:block;width:100%}
+.story-retry{position:relative;width:min(100vw,calc(150svh - 90px),1536px);aspect-ratio:3/2}
+.story-retry img{display:block;width:100%;height:auto}
 .story-retry button{position:absolute;right:1.5%;width:31.8%;padding:0;border:0;border-radius:10% / 30%;background:transparent;box-shadow:none}
 .story-retry [data-story="retry"]{top:38.7%;height:15%}
 .story-retry [data-nav="menu"]{top:55%;height:14.3%}
 .story-retry button:hover:enabled,.story-retry button:active:enabled{transform:none}
 .story-retry button:active:enabled{background:#31150033}
-.story-retry button.rewind{
- top:34.3%;width:36%;height:19.3%;display:grid;align-content:center;justify-items:center;
- background:linear-gradient(#fff783,#ffd61b);border:.38cqw solid #27130e;border-radius:2.7cqw;
- box-shadow:inset 0 0 0 .45cqw #fffbe4,0 .5cqw #27130e;
- color:#301b16;font:bold 1.8cqw/1.3 Meiryo,"Yu Gothic",sans-serif;white-space:nowrap
-}
-.story-retry .rewind>span:first-child{background:#35201c;color:#fff6cd;border-radius:3cqw;padding:.18cqw 1.1cqw;font-size:1.85cqw}
-.story-retry .rewind b{font-size:3.7cqw;letter-spacing:.05em;color:#20120f}
-.story-retry button.rewind:active:enabled{background:#ffd61b;filter:brightness(.92)}
-@container (max-width:600px){
- .story-retry button.rewind{width:43%;top:33.5%;height:20.2%;font-size:2.5cqw}
- .story-retry .rewind>span:first-child{font-size:2.5cqw}
- .story-retry .rewind b{font-size:4cqw}
-}
+.story-retry.rewind [data-story="retry"]{right:2.54%;top:57.03%;width:37.18%;height:20.9%;border-radius:8% / 22%}
+.story-retry.rewind [data-nav="menu"]{right:3.65%;top:80.18%;width:33.92%;height:14.75%}
 .story-retry button.pointed:hover::before{
  content:"";position:absolute;pointer-events:none;top:50%;left:-14.5%;width:22%;aspect-ratio:110/126;transform:translateY(-50%);
  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 126'%3E%3Cpath id='a' d='M17 19L93 63L17 107Z' stroke-linejoin='round' stroke='%23fff4da' stroke-width='32'/%3E%3Cpath d='M17 19L93 63L17 107Z' stroke-linejoin='round' stroke='%23221208' stroke-width='20'/%3E%3Cpath d='M17 19L93 63L17 107Z' fill='%23ffdf08'/%3E%3C/svg%3E")

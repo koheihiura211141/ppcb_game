@@ -125,9 +125,10 @@ async function playStoryScene(sceneId,next){
   if(request!==storyRequest)return;
   storyData=data;
   const scene=storyData.scenes[sceneId??storyData.prologue];
-  if(!scene?.dialogues?.some(d=>d.text)){next();return}
+  const dialogues=scene?.dialogues?.filter(d=>d.text&&(!d.mode||d.mode===storyRun?.mode));
+  if(!dialogues?.length){next();return}
   phase='dialogue';show('');
-  disposeDialogue=mountDialogue($('app'),scene,storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>{music(null);return playEnding(settings,2000)}}:{});
+  disposeDialogue=mountDialogue($('app'),{...scene,dialogues},storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>{music(null);return playEnding(settings,2000)}}:{});
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
@@ -146,13 +147,11 @@ function storyAfterBattle(won){
  music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu');
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
-  phase='story-result';show(`<section class="story-retry">
-   <img src="assets/story/game-over.png" alt="ゲームオーバー">
-   ${canRewind()?`<button data-story="retry" class="rewind">
-    <span><span aria-hidden="true">↶</span> ${abilities.rewind.name}を使う</span>
-    <b>この試合に再挑戦</b>
-    <span>使用後は消滅 ／ 姉には無効</span>
-   </button>`:'<button data-story="retry" aria-label="再挑戦する"></button>'}
+  const rewind=canRewind()
+  const retryLabel=rewind?'この試合に再挑戦。時をかける少年を使う。使用後は消滅。姉には無効。':'再挑戦する'
+  phase='story-result';show(`<section class="story-retry${rewind?' rewind':''}">
+   <img src="assets/story/${rewind?'rewind':'game-over'}.png" width="1536" height="1024" alt="${rewind?'時をかける少年':'ゲームオーバー'}">
+   <button data-story="retry" aria-label="${retryLabel}"></button>
    <button data-confirm-menu data-nav="menu" aria-label="もどる"></button>
   </section>`);
   // Wait for movement so a stationary pointer doesn't select a button on entry.

@@ -17,22 +17,29 @@ try{
    async function storyMode`)
   .replace('initializeRound()\n if(tutorial)', 'initializeRound()\n return\n if(tutorial)')
   .replace('startStartup({menuReady,onMenu:menu});',`
+    document.body.classList.remove('startup-active')
     storyData=await loadStory()
     window.runTest=async()=>{
      function check(ok,label){if(!ok)throw Error(label)}
      const q=s=>document.querySelector(s)
-     function loseAndRetry(expected){
+     async function loseAndRetry(expected){
       finish(-1)
-      const retry=q('[data-story=retry]')
-      check(retry.textContent.includes('時をかける少年')===expected,'rewind notice')
-      if(expected){
-       for(const width of [375,1024]){
-        window.frameElement.width=width
-        window.frameElement.getBoundingClientRect()
-        check(retry.scrollHeight<=retry.clientHeight&&retry.scrollWidth<=retry.clientWidth,'rewind layout '+width)
-       }
-       retry.querySelector('b').click()
-      }else retry.click()
+      const retry=q('[data-story=retry]'),back=q('.story-retry [data-nav=menu]'),img=q('.story-retry img')
+      check(retry.ariaLabel.includes('時をかける少年')===expected,'rewind notice')
+      check(img.src.endsWith(expected?'/rewind.png':'/game-over.png'),'retry image')
+      await img.decode()
+      for(const width of [375,1024]){
+       window.frameElement.width=width
+       window.frameElement.getBoundingClientRect()
+       const rect=img.getBoundingClientRect()
+       const hit=(x,y)=>document.elementFromPoint(rect.left+x*rect.width/1536,rect.top+y*rect.height/1024)
+       if(expected){
+        check(hit(960,625)===retry&&hit(1460,755)===retry,'rewind target '+width)
+        check(hit(1000,865)===back&&hit(1430,920)===back,'back target '+width)
+        check(hit(1250,470)===img&&hit(1250,810)===img,'outside controls '+width)
+       }else check(hit(1260,470)===retry&&hit(1260,630)===back,'normal targets')
+      }
+      retry.click()
      }
      const finish=v=>{score=v===1?[2,0]:[0,2];resultScreen(v,true);check(!q('.result-screen').textContent.includes('時をかける少年'),'no early notice');q('[data-story=result]').click()}
      await storyMode('ローグライトモード')
@@ -52,19 +59,19 @@ try{
      await storyMode('ローグライトモード')
      finish(1);q('.ability-card').click();q('.rewards .primary').click()
      const reward=storyRun.owned.find(k=>k&&k!=='rewind')
-     loseAndRetry(true)
+     await loseAndRetry(true)
      check(id===2&&match[0].ids.size===1&&match[0].ids.has(reward)&&storyRun.acquiredReward,'rewind keeps reward')
      check(score.every(n=>n===0)&&round===1,'fresh match')
-     loseAndRetry(false)
+     await loseAndRetry(false)
      check(id===1&&match[0].ids.size===1&&match[0].ids.has('rewind')&&!storyRun.acquiredReward,'restart')
-     loseAndRetry(true)
+     await loseAndRetry(true)
      check(id===1&&!match[0].ids.size&&!storyRun.acquiredReward,'first match rewind without reward')
      await storyMode('ローグライトモード')
      for(let i=1;i<=6;i++){
       finish(1);q('[data-skip]').click();q('.rewards dialog .primary').click()
      }
      check(id===7&&!storyRun.acquiredReward&&match[0].ids.has('rewind'),'all skipped')
-     loseAndRetry(false)
+     await loseAndRetry(false)
      check(id===1&&match[0].ids.has('rewind'),'sister blocks rewind')
     }
   `)
