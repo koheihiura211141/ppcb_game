@@ -1,0 +1,73 @@
+/* The guide sits above the battle layout, outside the game frame on all screens. */
+.tutorial-panel{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;background:#fffde9;border:2px solid #e2ba39;border-radius:10px;color:#302619;width:100%;box-sizing:border-box;text-align:left}
+
+.tutorial-panel>div{flex:1;min-width:0}
+.tutorial-panel strong{display:block;font-size:14px;line-height:1.4}
+.tutorial-panel p{margin:6px 0;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.tutorial-panel nav{display:flex;justify-content:flex-end;gap:8px}
+.tutorial-panel button{min-width:64px;min-height:36px;padding:4px 12px;font-size:12px}
+.battle-page:has(.tutorial-panel) .actions button:disabled{filter:grayscale(1);opacity:.42;cursor:not-allowed}
+button.tutorial-highlight{animation:tutorial-pulse 1.8s ease-in-out infinite;position:relative;z-index:1}
+@keyframes tutorial-pulse{0%,100%{box-shadow:0 0 0 3px #fff,0 0 8px #ffe95b}50%{box-shadow:0 0 0 5px #ffe95b,0 0 24px #fff27c}}
+@media(max-width:700px){
+ .battle-page>.tutorial-panel{margin:0 0 5px;gap:4px;padding:5px 8px}
+
+ .tutorial-panel>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px}
+ .tutorial-panel strong{grid-column:1;grid-row:1;font-size:13px;line-height:1.3}
+ .tutorial-panel nav{grid-column:2;grid-row:1;gap:6px}
+ .tutorial-panel p{grid-column:1 / -1;grid-row:2;font-size:15px;line-height:1.45;margin:0}
+ .tutorial-panel button{min-width:50px;min-height:30px;padding:3px 8px;font-size:12px;line-height:1.3;border-radius:6px}
+}
+@media(prefers-reduced-motion:reduce){button.tutorial-highlight{animation:none;outline:4px solid #ffe95b}}
+/* Keep settings and sound beside the heading, separate from lesson navigation. */
+.battle-page:has(.tutorial-panel) .section-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.battle-page:has(.tutorial-panel) .section-heading h2{grid-column:1;grid-row:1;min-width:0;margin:0}
+.tutorial-utilities{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tutorial-utilities .settings-shortcut{margin:0}
+.battle-page:has(.tutorial-panel) .section-heading .round-panel{grid-column:1;grid-row:2;width:auto}
+.battle-page:has(.tutorial-panel) .battle-navigation{grid-column:2;grid-row:2}
+@media(max-width:700px){
+ .battle-page:has(.tutorial-panel) .section-heading{gap:6px 8px}
+ .battle-page:has(.tutorial-panel) .section-heading h2{font-size:16px;line-height:1.4}
+ .battle-page:has(.tutorial-panel) .section-heading .round-panel{grid-column:1 / -1;flex-wrap:wrap;row-gap:2px}
+ .battle-page:has(.tutorial-panel) .round-panel .tutorial-change-note{flex-basis:100%}
+ .battle-page:has(.tutorial-panel) .battle-navigation{grid-column:1 / -1;grid-row:3;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+ .tutorial-utilities{gap:6px}
+}
+/* Result hints occupy their own lines, so they never cover hearts or charge icons. */
+.battle-page:has(.tutorial-panel) .tutorial-meter-focus{outline:3px solid #e6ac00;outline-offset:2px;border-radius:5px;background-color:#fff4ae;animation:tutorial-meter-glow 1.8s ease-in-out infinite}
+.battle-page:has(.tutorial-panel) .fighter .tutorial-change-note{grid-column:1 / -1;margin:5px 0 0;font-size:11px;line-height:1.45;font-weight:bold;color:#6b4400;text-align:left;white-space:normal}
+.battle-page:has(.tutorial-panel) .round-panel .tutorial-change-note{font-size:10px;color:#6b4400;white-space:normal}
+.tutorial-panel select{width:66px;min-height:32px;background:#fff;color:#493415;border:1px solid #ba9338;border-radius:6px;font:bold 13px sans-serif;padding-left:5px}
+@media(min-width:701px){
+ .fighter .tutorial-change-note{order:1}
+ .fighter .tutorial-change-note::before{content:"👈 ここを見よう："}
+}
+@media(max-width:700px){
+ .battle-page:has(.tutorial-panel) .fighter .tutorial-change-note{
+  grid-column:2;margin:0 0 7px;text-align:center;font-size:12px;overflow-wrap:anywhere;
+ }
+ .fighter:has(.tutorial-change-note) .meter{grid-column:2}
+ .battle-page:has(.tutorial-panel) .battle-layout :is(#player-status,#opponent-status) .meter.tutorial-meter-focus{
+  position:relative;margin-bottom:30px;
+ }
+ .meter.tutorial-meter-focus::after{
+  content:"☝️";position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  font:18px/22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;pointer-events:none;
+ }
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+ .meter.tutorial-meter-focus::after{animation:tutorial-point 1.8s ease-in-out infinite}
+}
+@keyframes tutorial-point{0%,100%{transform:translate(-50%,4px)}50%{transform:translate(-50%,0)}}
+@keyframes tutorial-meter-glow{0%,100%{outline-color:#e6ac00}50%{outline-color:#fff;box-shadow:0 0 10px #f0c52c}}
+@media(prefers-reduced-motion:reduce){.battle-page:has(.tutorial-panel) .tutorial-meter-focus{animation:none}}
+/* Desktop status cards must grow with result hints instead of overflowing their fixed height. */
+@media(min-width:701px){
+ .battle-page:has(.tutorial-panel) .battle-layout .fighter:has(.tutorial-change-note){height:auto;min-height:98px;padding-bottom:12px}
+ .battle-page:has(.tutorial-panel) .battle-controls>#opponent-status,
+ .battle-page:has(.tutorial-panel) .battle-controls>#player-status{flex-shrink:0}
+ .battle-page:has(.tutorial-panel) .fighter .tutorial-change-note{margin:10px 0 0;padding-top:6px;border-top:1px solid #e2c888;overflow-wrap:anywhere}
+ .battle-page:has(.tutorial-panel) .fighter .tutorial-change-note+.tutorial-change-note{margin-top:4px;padding-top:0;border-top:0}
+ .battle-page:has(.tutorial-panel) .round-panel:has(.tutorial-change-note){flex-wrap:wrap;row-gap:6px}
+}

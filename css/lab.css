@@ -1,0 +1,39 @@
+﻿*{box-sizing:border-box}
+:root{font:15px/1.65 system-ui,sans-serif;color:#192f43;background:#edf2f6;accent-color:#00796e}
+body,h1,h2,h3{margin:0}
+main{width:min(1420px,94%);margin:auto}
+header{background:#122639;color:white;padding:26px 0;border-bottom:4px solid #4de4c1}
+h1{letter-spacing:-.04em;font-size:clamp(24px,4vw,40px);line-height:1.2}
+span,small{color:#6ce9cc}
+small{letter-spacing:.17em;font-weight:700}
+form,section{margin:22px 0;padding:24px;background:white;border-radius:16px;box-shadow:0 4px 16px #1731470b}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.flex,.duo,.cards{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+.duo,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cards{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+article{background:#f1f6fa;border-radius:10px;padding:16px;border-top:3px solid #0f9283}
+.duo article+article{border-color:#6273d0}
+label,summary,article{font-weight:650;color:#425d72;font-size:14px}
+label{display:block;flex:1 1 130px}
+input,select,button{font:inherit;color:#19364b;background:white;border:1px solid #c4d2dc;border-radius:7px;padding:9px}
+input[type=number],select{display:block;width:100%;margin-top:4px;min-width:80px}
+button,summary{cursor:pointer;font-weight:700}
+button:hover:not(:disabled){outline:2px solid #219f90}
+button:disabled{opacity:.5;cursor:default}
+#start{background:#00796e;color:white;padding:12px 30px}
+progress{flex:1;min-width:100px}
+details{padding:12px 0;border-top:1px solid #dae4eb;margin:12px 0}
+h2{margin-right:auto;font-size:21px}
+h3{margin:18px 0 8px}
+b{display:block;font-size:20px;color:#112a40}
+.scroll{overflow:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:10px 7px;border-bottom:1px solid #e2e9ee;text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{background:#f1f6fa}
+td button{width:100%;border:0}
+i{display:block;background:#0a9989;height:6px;margin-top:4px;border-radius:3px}
+i:not(:last-child){background:#9eaec0}
+p,output{color:#50687b}
+[hidden]{display:none}
+@media(max-width:1000px){.duo{grid-template-columns:100%}form,section{padding:14px}.cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}b{font-size:16px}}

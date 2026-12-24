@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>パンパンチャージバトル</title><link rel="preload" as="image" href="assets/startup/sound-select.png" fetchpriority="high"><link rel="preload" as="image" href="assets/startup/disclaimer.png"><link rel="preload" as="image" href="assets/startup/title.png?v=9918"><link rel="preload" as="image" href="assets/ui/health-hearts.png"><link rel="stylesheet" href="css/game.css"><link rel="stylesheet" href="css/battle-layout.css"><link rel="stylesheet" href="css/battle-background.css"><link rel="stylesheet" href="css/startup.css?v=white-skip1"><link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/character-select.css"><link rel="stylesheet" href="css/tutorial.css"><link rel="stylesheet" href="css/rulebook.css"><link rel="stylesheet" href="css/dialogue.css"><link rel="stylesheet" href="css/records.css"><link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="theme-color" content="#192449">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script defer src="js/install.js"></script></head>
+<body class="startup-active"><button id="settings-open" class="settings-shortcut" type="button" aria-label="あそびの設定を開く">設定 ⚙</button>
+<main id="app"><p>読み込み中…</p></main>
+<dialog id="return-title" aria-labelledby="return-title-question">
+  <h2 id="return-title-question">メニューに戻りますか？</h2>
+  <div class="return-actions">
+    <button type="button" class="primary" value="yes">はい</button>
+    <button type="button" value="no" autofocus>いいえ</button>
+  </div>
+</dialog>
+<dialog id="settings"><form method="dialog"><h2>あそびの設定</h2><label><input id="sound" type="checkbox"> サウンド（BGM・効果音・動画音声）</label><label>音量 <input id="volume" type="range" min="0" max="1" step="0.05"></label><label>演出速度 <select id="speed"><option value="normal">通常</option><option value="fast">高速</option><option value="none">演出なし</option></select></label><label>ストーリーの会話速度 <select id="dialogueSpeed"><option value="slow">ゆっくり</option><option value="normal">通常</option><option value="fast">速い</option><option value="instant">即時表示</option></select></label><label><input id="history" type="checkbox"> バトル履歴を表示</label><label><input id="motion" type="checkbox"> 揺れ・光の演出</label><button type="button" id="watch-ending">エンディングを見る</button><details style="font-size:14px;line-height:1.5"><summary>スマホに追加・オフライン保存</summary>
+<p id="install-help">iPhone は Safari の共有メニュー、Android は Chrome の︙メニューから「ホーム画面に追加」を選んでください。</p>
+<button hidden type="button" id="install-game">アプリをインストール</button>
+<p id="offline-state" role="status">保存状況を確認中…</p></details>
+<button type="button" id="reset-data" class="danger">データを初期化する</button>
+<button class="primary" value="save">保存して戻る</button></form></dialog>
+<dialog id="reset-confirm" aria-labelledby="reset-question" aria-describedby="reset-warning">
+  <h2 id="reset-question">データを初期化しますか？</h2>
+  <p id="reset-warning">この端末のトロフィーをすべて削除し、あそびの設定を初期値に戻します。進行中のプレイは終了します。<strong>この操作は取り消せません。</strong></p>
+  <p id="reset-error" role="alert" hidden>初期化を完了できませんでした。端末の保存設定を確認してください。</p>
+  <form method="dialog" class="return-actions">
+    <button autofocus>キャンセル</button>
+    <button type="button" class="danger" id="reset-accept">初期化する</button>
+  </form>
+</dialog>
+<footer>パン、パン。その次の一手で、勝負だ。<a href="developer.html">開発者モード ↗</a></footer><script type="module" src="js/main.js?v=white-skip1"></script></body></html>
+
+
+
+
+
