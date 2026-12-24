@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>データ確認の操作テスト</title>
+<pre id="result">RUNNING</pre><iframe src="../index.html" width="960" height="720"></iframe>
+<script type="module">
+import {reachMenu} from './startup-helper.js'
+const frame=document.querySelector('iframe')
+const result=document.querySelector('#result')
+const q=s=>frame.contentDocument.querySelector(s)
+async function wait(selector){
+ for(let i=0;i<500;i++){
+  if(q(selector))return q(selector)
+  await new Promise(resolve=>setTimeout(resolve,30))
+ }
+ throw Error(selector)
+}
+function check(value,label){if(!value)throw Error(label)}
+function checkFit(selector){
+ const doc=frame.contentDocument.documentElement
+ const rect=q(selector).getBoundingClientRect()
+ check(doc.scrollWidth===doc.clientWidth&&doc.scrollHeight===doc.clientHeight,selector+' スクロール')
+ check(rect.left>=0&&rect.top>=0&&rect.right<=doc.clientWidth&&rect.bottom<=doc.clientHeight,selector+' 見切れ')
+}
+try{
+ await reachMenu(frame)
+ q('[data-menu=encyclopedia]').click()
+ const line=await wait('.guide-line')
+ checkFit('.library')
+ check(line.textContent==='見たいデータの本を　えらんで','案内')
+ q('.blue').focus()
+ check(line.textContent==='各能力の説明が　見れるみたいね','能力図鑑')
+ q('.blue').click()
+ ;(await wait('.book-heading button')).click()
+ frame.width=568
+ frame.height=320
+ checkFit('.library')
+ frame.width=390
+ frame.height=844
+ checkFit('.library')
+ q('.red').focus()
+ check(q('.guide-line').textContent==='獲得したトロフィーを　確認できるわ','トロフィー')
+ q('.red').click()
+ const album=await wait('.album')
+ checkFit('.album')
+ check(album.querySelectorAll('summary').length===30,'件数')
+ const grade=album.querySelector('select')
+ grade.value='2'
+ grade.dispatchEvent(new Event('change'))
+ check(album.querySelectorAll('summary').length===6,'等級')
+ album.querySelectorAll('summary')[1].click()
+ check(album.querySelector('details[open]').innerText.includes('3ターン連続'),'詳細')
+ check(album.scrollWidth<=album.clientWidth,'横幅')
+ q('[data-nav=library]').click()
+ q('.library-back').click()
+ await wait('.chalk-menu')
+ result.textContent='PASS データ確認、案内、能力図鑑、トロフィー、絞り込み、戻る'
+}catch(e){result.textContent='FAIL '+e.stack}
+</script>

@@ -227,7 +227,7 @@ export function mountRewards(root,run,enemy,next){
  function finish(index,id){
   if(done||run.choices!==choices)return
   done=true
-  if(id)owned[index]=id
+  if(id){owned[index]=id;run.everEquipped=true}
   run.choices=null
   dialog.close()
   next()

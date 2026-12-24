@@ -124,6 +124,8 @@ export function play(match,s,commands,rng=Math.random){
  each((u,v)=>{
   const {p,has,emit}=u
   u.hooks?.prevent?.(u,v)
+  u.prevented=!!(u.disarmed||u.skill==='counter'&&v.a===4||
+   u.reduced&&!u.hit||u.skill&&u.block&&!u.hit)
   u.retaliated=u.skill==='retaliate'&&u.block&&!u.hit
   if(u.hit&&has('denial')&&!p.used.has('denial')){
    emit('denial',u.hit+'ダメージ無効');u.hit=0;p.used.add('denial')
@@ -164,6 +166,7 @@ export function play(match,s,commands,rng=Math.random){
   if(u.a===4&&has('save'))gain('save',1)
   if(clash&&has('clash'))gain('clash',1)
   if(u.a===0){
+   u.interrupted=!!(v.power||v.skill==='steal'||v.skill==='halt')
    if(v.skill==='steal')u.next--
    else if(v.skill!=='halt'){
     if(v.power)u.next-=rules.chargeHitPenalty
@@ -208,5 +211,6 @@ export function play(match,s,commands,rng=Math.random){
   p.locked=Number(v.skill==='halt'&&u.a===0)
   p.turn++;p.cool=Math.max(0,p.cool-1)
  })
- return {s:sides.flatMap(u=>[u.remaining,u.next]),x:l.hit,y:r.hit,clash,actions:[l.a,r.a],events}
+ return {s:sides.flatMap(u=>[u.remaining,u.next]),x:l.hit,y:r.hit,clash,actions:[l.a,r.a],events,
+  guarded:sides.map(u=>u.block),interrupted:!!r.interrupted,prevented:l.prevented}
 }

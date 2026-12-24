@@ -2,6 +2,7 @@ param([int]$Port=8080)
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
+$listener.Prefixes.Add("http://127.0.0.1:$Port/")
 $listener.Start()
 Write-Output "http://localhost:$Port"
 try { while ($listener.IsListening) {

@@ -1,3 +1,5 @@
+import {trackMatch,trophyStore} from './trophies.js'
+import {library,album,celebrate} from './records-ui.js'
 import {mountRewards,mountBook} from './ability-ui.js'
 import {music,battleMusic,prepareMusic,withMusicPaused} from './music.js';
 import {abilities,describe,skillName} from './abilities.js'
@@ -21,10 +23,13 @@ import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,set
 import {sound,unlockAudio,battleCue,actionSoundsReady,bindSelectionSounds} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
+const records=trophyStore()
+let tracker
 const freeOwned=[null,null,null]
 let match,opening=[],pendingRound,freeSkills=false
 let wallMusicPending=false
 function initializeRound(loser){
+ tracker?.reset()
  s=[4,0,4,0]
  opening=[]
  pendingRound=null
@@ -95,7 +100,7 @@ function arrangeBattleOverlays(){
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
 function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function menu(){music('menu');storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')encyclopedia();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function menu(){music('menu');storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')dataMenu();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){
  phase='story';
  show(`<section class="story-picker" aria-label="ストーリーモード">
@@ -152,9 +157,19 @@ function storyEnding(){
   <button data-nav="menu">メニューへ</button>
  </section>`);
 }
+function dataMenu(){
+ phase='library'
+ show('')
+ library($('app'),records.earned,index=>{
+  if(!index)return encyclopedia()
+  phase='album'
+  show('')
+  album($('app'),records.earned)
+ })
+}
 function encyclopedia(){
  phase='encyclopedia'
- show('<section class="book-page"><div class="book-heading"><h1>能力図鑑</h1><button data-nav="menu">もどる</button></div><div class="skill-book"></div></section>')
+ show('<section class="book-page"><div class="book-heading"><h1>能力図鑑</h1><button data-nav="library">もどる</button></div><div class="skill-book"></div></section>')
  disposeMenu=mountBook(document.querySelector('.skill-book'))
 }
 async function select(){music('menu');storyRun=null;
@@ -210,6 +225,10 @@ async function beginRound(){
 async function start(n=id){
  id=n;setCharacter(id);s=[4,0,4,0];score=[0,0];hist=[];logs=[];round=turn=1;total=dealt=taken=0;
  match=createMatch(tutorial?'tutorial':storyRun?.mode??'free',id,freeSkills,(storyRun?.owned??freeOwned).filter(Boolean))
+ // The browser regression pages embed the game and drive it programmatically.
+ const testFrame=window.parent!==window&&new URL(document.referrer||location.href).pathname.includes('/tests/')
+ tracker=tutorial||testFrame?null:trackMatch(records,{enemy:id,abilitiesEnabled:!!match,run:storyRun,
+  full:match?.[0].ids.size===3,last:!!storyRun&&storyRun.index===storyData.stages.length-1})
  initializeRound()
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
  try{
@@ -424,6 +443,7 @@ async function act(cmd){
  match=next
  const damage=r.x||r.y
  if(damage)sound(damage===1?'damage-small':'damage-large')
+ tracker?.turn(old,commands,r,match?.[1].max??rules.initialHP)
  record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;
  if(storyRun?.mode==='ローグライトモード'&&id===3&&a===4&&end(s)===1)match[1].lostToSpecial=true
  shakeDamage($('effect').parentElement,Math.max(r.x,r.y));
@@ -453,7 +473,16 @@ async function act(cmd){
  ].filter(change=>change.before!==change.after);
  if(tutorial.step.ability==='rush')tutorial.feedback.unshift({target:'#player-status .ch',label:'チャージを維持',before:old[1],after:s[1]});
  if(tutorial.index===2&&r.x===0)tutorial.feedback.unshift({target:'#player-status .hp',label:'ガード成功！ あなたのHPは減らない',before:old[0],after:s[0]});
- }if(tutorial&&!tutorial.step.practice){tutorial.complete({old,state:s,action:a,enemy:b,result:r});phase='tutorial-after';update();tutorialMessage(tutorial.step.after,tutorial.canAdvance);return}if(v!==null){const result=award(score,v);score=result.score;lastDraw=v===0;phase=result.finished?'match':'round';resultScreen(v,result.finished)}else{turn++;await beginTurn()}}
+ }if(tutorial&&!tutorial.step.practice){tutorial.complete({old,state:s,action:a,enemy:b,result:r});phase='tutorial-after';update();tutorialMessage(tutorial.step.after,tutorial.canAdvance);return}
+ if(v===null){turn++;await beginTurn();return}
+ const result=award(score,v)
+ score=result.score
+ lastDraw=v===0
+ phase=result.finished?'match':'round'
+ tracker?.round(v,score,s[2])
+ resultScreen(v,result.finished)
+ if(result.finished&&tracker)await celebrate(tracker.drain())
+}
 const storyWinPortraits={
  1:['jinta','09'],2:['hikaru','13'],3:['shigeo','13'],4:['tsukiko','09'],
  5:['takeshi','13'],6:['chris','09'],7:['sister','15']
@@ -492,8 +521,8 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(phase==='tutorial-after'&&tutorial.step.practice&&!tutorial.canAdvance){showTutorialStep(tutorial.index);return}
  tutorialNext().catch(fatal);return}return}
 
- if(b.dataset.nav==='menu')sound('back');
- if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({menu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
+ if(['menu','library'].includes(b.dataset.nav))sound('back');
+ if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({menu,library:dataMenu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
 $('watch-ending').onclick=()=>withMusicPaused(()=>playEnding({sound:$('sound').checked,volume:+$('volume').value}));
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});
