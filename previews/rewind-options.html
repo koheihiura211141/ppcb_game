@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時をかける少年｜再挑戦画面の3案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#281d1b;color:#fff6e7;font-family:"Meiryo","Yu Gothic",sans-serif;font-weight:bold}
+main{max-width:1080px;margin:auto;padding:2vw}
+h2{font-size:clamp(16px,2vw,24px);margin:1em 0 .55em}
+section{container-type:inline-size;aspect-ratio:3/2;position:relative;background:url(../assets/story/game-over.png) center/cover;color:#301b16}
+aside{position:absolute;font-size:2.2cqw;line-height:1.45}
+strong{font-size:2.7cqw;display:flex;align-items:center;gap:.7cqw;line-height:1.3}
+i{display:inline-grid;place-items:center;width:3.1cqw;height:3.1cqw;border-radius:50%;background:#ffdd35;color:#321d19;font:900 2.8cqw/1 Arial}
+.note{bottom:2.5%;right:1.6%;width:44%;background:#fff6dd;border:.33cqw solid #301b16;border-radius:1.3cqw;box-shadow:0 .5cqw #301b16;padding:1.2cqw 1.7cqw}
+.note strong{border-bottom:.2cqw dashed #d4a568;padding-bottom:.5cqw;margin-bottom:.6cqw}
+em{font-style:normal;color:#ac2516}
+.bubble{left:2%;top:2.6%;background:#fffdf6;border:.38cqw solid #211310;border-radius:4cqw;padding:1cqw 2.2cqw;text-align:center;box-shadow:.35cqw .35cqw #211310;transform:rotate(-3deg)}
+.bubble:before,.bubble:after{content:"";position:absolute;left:56%;bottom:-2.55cqw;border-top:2.6cqw solid #211310;border-left:2.5cqw solid transparent;transform:skew(22deg)}
+.bubble:after{bottom:-1.7cqw;border-top-color:#fffdf6}
+.bubble strong{justify-content:center;color:#a71a0d}
+.action{right:1.5%;top:34.3%;width:36%;height:19.3%;display:grid;align-content:center;justify-items:center;background:linear-gradient(#fff783,#ffd61b);border:.38cqw solid #27130e;border-radius:2.7cqw;box-shadow:inset 0 0 0 .45cqw #fffbe4,0 .5cqw #27130e;font-size:1.85cqw;line-height:1.3}
+.action strong{background:#35201c;color:#fff6cd;border-radius:3cqw;padding:.18cqw 1.1cqw;font-size:1.85cqw}
+.action b{font-size:3.7cqw;letter-spacing:.05em;color:#20120f}
+.action span{font-size:1.8cqw}
+body.single main{max-width:none;padding:0}
+.single h2,.single section:not(.shown){display:none}
+</style>
+<main>
+<h2>A　ボタン下の説明欄</h2>
+<section><aside class="note"><strong><i>↶</i>時をかける少年</strong>再挑戦で<em>この試合の最初</em>に戻る。<br>使うと消滅。姉には通用しない。</aside></section>
+<h2>B　主人公の吹き出し</h2>
+<section><aside class="bubble"><strong>「時をかける少年」</strong>一度だけ、この試合をやり直せるぞ！<br>使うと消えるし、姉には効かないけど…</aside></section>
+<h2>C　再挑戦ボタンに説明をまとめる</h2>
+<section><aside class="action"><strong>↶ 時をかける少年を使う</strong><b>この試合に再挑戦</b><span>使用後は消滅 ／ 姉には無効</span></aside></section>
+</main>
+<script>
+const selected=document.querySelectorAll('section')[Number(location.search.slice(1))-1]
+if(selected){document.body.className='single';selected.className='shown'}
+</script>
+</html>

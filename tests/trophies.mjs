@@ -7,7 +7,7 @@ const storage={getItem(k){return this[k]},setItem(k,v){this[k]=v},'panpan-settin
 const store=trophyStore(storage)
 assert.equal(store.earned.size,0)
 assert.deepEqual(grades.map((_,g)=>trophies.filter(t=>t.grade===g).length),[13,10,6,1])
-const rogue={mode:'ローグライトモード'}
+const rogue={mode:'ローグライトモード',owned:[null,'rewind',null]}
 function battle(enemy,options={},save=store){
  const t=trackMatch(save,{enemy,abilitiesEnabled:true,...options})
  const act=(a,b=0,y=0,x=0,h=4,e=4)=>t.turn([h,0,e,0],[a,b],{s:[h-x,0,Math.max(0,e-y),0],x,y},4)
@@ -85,7 +85,7 @@ repeat(2,()=>{
 })
 t.round(-1,[0,2],2)
 assert.deepEqual(t.ids(),[])
-t=battle(2,{run:{...rogue,everEquipped:true},last:true},fresh())
+t=battle(2,{run:{...rogue,acquiredReward:true},last:true},fresh())
 t.act(3,1);t.act(2,0,1);t.act(0,2,0,1)
 t.win()
 assert.deepEqual(t.ids(),[1,20,27])

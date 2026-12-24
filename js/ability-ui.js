@@ -162,7 +162,7 @@ export function configure(dialog,owned,initialSlot,onChange){
   if(b.dataset.slot!=null){
    index=+b.dataset.slot
    for(const slot of dialog.querySelectorAll('[data-slot]'))slot.setAttribute('aria-pressed',slot===b)
-   const options=ids.filter(id=>abilities[id].type===(index?'passive':'active')&&(!owned.includes(id)||owned[index]===id))
+   const options=ids.filter(id=>!abilities[id].storyOnly&&abilities[id].type===(index?'passive':'active')&&(!owned.includes(id)||owned[index]===id))
    list.innerHTML='<button data-pick="">なし</button>'+groups.map((g,i)=>{
     const choices=options.filter(id=>group(id)===i)
     return `<details name="hero-skills"><summary>${g}<small>${choices.length}種類</small></summary>
@@ -227,7 +227,7 @@ export function mountRewards(root,run,enemy,next){
  function finish(index,id){
   if(done||run.choices!==choices)return
   done=true
-  if(id){owned[index]=id;run.everEquipped=true}
+  if(id){owned[index]=id;run.acquiredReward=true}
   run.choices=null
   dialog.close()
   next()

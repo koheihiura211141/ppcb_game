@@ -5,7 +5,7 @@ const {createMatch,resetRound,play,status}=await import('../js/ability-match.js'
 const {ai,simulateOne,record,flip,end,rngSeed,resolve,legal}=await import('../js/legacy-core.js')
 const {choose}=await import('../js/ability-ai.js')
 const {kits,abilities}=await import('../js/abilities.js')
-assert.equal(Object.keys(abilities).length,41)
+assert.equal(Object.keys(abilities).length,42)
 const free=id=>createMatch('free',id,true)
 // A cached pre-ability rule file must still produce a usable second turn.
 const fetchCurrent=globalThis.fetch

@@ -12,7 +12,7 @@ try{
  const disposeBook=mountBook(root)
  const mobile=root.classList.contains('book-mobile')
  if(mobile)check(find('article').hidden,'initial detail hidden')
- check(root.querySelectorAll('.book-list button').length===41,'book')
+ check(root.querySelectorAll('.book-list button').length===42,'book')
  const family=find('[aria-label="系統"]')
  check(family.options.length===9,'eight families')
  check(Object.values(abilities).every(d=>d.families.length&&d.families.every(f=>Array.from(family.options).some(o=>o.value===f))),'all classified')
@@ -106,6 +106,7 @@ try{
    if(index===0){button.click();q('[data-slot="0"]').click()}
    else slot.click()
    check(q('[data-slot="'+index+'"]').getAttribute('aria-pressed')==='true','direct slot')
+   check(!q('[data-pick=rewind]'),'story ability excluded')
    if(index===2)check(!q('[data-pick=health]'),'duplicate')
    check(q('.skill-editor').scrollWidth<=q('.skill-editor').clientWidth+1,'dialog overflow')
    const editor=q('.skill-editor'),groups=editor.querySelectorAll('details')

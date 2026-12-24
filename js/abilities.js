@@ -1,5 +1,6 @@
 export const kits=[[],['surprise','pride'],['pierce','rush'],['counter','iron','trench'],['gamble','justice','miracle'],['smash','ruthless','grit'],['analyze','siege','mercy'],['steal','denial','wall']]
 export const abilities={
+ rewind:{name:'時をかける少年',effect:'一度のみ、時を戻して試合をやり直す（姉には通用しない）',storyOnly:true},
  surprise:{name:'予想外の一撃',cost:0,effect:'1ラウンドに1回使える。通常攻撃を行う。相手のチャージが0の場合は使えない。'},
  pride:{name:'負けず嫌い',effect:'1ラウンド取られた場合、次のラウンドでチャージが1たまった状態で始まる。'},
  pierce:{name:'水滴石を穿つ',cost:1,effect:'通常攻撃が2回ガードされるたびに1回使える。通常攻撃を行う。この攻撃はガードされない。相手がガードを選択していた場合、相手のチャージを−1する。'},
@@ -83,7 +84,7 @@ const families={
  回復系:['siege','aid','vampire'],
  妨害系:['pierce','steal','feint','halt','disarm','seal'],
  反撃系:['counter'],
- 逆転系:['pride','justice','grit','wall','desperate','reverse','last'],
+ 逆転系:['rewind','pride','justice','grit','wall','desperate','reverse','last'],
  戦術系:['analyze','quick','last']
 }
 const owners=['','正良ジンタ','日向ヒカル','藤本シゲオ','瀬村ツキコ','柴山タケシ','白原クリス','姉']
@@ -91,7 +92,7 @@ for(const [id,d] of Object.entries(abilities)){
  const owner=kits.findIndex(ids=>ids.includes(id))
  Object.assign(d,{id,hooks:hooks[id]??{},cost:d.cost??null,owner:owner<0?null:owner,rarity:d.rarity??null,
   families:Object.keys(families).filter(name=>families[name].includes(id)),
-  type:d.cost==null?'passive':'active',category:owner<0?'汎用能力':'固有能力',
+  type:d.cost==null?'passive':'active',category:d.storyOnly?'固有能力':owner<0?'汎用能力':'固有能力',
   action:({surprise:2,pierce:2,smash:3,reckless:3,reverse:3,retaliate:1})[id]??-1,
   roundLimit:d.roundLimit??Number(['surprise','smash','grit','denial'].includes(id)),
   matchLimit:d.matchLimit??Number(id==='gamble'),cooldown:id==='analyze'?10:0,
@@ -101,6 +102,7 @@ for(const [id,d] of Object.entries(abilities)){
 }
 export function abilityInfo(id){
  const d=abilities[id]
+ if(d.storyOnly)return {limit:'ローグライト中1回',source:'主人公'}
  const limit=d.roundLimit?'各ラウンド'+d.roundLimit+'回':d.matchLimit?'対戦中1回':id==='pierce'?'通常攻撃を2回防がれるごとに1回':'なし'
  const source=d.owner?owners[d.owner]:'★'.repeat(d.rarity)
  return {limit,source}

@@ -111,7 +111,7 @@ function story(){
   <button data-nav="roguelite" aria-label="ローグライト" aria-describedby="roguelite-description"></button>
   <div class="story-note">
    <div id="normal-description"><b>ノーマル：</b>勝ち進んでストーリーを楽しもう！</div>
-   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※コンティニューなし、激ムズ</span></div>
+   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※一度だけ再戦可能（姉を除く）</span></div>
   </div>
   <button data-nav="menu" aria-label="もどる"></button>
  </section>`);
@@ -131,7 +131,7 @@ async function playStoryScene(sceneId,next){
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
- tutorial=null;storyRun={mode,index:0,owned:[null,null,null]};
+ tutorial=null;storyRun={mode,index:0,owned:[null,mode==='ローグライトモード'?'rewind':null,null],acquiredReward:false};
  await playStoryScene(null,storyBeforeBattle);
 }
 function storyBeforeBattle(){
@@ -139,13 +139,20 @@ function storyBeforeBattle(){
  const stage=storyData.stages[storyRun.index];
  playStoryScene(stage.before,()=>start(stage.opponent));
 }
+function canRewind(){
+ return storyRun.mode==='ローグライトモード'&&storyData.stages[storyRun.index].opponent!==7&&storyRun.owned.includes('rewind')
+}
 function storyAfterBattle(won){
  music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu');
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
   phase='story-result';show(`<section class="story-retry">
    <img src="assets/story/game-over.png" alt="ゲームオーバー">
-   <button data-story="retry" aria-label="再挑戦する"></button>
+   ${canRewind()?`<button data-story="retry" class="rewind">
+    <span><span aria-hidden="true">↶</span> ${abilities.rewind.name}を使う</span>
+    <b>この試合に再挑戦</b>
+    <span>使用後は消滅 ／ 姉には無効</span>
+   </button>`:'<button data-story="retry" aria-label="再挑戦する"></button>'}
    <button data-confirm-menu data-nav="menu" aria-label="もどる"></button>
   </section>`);
   // Wait for movement so a stationary pointer doesn't select a button on entry.
@@ -525,7 +532,17 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   dialog.showModal();
   return;
  }
- if(b.dataset.story==='retry'){if(storyRun.mode==='ローグライトモード')storyMode(storyRun.mode);else storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
+ if(b.dataset.story==='retry'){
+  if(!storyRun||phase!=='story-result')return
+  phase='story-transition'
+  if(canRewind()){
+   storyRun.owned[storyRun.owned.indexOf('rewind')]=null
+   start(storyData.stages[storyRun.index].opponent).catch(fatal)
+  }else if(storyRun.mode==='ローグライトモード')storyMode(storyRun.mode)
+  else storyBeforeBattle()
+  return
+ }
+ if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
  if(b.dataset.tutorial==='exit'){sound('back');menu();return}
  if(b.dataset.tutorial==='previous'){sound('back');tutorialPrevious();return}
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}

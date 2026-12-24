@@ -9,7 +9,7 @@ const pct=n=>n==null?'—':(100*n).toFixed(2)+'%'
 const label=k=>abilities[k]?.name??names[k]
 const options=keys=>keys.map(k=>`<option value="${k}">${label(k)}</option>`).join('')
 const sides=[0,1]
-const slot=type=>`<label>${type==='active'?'アクティブ':'パッシブ'}<select><option value="">なし</option>${options(Object.keys(abilities).filter(k=>abilities[k].type===type))}</select></label>`
+const slot=type=>`<label>${type==='active'?'アクティブ':'パッシブ'}<select><option value="">なし</option>${options(Object.keys(abilities).filter(k=>!abilities[k].storyOnly&&abilities[k].type===type))}</select></label>`
 $('pair').innerHTML=sides.map(i=>`<article><label>PLAYER 0${i+1}<select id="char${i}">${ids.map(id=>`<option value="${id}">${roster[id]} · ${stages[id]}</option>`).join('')}</select></label>
 <div id="kit${i}" class="flex">${slot('active')+slot('passive').repeat(2)}</div></article>`).join('')
 const slots=i=>[...$(`kit${i}`).querySelectorAll('select')]

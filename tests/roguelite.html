@@ -5,6 +5,7 @@
 const frame=document.createElement('iframe')
 // This flow confirms a reward with one click. Mobile first opens a preview.
 frame.width='1024'
+frame.height='800'
 const out=document.querySelector('pre')
 try{
  const html=await fetch('../index.html').then(r=>r.text())
@@ -20,12 +21,25 @@ try{
     window.runTest=async()=>{
      function check(ok,label){if(!ok)throw Error(label)}
      const q=s=>document.querySelector(s)
-     const finish=v=>{score=v===1?[2,0]:[0,2];resultScreen(v,true);q('[data-story=result]').click()}
+     function loseAndRetry(expected){
+      finish(-1)
+      const retry=q('[data-story=retry]')
+      check(retry.textContent.includes('時をかける少年')===expected,'rewind notice')
+      if(expected){
+       for(const width of [375,1024]){
+        window.frameElement.width=width
+        window.frameElement.getBoundingClientRect()
+        check(retry.scrollHeight<=retry.clientHeight&&retry.scrollWidth<=retry.clientWidth,'rewind layout '+width)
+       }
+       retry.querySelector('b').click()
+      }else retry.click()
+     }
+     const finish=v=>{score=v===1?[2,0]:[0,2];resultScreen(v,true);check(!q('.result-screen').textContent.includes('時をかける少年'),'no early notice');q('[data-story=result]').click()}
      await storyMode('ローグライトモード')
      resultScreen(1,false)
      check(!q('.rewards'),'round reward')
      for(let i=1;i<=7;i++){
-      check(id===i&&match[0].ids.size===(i===1?0:1),'stage '+i)
+      check(id===i&&match[0].ids.size===(i===1?1:2)&&match[0].ids.has('rewind'),'stage '+i)
       check(!match[0].sealed&&!match[0].blood&&!match[0].uses.aid,'temporary state')
       match[0].sealed=3;match[0].blood=2;match[0].uses.aid=1
       finish(1)
@@ -37,8 +51,21 @@ try{
      check(phase==='story-ending'&&scenes.at(-1)===storyData.ending,'ending')
      await storyMode('ローグライトモード')
      finish(1);q('.ability-card').click();q('.rewards .primary').click()
-     finish(-1);q('[data-story=retry]').click()
-     check(id===1&&!match[0].ids.size,'retry')
+     const reward=storyRun.owned.find(k=>k&&k!=='rewind')
+     loseAndRetry(true)
+     check(id===2&&match[0].ids.size===1&&match[0].ids.has(reward)&&storyRun.acquiredReward,'rewind keeps reward')
+     check(score.every(n=>n===0)&&round===1,'fresh match')
+     loseAndRetry(false)
+     check(id===1&&match[0].ids.size===1&&match[0].ids.has('rewind')&&!storyRun.acquiredReward,'restart')
+     loseAndRetry(true)
+     check(id===1&&!match[0].ids.size&&!storyRun.acquiredReward,'first match rewind without reward')
+     await storyMode('ローグライトモード')
+     for(let i=1;i<=6;i++){
+      finish(1);q('[data-skip]').click();q('.rewards dialog .primary').click()
+     }
+     check(id===7&&!storyRun.acquiredReward&&match[0].ids.has('rewind'),'all skipped')
+     loseAndRetry(false)
+     check(id===1&&match[0].ids.has('rewind'),'sister blocks rewind')
     }
   `)
  const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
