@@ -42,6 +42,28 @@ try{
  chris[1].locked=1
  assert.notEqual(respond(1,4,loop.concat(guards),.199),0)
 }
+{
+ const game=free(7)
+ resetRound(game,[0,0])
+ const respond=(actions,roll,c=1,roundTurns=actions.length)=>{
+  game[1].turn=roundTurns+1
+  const hist=actions.map(a=>({a,band:a===0?0:1}))
+  return choose(7,[4,c,4,1],0,hist,()=>roll,game[1],game[0]).a
+ }
+ const twice=[0,2,0,2,0],three=[0,2,...twice]
+ assert.equal(respond([0,2,0],.1),'steal')
+ assert.equal(respond(twice,.099),1)
+ assert.equal(respond(twice,.1),2)
+ assert.equal(respond(twice,.199),2)
+ assert.equal(respond(twice,.2),'steal')
+ assert.equal(respond(three,.349),2)
+ assert.equal(respond(three,.35),'steal')
+ assert.equal(respond(three,.1,0),1)
+ assert.equal(respond([...three,1,0,2,0],.1),'steal')
+ assert.equal(respond([...three,0],.1),'steal')
+ assert.equal(respond(three,.1,1,3),'steal')
+ assert.equal(respond(three,.25,1,5),'steal')
+}
 let m
 function setup(id,loss=0){
  m=free(id)

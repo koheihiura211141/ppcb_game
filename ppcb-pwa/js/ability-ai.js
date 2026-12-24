@@ -20,6 +20,19 @@ export function choose(id,s,lost,hist,rng,p,hero){
  const stubborn=p.ids.has('grit')&&!p.used.has('grit')&&f<5
  const bonus=Number(p.ids.has('mercy')&&e<=2)
  if(c>=4&&c-1+bonus>=e&&f<c&&id>=4)return {a:4}
+ if(id===7&&f>0&&p.turn>=6){
+  // Count completed pairs before the latest charge, within this round only.
+  const last=hist.slice(-Math.min(7,p.turn-1))
+  if(last.at(-1)?.a===0){
+   let pairs=0
+   for(let i=last.length-3;i>=0&&last[i].a===0&&last[i+1].a===2;i-=2)pairs++
+   if(pairs>=2&&rng()<(pairs===2 ? .2 : .35)){
+    // Occasionally keep the charge for a finisher instead of trading attacks.
+    if(!c||rng()<.1)return {a:1}
+    return {a:2}
+   }
+  }
+ }
  if(hero&&id===4&&p.deciding&&c&&p.turn>=3&&hist.at(-1)?.a===0&&hist.at(-2)?.a===0&&rng()<.8){
   return {a:2,interruptCharge:true}
  }
