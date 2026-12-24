@@ -1,0 +1,46 @@
+﻿<!doctype html><html lang="ja"><meta charset="utf-8"><title>ツキコ｜拍手中の口元</title>
+<style>
+body{margin:0;background:#fff6e8;color:#182f40;font:bold 18px system-ui}main{display:flex;gap:12px;padding:14px}article{flex:1;min-width:0;border-radius:12px;overflow:hidden;background:white}h3{margin:12px;font-size:18px}section{position:relative;overflow:hidden;aspect-ratio:1.06;background:radial-gradient(#f6fff8,#b8dfd7)}canvas{position:absolute;width:137%;left:-18.5%;top:0%}section+section{margin-top:5px;aspect-ratio:1.87}section+section canvas{width:276%;left:-88%;top:-117%}
+</style><main></main><script>
+const sheet=new Image()
+sheet.onload=()=>{
+for(const [i,label] of ['A　読めてたよ！','B　もうためさせない！','C　今がチャンス！'].entries()){
+const article=document.createElement('article')
+article.innerHTML='<h3>'+label+'</h3><section><canvas width="1024" height="768"></canvas></section><section><canvas width="1024" height="768"></canvas></section>'
+document.querySelector('main').append(article)
+const [canvas,detail]=article.querySelectorAll('canvas'),ctx=canvas.getContext('2d')
+ctx.drawImage(sheet,0,0,1024,768,0,0,1024,768)
+{
+const patch=document.createElement('canvas');patch.width=1024;patch.height=768
+const g=patch.getContext('2d');g.scale(2,2);g.lineCap=g.lineJoin='round'
+function path(d,color,width,fill){const line=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(line)}if(width){g.strokeStyle=color;g.lineWidth=width;g.stroke(line)}}
+const ink='#251619',skin='#ffceb5'
+path('M234 173Q251 165 286 173L284 203Q263 228 239 205Z',null,0,skin)
+if(i===0){
+ path('M241 185Q250 198 260 187Q269 197 281 180',ink,2.4)
+ path('M278 179l5 2',ink,1.6)
+ path('M317 116Q319 130 327 131Q319 132 317 144Q315 133 306 131Q315 129 317 116','#bf7928',1,'#fff49c')
+}else if(i===1){
+ path('M207 140Q222 145 233 149 M283 149Q298 144 307 138','#100c0b',2.3)
+ path('M243 193Q242 185 250 183Q260 181 272 183Q280 184 279 193Q277 197 271 196Q259 193 249 197Q242 198 243 193Z',ink,1.8,'#fff9f2')
+ path('M244 191Q259 187 278 190 M250 190l1 3 M273 189l-1 -2','#bb9288',1)
+}else{
+ path('M275 143Q290 122 312 139L322 153L318 159L279 158Z',null,0,skin)
+ path('M277 151Q276 129 295 128Q313 128 311 153Q291 167 277 151',null,0,'#fff9f7')
+ g.save();g.beginPath();g.ellipse(293,144,13,16,-.05,0,Math.PI*2);g.clip()
+ const purple=g.createLinearGradient(293,129,293,160);purple.addColorStop(0,'#241735');purple.addColorStop(.6,'#62428b');purple.addColorStop(1,'#d797e4')
+ g.fillStyle=purple;g.fillRect(277,126,34,36)
+ path('M296 140L298 147L305 149L298 151L296 158L293 151L286 149L293 147Z',null,0,'#ffe580')
+ g.fillStyle='white';g.beginPath();g.ellipse(288,137,4,6,.3,0,Math.PI*2);g.fill();g.restore()
+ path('M276 148Q276 127 294 126Q311 126 313 150Q309 131 295 131Q279 131 276 148Z',ink,1.6,ink)
+ path('M307 133l6 -5 M311 138l6 -3 M312 145l5 1',ink,2)
+ path('M243 182Q262 188 279 179Q276 201 261 202Q249 201 243 182Z',ink,1.8,'#8f4242')
+ path('M251 195Q260 187 272 194Q262 207 251 195Z',null,0,'#ff9484')
+}
+ctx.filter='blur(0.67px)';ctx.drawImage(patch,0,0);ctx.filter='none'
+}
+detail.getContext('2d').drawImage(canvas,0,0)
+}
+}
+sheet.src='../assets/characters/specialist/update-v2/clap-2.png'
+</script></html>

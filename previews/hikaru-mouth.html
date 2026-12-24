@@ -1,0 +1,38 @@
+﻿<!doctype html><html lang="ja"><meta charset="utf-8"><title>ヒカル｜拍手中の口元</title>
+<style>
+body{margin:0;background:#fff6e8;color:#182f40;font:bold 18px system-ui}main{display:flex;gap:12px;padding:14px}article{flex:1;min-width:0;border-radius:12px;overflow:hidden;background:white}h3{margin:12px;font-size:18px}section{position:relative;overflow:hidden;aspect-ratio:1.06;background:radial-gradient(#f6fff8,#b8dfd7)}canvas{position:absolute;width:180%;left:-40%;top:-3%}section+section{margin-top:5px;aspect-ratio:2.65}section+section canvas{width:470%;left:-190%;top:-374%}
+</style><main></main><script>
+const sheet=new Image()
+sheet.onload=()=>{
+for(const [i,label] of ['通常の拍手','A　口角を抑えて、ぐっとこらえる','B　奥歯まで強くかみしめる'].entries()){
+const article=document.createElement('article')
+article.innerHTML='<h3>'+label+'</h3><section><canvas width="768" height="576"></canvas></section><section><canvas width="768" height="576"></canvas></section>'
+document.querySelector('main').append(article)
+const [canvas,detail]=article.querySelectorAll('canvas'),ctx=canvas.getContext('2d')
+ctx.drawImage(sheet,0,576,768,576,0,0,768,576)
+if(i){
+const patch=document.createElement('canvas');patch.width=768;patch.height=576
+const g=patch.getContext('2d');g.scale(1.5,1.5);g.lineCap=g.lineJoin='round'
+function path(d,color,width,fill){const line=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(line)}if(width){g.strokeStyle=color;g.lineWidth=width;g.stroke(line)}}
+const shade=g.createLinearGradient(243,161,278,191)
+shade.addColorStop(0,'#ffc29a');shade.addColorStop(1,'#ffbc8a')
+path('M234 166L282 154Q297 155 291 179Q278 195 245 190Q236 185 234 166',null,0,shade)
+const enamel=g.createLinearGradient(261,162,265,181)
+enamel.addColorStop(0,'#e6d7d0');enamel.addColorStop(.38,'#fffaf5');enamel.addColorStop(1,'#efe5df')
+if(i===1){
+path('M242 176Q245 171 257 168Q267 165 279 164C285 163 287 171 284 174C281 176 276 174 269 176Q258 177 248 182C243 184 240 181 242 176Z','#44302a',1.55,enamel)
+path('M242 178q3 -3 5 -2t6 -1 M275 170q3 -3 5 -1t5 -1','#a28a7c',.95)
+}else{
+path('M240 179C243 170 263 163 278 161Q285 160 287 167Q289 175 284 176Q266 174 249 184Q239 188 240 179Z','#402c26',1.55,enamel)
+path('M241 179Q246 175 249 176Q264 169 276 169Q279 166 282 169L286 169','#af978c',1)
+path('M239 181l2 -4 M286 164l2 4','#633e32',1.35)
+}
+const mark='M319 67Q329 71 329 60 M338 60Q337 71 348 67 M348 77Q337 74 339 86 M329 86Q330 75 319 77'
+path(mark,'#fff9f1',7);path(mark,'#de3527',4)
+ctx.filter='blur(0.67px)';ctx.drawImage(patch,0,0);ctx.filter='none'
+}
+detail.getContext('2d').drawImage(canvas,0,0)
+}
+}
+sheet.src='../assets/characters/sporty/update-v2/clap-v5.png'
+</script></html>

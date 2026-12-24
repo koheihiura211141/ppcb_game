@@ -1,0 +1,96 @@
+<!doctype html><meta charset="utf-8"><base href="../"><link rel="stylesheet" href="css/game.css">
+<pre id="result">RUNNING</pre><div class="arena" id="preview"></div>
+<script>
+window.addEventListener('error',e=>document.querySelector('#result').textContent='FAIL '+e.message+' '+e.filename);
+window.addEventListener('unhandledrejection',e=>document.querySelector('#result').textContent='FAIL '+e.reason);
+</script>
+<script type="module">
+import {facePath,clapFace,clap,setCharacter,characterMarkup,pose} from './js/animation.js';
+import {rngSeed,ai} from './js/ai-engine.js';
+import {choose,chooseOpponent} from './js/ability-ai.js';
+import {createMatch,resetRound} from './js/ability-match.js';
+import {settings} from './js/settings.js';
+const out=document.querySelector('#result');
+function check(ok,msg){if(!ok)throw Error(msg)}
+try{
+ settings.sound=false;settings.speed='fast';
+ const state=[4,0,4,0];
+ for(const a of [2,3,4,'surprise']){
+  check(clapFace(1,state,4,a,0,()=>.599)==='jinta','attack');
+  check(!clapFace(1,state,4,a,0,()=>.60),'60%');
+ }
+ for(const a of [0,1])check(!clapFace(1,state,4,a,0,()=>0),'nonattack');
+ check(!clapFace(2,state,4,2,2)&&clapFace(2,state,4,0,3)==='hikaru','third guard');
+ check(!clapFace(3,state)&&!clapFace(3,[4,1,4,1])&&clapFace(3,[4,0,4,1])==='shigeo','zero');
+ check(!clapFace(4,[4,4,4,4])&&!clapFace(4,[4,3,4,0])&&clapFace(4,[4,4,4,3])==='tsukiko','four');
+ check(!clapFace(6,[3,0,4,0],5)&&clapFace(6,[3,2,4,0],6)==='chris','half');
+ check(!clapFace(6,[2,2,2,0],4)&&!clapFace(6,[2,0,1,0],4),'Chris must lead');
+ check(clapFace(6,[2,2,3,5],4)==='chris'&&!clapFace(6,[2,3,3,0],4),'player charge');
+ check(!clapFace(5,state)&&!clapFace(7,state),'other');
+ const tsukiko=createMatch('ローグライトモード',4,true,[]);
+ resetRound(tsukiko,[1,0]);
+ const decide=(turn,history,roll,hero=tsukiko[0])=>{
+  tsukiko[1].turn=turn;
+  return choose(4,[4,1,4,4],1,history.map(a=>({a})),()=>roll,tsukiko[1],hero);
+ };
+ const interrupt=decide(3,[0,0],.799);
+ check(interrupt.a===2&&interrupt.interruptCharge,'charge interruption');
+ check(clapFace(4,[4,4,4,1],4,2,0,Math.random,interrupt)==='tsukiko-smile','smile overrides tears');
+ check(clapFace(4,[4,2,4,1],4,2,0,Math.random,interrupt)==='tsukiko-smile','smile');
+ check(!clapFace(4,[4,2,4,1],4,2,0),'ordinary attack');
+ for(const move of [decide(3,[0,0],.8),decide(2,[0,0],0),decide(3,[1,0],0),decide(3,[0,0],0,null)]){
+  check(!move.interruptCharge&&clapFace(4,[4,4,4,1],4,move.a,0,Math.random,move)==='tsukiko','tears retained');
+ }
+ // Equal decisions include the flags that trigger Tsukiko and Takeshi's expressions.
+ const seen=new Set();
+ for(let id=1;id<=7;id++){
+  const free=createMatch('free',id,true,['counter']);
+  const rogue=createMatch('ローグライトモード',id,false,['counter']);
+  const plain=createMatch('free',id,false);
+  check(plain===null,'no abilities');
+  for(const history of [[1,1,0,0],[1,0,1,1]]){
+   const hist=history.map(a=>({a,c:2,band:1}));
+   for(const game of [free,rogue]){
+    resetRound(game,[1,0]);
+    game[1].turn+=hist.length;
+    game[1].lostToSpecial=true;
+   }
+   const view=[4,2,2,2];
+   check(chooseOpponent(id,view,1,hist,rngSeed(42),plain).a===ai(id,view,1,hist,rngSeed(42)).a,'plain AI');
+   const r1=rngSeed(42),r2=rngSeed(42);
+   for(let n=0;n<80;n++){
+    const actual=chooseOpponent(id,view,1,hist,r1,free);
+    const expected=choose(id,view,1,hist,r2,rogue[1],rogue[0]);
+    const expression=move=>clapFace(id,[2,2,4,2],4,move.a,3,()=>0,move);
+    check(actual.a===expected.a&&expression(actual)===expression(expected),'mode parity '+id);
+    seen.add(expression(actual));
+   }
+  }
+ }
+ check(seen.has('tsukiko-smile')&&seen.has('takeshi'),'free battle tactical expressions');
+ const game=createMatch('ローグライトモード',5,true,[]);
+ resetRound(game,[1,0]);game[1].turn=3;
+ for(const c of [2,4]){
+  const move=choose(5,[4,c,4,2],1,[{a:1},{a:1}],()=>0,game[1],game[0]);
+  check(move.a===(c===4?4:0)&&clapFace(5,state,4,move.a,0,Math.random,move)==='takeshi','aim special');
+  check(!clapFace(5,state,4,move.a,0),'normal move');
+ }
+ for(const [id,name] of [[1,'jinta'],[2,'hikaru'],[3,'shigeo'],[4,'tsukiko'],[4,'tsukiko-smile'],[5,'takeshi'],[6,'chris']]){
+  setCharacter(id);
+  document.querySelector('#preview').innerHTML=characterMarkup('idle','boy');
+  const boy=document.querySelector('#boy');
+  let frames=0;
+  const obs=new MutationObserver(()=>{
+   const layer=boy.querySelector('.clap-face');
+   if(layer&&boy.dataset.expression===name&&boy.querySelector('.sprite-eyes').hidden)frames++;
+  });
+  obs.observe(boy,{attributes:true,attributeFilter:['data-frame']});
+  await clap(name);obs.disconnect();
+  check(frames===12&&!boy.querySelector('.clap-face'),name+' '+frames);
+  pose('idle');
+  check(boy.dataset.expression==='normal',name+' idle');
+  const img=new Image();img.src=facePath(name);await img.decode();
+ }
+ out.textContent='PASS clap faces and 84 frames';
+}catch(e){out.textContent='FAIL '+e.stack}
+</script>

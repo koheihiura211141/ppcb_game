@@ -1,7 +1,7 @@
 import {music,battleMusic,withMusicPaused} from './music.js';
 import {abilities,kits,describe,skillName} from './abilities.js'
 import {createMatch,resetRound,status,play} from './ability-match.js'
-import {choose} from './ability-ai.js'
+import {chooseOpponent} from './ability-ai.js'
 import {prepareCutins,revealPose,showSkill,showPassives} from './special-cutin.js';
 import {playEnding} from './ending.js';
 import {loadStory,mountDialogue} from './dialogue.js';
@@ -16,12 +16,14 @@ import {resolve,legal,end,flip,rules} from './battle-engine.js';
 import {record,stages,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings} from './settings.js';
-import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
+import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,clapFace,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound,unlockAudio,battleCue,actionSoundsReady,bindSelectionSounds} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
 let match,opening=[],pendingRound,freeSkills=false
+let guardedAttacks=0;
 function initializeRound(loser){
+ guardedAttacks=0;
  s=[4,0,4,0]
  opening=[]
  pendingRound=null
@@ -167,10 +169,14 @@ async function select(){music('menu');storyRun=null;
  }catch(error){if(request===selectionRequest)fatal(error);}
 }
 function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5、特殊能力アリは10）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu" data-confirm-menu>メニューに戻る</button></section>`)}
-function prepare(){hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:choose(id,flip(s),score[0],hist,Math.random,match?.[1])}
+function prepare(){
+ hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:chooseOpponent(id,flip(s),score[0],hist,Math.random,match)
+}
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
- await prepareSprites();await whenBattleResumed();await clap();await whenBattleResumed();
+ await prepareSprites();await whenBattleResumed();
+ const face=tutorial&&!tutorial.step.practice?null:clapFace(id,s,match?.[0].max??rules.initialHP,hidden.a,guardedAttacks,Math.random,hidden);
+ await clap(face);await whenBattleResumed();
  pose('idle');phase='play';$('app').dataset.turnStage='command';$('callout').textContent='コマンドを選ぼう！';update();
 }
 async function beginRound(){
@@ -364,6 +370,7 @@ async function act(cmd){
  await whenBattleResumed()
  if(!arena.isConnected)return
  match=next
+ if(playerBlocked)guardedAttacks++;
  const damage=r.x||r.y
  if(damage)sound(damage===1?'damage-small':'damage-large')
  record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;

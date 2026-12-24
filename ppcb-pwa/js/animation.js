@@ -39,6 +39,23 @@ export const manifest=await fetch(new URL('../data/character-assets.json',import
 export let assets=manifest.characters.boy;
 export function setCharacter(id){const name=manifest.aiCharacterMap[id];if(!manifest.characters[name])throw Error('未登録キャラクター: '+name);assets=manifest.characters[name]}
 const battleBackgrounds={'guard':'guard','charge':'charge','attack':'attack','heavy-attack':'strong-attack','special':'special','damage-small':'damage','damage-large':'damage','damage-critical':'damage'};
+const faces = {1:'jinta',2:'hikaru',3:'shigeo',4:'tsukiko',5:'takeshi',6:'chris'};
+export const facePath = name => 'assets/characters/expressions/'+name+(['hikaru','takeshi','tsukiko-smile'].includes(name)?'.png':'.svg');
+
+// Decide once for both claps, after the opponent has committed to a move.
+export function clapFace(id,[hp,charge,enemyHp,enemyCharge],maxHp,action,blocks,random=Math.random,decision={}){
+ switch(Number(id)){
+  case 1: return [2,3,4,'surprise'].includes(action) && random()<0.6 ? faces[1] : null;
+  case 2: return blocks>=3 ? faces[2] : null;
+  case 3: return charge===0 && enemyCharge>0 ? faces[3] : null;
+  case 4:
+   if(decision.interruptCharge)return 'tsukiko-smile';
+   return charge>=4 && enemyCharge<4 ? faces[4] : null;
+  case 5: return decision.aimSpecial ? faces[5] : null;
+  case 6: return hp*2<=maxHp && enemyHp>hp && charge<=2 ? faces[6] : null;
+  default: return null;
+ }
+}
 // Keep the active opponent's decoded images alive through the match.
 let preparedAssets,preparedImages=[],preparedReady;
 export async function prepareSprites(refresh=false){
@@ -48,6 +65,9 @@ export async function prepareSprites(refresh=false){
   const paths=new Set(['assets/ui/vs_retro.png','assets/ui/health-hearts.png','assets/backgrounds/bg-classroom.png',
    ...Object.values(selected.sheets).map(s=>s.image),
    ...Object.values(battleBackgrounds).map(name=>`assets/backgrounds/bg-${name}.webp`)]);
+  const face=faces[Object.keys(manifest.aiCharacterMap).find(id=>manifest.characters[manifest.aiCharacterMap[id]]===selected)];
+  if(face)paths.add(facePath(face));
+  if(face==='tsukiko')paths.add(facePath('tsukiko-smile'));
   if(selected===manifest.characters.sister)paths.add('assets/backgrounds/bg-sister.png');
   preparedImages=Array.from(paths,src=>{const image=new Image();image.src=src;return image});
   preparedReady=Promise.all(preparedImages.map(image=>image.decode()));
@@ -123,7 +143,7 @@ function spriteStyle(frame){
 export function characterMarkup(name='idle',id=''){return `<div ${id?`id="${id}"`:''} class="character" role="img" aria-label="${assets.label||'赤い帽子の対戦相手の少年'}" data-character="${assets.kind||'boy'}" data-pose="${name}" data-expression="normal"><div class="sprite-base" style="${spriteStyle(assets.poses[name])}"></div>${clapLayers()}<div class="sprite-hands" hidden></div><div class="sprite-eyes" hidden></div></div>`;}
 export function renderFrame(frame,element=document.querySelector('#boy')){if(!element)return;element.dataset.lockedClap='false';element.dataset.fullClap='false';element.querySelectorAll('.sprite-clap-frame').forEach(n=>n.style.visibility='hidden');element.dataset.movingHands=String(!!frame.handsOnly&&frame.cell!==0);const base=element.querySelector('.sprite-base'),hands=element.querySelector('.sprite-hands');if(frame.handsOnly){base.style.cssText=spriteStyle(assets.poses.idle);hands.style.cssText=spriteStyle(frame);hands.hidden=frame.cell===0}else{base.style.cssText=spriteStyle(frame);hands.hidden=true}const eyes=element.querySelector(".sprite-eyes"),smile=frame.handsOnly&&assets.clap.expression;if(eyes){eyes.hidden=!smile;if(smile)eyes.style.cssText=spriteStyle(assets.clap.expression)}element.dataset.expression=smile?"smile":"normal";element.dataset.frame=`${frame.sheet}:${frame.cell}`;}
 export function pose(name,scenery=name){const el=document.querySelector('#boy');if(!el)return;renderFrame(assets.poses[name],el);el.dataset.pose=name;backgroundPose(scenery,el);}
-export async function clap(){
+export async function clap(face=null){
  if(settings.sound)await clapReady;
  await whenBattleResumed();
  const el=document.querySelector('#boy');
@@ -132,12 +152,32 @@ export async function clap(){
  if(settings.speed==='none')return;
  const {frames,lockedLayers,contactFrame=animation.contactFrame}=assets.clap;
  const contact=contactFrame-1;
- for(let n=0;n<animation.repetitions;n++){
-  for(let i=0;i<frames.length;i++){
-   if(lockedLayers)renderLockedClap(i,el);
-   else renderFrame(frames[i],el);
-   if(i===contact)sound();
-   await wait(animation.frameDurationMs);
+ const overlay=face && document.createElement('img');
+ if(overlay){
+  overlay.src=facePath(face);
+  overlay.alt='';
+  overlay.className='clap-face';
+  overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none';
+  el.append(overlay);
+ }
+ try{
+  for(let n=0;n<animation.repetitions;n++){
+   for(let i=0;i<frames.length;i++){
+    if(lockedLayers)renderLockedClap(i,el);
+    else renderFrame(frames[i],el);
+    if(overlay){
+     // Match the exact translation and scale of this cel, including Shigeo's zoom.
+     const layer=el.querySelector(lockedLayers?'[data-clap-index="'+i+'"]':'.sprite-base');
+     overlay.style.transform=layer.style.transform;
+     el.querySelector('.sprite-eyes').hidden=true;
+     el.dataset.expression=face;
+    }
+    if(i===contact)sound();
+    await wait(animation.frameDurationMs);
+   }
   }
+ }finally{
+  overlay?.remove();
+  if(face)el.dataset.expression='normal';
  }
 }

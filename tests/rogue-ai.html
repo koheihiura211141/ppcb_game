@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><pre id="result"></pre>
 <script type="module">
 const out=document.querySelector('#result')
-import {choose} from '../js/ability-ai.js'
+import {chooseOpponent} from '../js/ability-ai.js'
 import {rngSeed} from '../js/ai-engine.js'
 import {createMatch,resetRound} from '../js/ability-match.js'
 try{
@@ -18,7 +18,7 @@ try{
   const rng=rngSeed(123)
   let count=0
   for(let i=0;i<5000;i++){
-   const move=choose(id,[4,c,4,f],lost,hist,rng,p,free?null:hero).a
+   const move=chooseOpponent(id,[4,c,4,f],lost,hist,rng,game).a
    if(move===action)count++
   }
   return count/5000
@@ -26,10 +26,13 @@ try{
  const guards={history:[1,0,1,2]}
  check(Math.abs(rate(2,0,guards)-.4)<.025,'Hikaru')
  check(rate(3,2,{special:true})>.65&&rate(3,2,{special:true,f:1})===rate(3,2,{f:1}),'Shigeo')
- check(Math.abs(rate(4,3)-.1)<.02&&Math.abs(rate(4,3,{free:true,f:0})-.2)<.025,'Tsukiko heavy')
+ check(Math.abs(rate(4,3)-.1)<.02&&rate(4,3,{free:true,f:0})===rate(4,3,{f:0}),'Tsukiko heavy')
  check(rate(4,2,{history:[0,0]})>.75&&rate(4,2,{history:[0,1]})===0,'Tsukiko')
  check(rate(5,0,guards)>rate(5,0)&&rate(5,4,{...guards,c:4})>rate(5,4,{c:4}),'Takeshi')
- const chris={skills:['roll'],history:Array(10).fill(1)}
+ // Separate the active-skill response from the 20% anti-guard decision.
+ const chris={skills:['roll'],history:Array(10).fill(2)}
+ const guardedChris=rate(6,'analyze',{skills:['roll'],history:Array(10).fill(1)})
+ check(Math.abs(guardedChris-.8*.85)<.025,'Chris frequent guard')
  check(rate(6,'analyze',{skills:['roll']})===0,'Chris initial cooldown')
  check(rate(6,'analyze',chris)>.8&&rate(6,'analyze',{...chris,used:{roll:1}})<.15,'Chris')
  check(rate(7,2,{skills:['denial']})>rate(7,2),'Sister')

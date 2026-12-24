@@ -1,0 +1,32 @@
+﻿<!doctype html><html lang="ja"><meta charset="utf-8"><title>タケシ｜拍手中の口元</title>
+<style>
+body{margin:0;background:#fff6e8;color:#182f40;font:bold 18px system-ui}main{display:flex;gap:12px;padding:14px}article{flex:1;min-width:0;border-radius:12px;overflow:hidden;background:white}h3{margin:12px;font-size:18px}section{position:relative;overflow:hidden;aspect-ratio:1.06;background:radial-gradient(#f6fff8,#b8dfd7)}canvas{position:absolute;width:158%;left:-29%;top:0%}section+section{margin-top:5px;aspect-ratio:2.65}section+section canvas{width:390%;left:-151%;top:-331%}
+</style><main></main><script>
+const sheet=new Image()
+sheet.onload=()=>{
+for(const [i,label] of ['通常の拍手','A　すっと真顔になる','B　口を固く結ぶ'].entries()){
+const article=document.createElement('article')
+article.innerHTML='<h3>'+label+'</h3><section><canvas width="1024" height="768"></canvas></section><section><canvas width="1024" height="768"></canvas></section>'
+document.querySelector('main').append(article)
+const [canvas,detail]=article.querySelectorAll('canvas'),ctx=canvas.getContext('2d')
+ctx.drawImage(sheet,1024,768,1024,768,0,0,1024,768)
+if(i){
+const patch=document.createElement('canvas');patch.width=1024;patch.height=768
+const g=patch.getContext('2d');g.scale(2,2);g.lineCap=g.lineJoin='round'
+function path(d,color,width,fill){const line=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(line)}if(width){g.strokeStyle=color;g.lineWidth=width;g.stroke(line)}}
+const shade=g.createLinearGradient(224,184,304,194)
+shade.addColorStop(0,'#ffad6c');shade.addColorStop(.55,'#ffb173');shade.addColorStop(1,'#ffae6e')
+path('M221 180 Q262 179 295 170 Q303 168 302 188 Q297 211 260 211 Q229 212 221 180',null,0,shade)
+if(i===1){
+path('M242 191Q252 190 263 190L283 189','#2e1915',2)
+}else{
+path('M237 194Q245 189 258 189Q276 187 288 191','#291711',2.2)
+path('M256 196Q263 197 270 195','#c47442',1.2)
+}
+ctx.filter='blur(0.67px)';ctx.drawImage(patch,0,0);ctx.filter='none'
+}
+detail.getContext('2d').drawImage(canvas,0,0)
+}
+}
+sheet.src='../assets/characters/bully/clap-from-gif.png'
+</script></html>

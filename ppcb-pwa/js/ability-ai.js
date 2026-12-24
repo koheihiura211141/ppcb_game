@@ -2,7 +2,12 @@ import {rules} from './battle-engine.js'
 import {ai} from './ai-engine.js'
 import {status} from './ability-match.js'
 
-export function choose(id,s,lost,hist,rng,p){
+// Both ability modes use the same public state before the player chooses.
+export function chooseOpponent(id,s,lost,hist,rng,match){
+ return choose(id,s,lost,hist,rng,match?.[1],match?.[0])
+}
+
+export function choose(id,s,lost,hist,rng,p,hero){
  if(!p)return ai(id,s,lost,hist,rng)
  const [h,c,e,f]=s
  // The original policy table only covers HP 1..4 and charge 0..5.
@@ -15,6 +20,14 @@ export function choose(id,s,lost,hist,rng,p){
  const stubborn=p.ids.has('grit')&&!p.used.has('grit')&&f<5
  const bonus=Number(p.ids.has('mercy')&&e<=2)
  if(c>=4&&c-1+bonus>=e&&f<c&&id>=4)return {a:4}
+ if(hero&&id===4&&p.deciding&&c&&p.turn>=3&&hist.at(-1)?.a===0&&hist.at(-2)?.a===0&&rng()<.8){
+  return {a:2,interruptCharge:true}
+ }
+ if(hero&&id===5&&p.deciding&&((!p.locked&&c<rules.abilityMaxCharge)||c>=4)){
+  const last=hist.slice(Math.max(0,hist.length-Math.min(4,p.turn-1)))
+  const guards=last.filter(r=>r.a===1).length
+  if(guards>=2&&rng()<guards*.22)return {a:c>=4?4:0,aimSpecial:true}
+ }
  const chances={
   surprise : 0.24,
   pierce : 0.45+.55*guard,
