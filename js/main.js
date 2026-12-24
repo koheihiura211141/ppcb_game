@@ -111,7 +111,7 @@ function story(){
    <div id="normal-description"><b>ノーマル：</b>勝ち進んでストーリーを楽しもう！</div>
    <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※コンティニューなし、激ムズ</span></div>
   </div>
-  <button data-nav="menu" aria-label="戻る"></button>
+  <button data-nav="menu" aria-label="もどる"></button>
  </section>`);
  bindSelectionSounds($('app').querySelector('.story-picker'));
 }

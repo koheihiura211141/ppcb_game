@@ -18,6 +18,12 @@ function checkFit(selector){
  const rect=q(selector).getBoundingClientRect()
  check(doc.scrollWidth===doc.clientWidth&&doc.scrollHeight===doc.clientHeight,selector+' スクロール')
  check(rect.left>=0&&rect.top>=0&&rect.right<=doc.clientWidth&&rect.bottom<=doc.clientHeight,selector+' 見切れ')
+ if(selector==='.library'){
+  const back=q('.library-back').getBoundingClientRect()
+  check(Math.abs(rect.height-rect.width*2/3)<1,'背景の縦横比')
+  check(back.left>=rect.left+rect.width*.884&&back.right<=rect.right,'看板右のもどる')
+  check(back.top>=rect.top&&back.bottom<q('.red').getBoundingClientRect().top,'本の上のもどる')
+ }
 }
 try{
  await reachMenu(frame)

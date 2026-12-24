@@ -103,8 +103,10 @@ body.menu-screen #app{max-width:none;margin:0;padding:0;min-height:100svh;height
  --edge:polygon(1% 15%,7% 7%,86% 7%,88% 0,100% 16%,99% 89%,94% 99%,6% 99%,1% 91%)
 }
 .story-picker [data-nav="menu"]{
- grid-column:1/-1;width:22%;margin-left:-15%;
- --ratio:193/83;--size:621.24%;--at:2.1% 97.8%;--edge:inset(1% round 22% / 50%)
+ grid-column:1/-1;width:25%;margin-left:-15%;
+}
+.story-picker [data-nav="menu"]::before{
+ background:url('../assets/menu/story-back.png') center/contain no-repeat;aspect-ratio:512/195
 }
 .story-picker button:is(:hover,:focus-visible){filter:drop-shadow(0 0 6px #ffda42)}
 .story-note{
@@ -135,7 +137,7 @@ body.menu-screen #app{max-width:none;margin:0;padding:0;min-height:100svh;height
 @media (max-aspect-ratio:1/1){
  .story-picker{padding:4%;row-gap:5vw}
  .story-picker::before{inset:10% 1% 19%}
- .story-picker [data-nav="menu"]{width:32%;margin:0}
+ .story-picker [data-nav="menu"]{width:36%;margin:0}
 }
 body:has(.story-picker)>.page-controls{position:fixed;top:0;right:0;margin:0;padding:6px;z-index:2}
 body:has(.story-picker)>footer{display:none}

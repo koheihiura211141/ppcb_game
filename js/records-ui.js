@@ -12,8 +12,8 @@ export function library(root,earned,open){
   <button class="volume red" aria-label="トロフィー ${earned.size}/${total}"><span>（${earned.size}/${total}）</span></button>
   <i class="pointer" hidden></i>
   <div class="guide-line" aria-live="polite">${intro}</div>
- </section>
- <button class="library-back" data-nav="menu">もどる</button>`
+  <button class="library-back" data-nav="menu">もどる</button>
+ </section>`
  const scene=root.firstElementChild,books=[...scene.querySelectorAll('.volume')]
  const pointer=scene.querySelector('.pointer'),line=scene.querySelector('.guide-line')
  let index=-1,busy=false

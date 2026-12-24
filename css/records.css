@@ -19,7 +19,10 @@ body:has(#app:is([data-phase=library],[data-phase=album]))>.page-controls{
 }
 .library>*{position:absolute}
 .library-back,.album header button{background:#51251a;border:2px solid #ffcb58;color:#fff5ce;padding:6px 14px}
-.library-back{position:absolute;left:16px;top:8px;font-size:15px;min-height:40px}
+.library-back{
+ top:3%;right:1%;width:10.5%;height:clamp(30px,8cqw,44px);
+ padding:0;border-width:min(.4cqw,2px);font-size:min(3cqw,18px);white-space:nowrap
+}
 .shelf-patch{inset:34% 80% 50% 13%;background:linear-gradient(90deg,#482b30,#5e3732 26%,#33202b 28%,#261b2c 40%,#171324 72%);mask-image:linear-gradient(transparent,#000 7% 93%,transparent);clip-path:polygon(0 0,96% 0,76% 100%,0 100%)}
 .library .volume{
  top:24%;width:37%;height:49%;border:0;border-radius:0;padding:0;
@@ -76,7 +79,6 @@ dialog.prizes{width:min(94vw,105svh,760px);max-width:none;padding:0;border:none;
 @media(max-width:700px),(max-height:500px){
  #app[data-phase=library]{padding:56px 6px 10px}
  #app[data-phase=album]{padding:62px 12px 12px}
- .library-back{left:12px;top:6px;padding:5px 12px}
  .album{padding:10px}
  .filters{gap:5px}
 }
