@@ -5,7 +5,11 @@ import {status} from './ability-match.js'
 
 const chrisResponseRate=.2
 
-// Only roguelite supplies the hero. Decisions use public state before commands are revealed.
+// Both ability modes use the same public state before the player chooses.
+export function chooseOpponent(id,s,lost,hist,rng,match){
+ return choose(id,s,lost,hist,rng,match?.[1],match?.[0])
+}
+
 export function choose(id,s,lost,hist,rng,p,hero){
  if(!p)return ai(id,s,lost,hist,rng)
  const [h,c,e,f]=s
@@ -24,6 +28,19 @@ export function choose(id,s,lost,hist,rng,p,hero){
  const equipped=skill=>!hero.sealed&&hero.ids.has(skill)
  const countered=hero&&id>=6&&(ready('counter')||ready('roll'))
  if(c>=4&&c-1+bonus>=e&&f<c&&id>=4&&!countered)return {a:4}
+ if(id===7&&f>0&&p.turn>=6){
+  // Count completed pairs before the latest charge, within this round only.
+  const last=hist.slice(-Math.min(7,p.turn-1))
+  if(last.at(-1)?.a===0){
+   let pairs=0
+   for(let i=last.length-3;i>=0&&last[i].a===0&&last[i+1].a===2;i-=2)pairs++
+   if(pairs>=2&&rng()<(pairs===2 ? .2 : .35)){
+    // Occasionally keep the charge for a finisher instead of trading attacks.
+    if(!c||rng()<.1)return {a:1}
+    return {a:2}
+   }
+  }
+ }
  if(hero){
   const last=hist.slice(Math.max(0,hist.length-Math.min(4,p.turn-1)))
   const guards=last.filter(r=>r.a===1).length
@@ -34,11 +51,11 @@ export function choose(id,s,lost,hist,rng,p,hero){
   }
   if(id===3&&p.lostToSpecial&&f>=2&&c&&rng()<.7)return {a:2}
   if(tsukiko){
-   if(p.deciding&&c&&last.at(-1)?.a===0&&last.at(-2)?.a===0&&rng()<.8)return {a:2}
+   if(p.deciding&&c&&last.at(-1)?.a===0&&last.at(-2)?.a===0&&rng()<.8)return {a:2,interruptCharge:true}
    // Replace the original post-loss heavy roll, retaining its charge window.
    if(lost&&c>=2&&c<=4&&base.w[4]!==1&&rng()<.1)return {a:3}
   }
-  if(id===5&&p.deciding&&guards>=2&&(canCharge||c>=4)&&rng()<guards*.22)return {a:c>=4?4:0}
+  if(id===5&&p.deciding&&guards>=2&&(canCharge||c>=4)&&rng()<guards*.22)return {a:c>=4?4:0,aimSpecial:true}
   if(id===7){
    const attackAction=c>=2?3:2
    if(c&&equipped('denial')&&!hero.used.has('denial')&&rng()<.75)return {a:2}

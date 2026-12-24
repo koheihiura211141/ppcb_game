@@ -4,7 +4,7 @@ import {mountRewards,mountBook} from './ability-ui.js'
 import {music,battleMusic,prepareMusic,withMusicPaused} from './music.js';
 import {abilities,describe,skillName} from './abilities.js'
 import {createMatch,resetRound,basic,status,play} from './ability-match.js'
-import {choose} from './ability-ai.js'
+import {chooseOpponent} from './ability-ai.js'
 import {prepareCutins,revealPose,showSkill,showPassives} from './special-cutin.js';
 import {playEnding} from './ending.js';
 import {loadStory,mountDialogue} from './dialogue.js';
@@ -19,7 +19,7 @@ import {resolve,legal,end,flip,rules,cost} from './battle-engine.js';
 import {record,names} from './ai-engine.js';
 import {award} from './round-manager.js';
 import {settings,saveSettings,settingsKey} from './settings.js';
-import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
+import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,clapFace,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound,unlockAudio,battleCue,actionSoundsReady,bindSelectionSounds} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
 import {$,fighter} from './ui.js';
@@ -28,7 +28,9 @@ let tracker
 const freeOwned=[null,null,null]
 let match,opening=[],pendingRound,freeSkills=false
 let wallMusicPending=false
+let guardedAttacks=0;
 function initializeRound(loser){
+ guardedAttacks=0;
  tracker?.reset()
  s=[4,0,4,0]
  opening=[]
@@ -109,7 +111,7 @@ function story(){
   <button data-nav="roguelite" aria-label="ローグライト" aria-describedby="roguelite-description"></button>
   <div class="story-note">
    <div id="normal-description"><b>ノーマル：</b>勝ち進んでストーリーを楽しもう！</div>
-   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※コンティニューなし、激ムズ</span></div>
+   <div id="roguelite-description"><b>ローグライト：</b>全員特殊能力アリ。勝つたびに能力GET！<br><span style="color:#c51616">※一度だけ再戦可能（姉を除く）</span></div>
   </div>
   <button data-nav="menu" aria-label="もどる"></button>
  </section>`);
@@ -129,7 +131,7 @@ async function playStoryScene(sceneId,next){
  }catch(error){fatal(error)}
 }
 async function storyMode(mode){
- tutorial=null;storyRun={mode,index:0,owned:[null,null,null]};
+ tutorial=null;storyRun={mode,index:0,owned:[null,mode==='ローグライトモード'?'rewind':null,null],acquiredReward:false};
  await playStoryScene(null,storyBeforeBattle);
 }
 function storyBeforeBattle(){
@@ -137,13 +139,20 @@ function storyBeforeBattle(){
  const stage=storyData.stages[storyRun.index];
  playStoryScene(stage.before,()=>start(stage.opponent));
 }
+function canRewind(){
+ return storyRun.mode==='ローグライトモード'&&storyData.stages[storyRun.index].opponent!==7&&storyRun.owned.includes('rewind')
+}
 function storyAfterBattle(won){
  music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu');
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
   phase='story-result';show(`<section class="story-retry">
    <img src="assets/story/game-over.png" alt="ゲームオーバー">
-   <button data-story="retry" aria-label="再挑戦する"></button>
+   ${canRewind()?`<button data-story="retry" class="rewind">
+    <span><span aria-hidden="true">↶</span> ${abilities.rewind.name}を使う</span>
+    <b>この試合に再挑戦</b>
+    <span>使用後は消滅 ／ 姉には無効</span>
+   </button>`:'<button data-story="retry" aria-label="再挑戦する"></button>'}
    <button data-confirm-menu data-nav="menu" aria-label="もどる"></button>
   </section>`);
   // Wait for movement so a stationary pointer doesn't select a button on entry.
@@ -195,12 +204,13 @@ async function select(){music('menu');storyRun=null;
 }
 function help(){phase='help';show(`<section class="help"><p class="eyebrow">HOW TO PLAY</p><h2>ためる。守る。相手を読む。</h2><p>拍手2回 → 技を選ぶ → 同時公開・結果 → 次の拍手！<br>相手のHPを0にするとラウンド勝利。2本先取で対戦勝利です。</p><ol><li><b>チャージ</b>：チャージ＋1（最大5、特殊能力アリは10）。被弾すると増加失敗、蓄積分も1減少。</li><li><b>ガード</b>：通常・強攻撃を完全防御。必殺技は1ダメージだけ軽減。</li><li><b>通常攻撃</b>：消費1。チャージ中の相手に1ダメージ。同じ攻撃とは相殺。</li><li><b>強攻撃</b>：消費2。チャージ中に2、通常攻撃中に1ダメージ。同じ攻撃とは相殺。</li><li><b>必殺技</b>：チャージ4以上で全消費。その数だけダメージ。通常・強攻撃に一方的に勝ちます。同威力の必殺技は相殺、異なる威力は差分ダメージ。</li></ol><p class="note">各ラウンドはHP4・チャージ0から。引き分けは取得数に加えず同じラウンドを再戦。本編にターン制限はありません。</p><button class="primary" data-nav="select">相手を選ぶ →</button><button data-nav="menu" data-confirm-menu>メニューに戻る</button></section>`)}
 function prepare(){
- const hero=storyRun?.mode==='ローグライトモード'?match?.[0]:null
- hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:choose(id,flip(s),score[0],hist,Math.random,match?.[1],hero)
+ hidden=tutorial&&!tutorial.step.practice?{a:tutorial.step.enemy}:chooseOpponent(id,flip(s),score[0],hist,Math.random,match)
 }
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
- await prepareSprites();await whenBattleResumed();await clap();await whenBattleResumed();
+ await prepareSprites();await whenBattleResumed();
+ const face=tutorial&&!tutorial.step.practice?null:clapFace(id,s,match?.[0].max??rules.initialHP,hidden.a,guardedAttacks,Math.random,hidden);
+ await clap(face);await whenBattleResumed();
  pose('idle');phase='play';$('app').dataset.turnStage='command';$('callout').textContent='コマンドを選ぼう！';update();
 }
 async function beginRound(){
@@ -450,11 +460,12 @@ async function act(cmd){
  await whenBattleResumed()
  if(!arena.isConnected)return
  match=next
+ if(playerBlocked)guardedAttacks++;
  const damage=r.x||r.y
  if(damage)sound(damage===1?'damage-small':'damage-large')
  tracker?.turn(old,commands,r,match?.[1].max??rules.initialHP)
  record(hist,old,a);s=r.s;total++;dealt+=r.y;taken+=r.x;
- if(storyRun?.mode==='ローグライトモード'&&id===3&&a===4&&end(s)===1)match[1].lostToSpecial=true
+ if(match&&id===3&&a===4&&end(s)===1)match[1].lostToSpecial=true
  shakeDamage($('effect').parentElement,Math.max(r.x,r.y));
  if(r.y)pose(s[2]===0||r.y>=3?'damage-critical':r.y===2?'damage-large':'damage-small');if(settings.motion&&settings.speed!=='none'&&r.x)$('effect').className='effect fx-hit';const clash=a>=2&&b>=2&&!r.x&&!r.y&&(!match||r.clash);if(clash)playClash($('effect'));await wait(animation.damageMs);await whenBattleResumed();const results=r.events?.length?skillResults(r.events):''
  const extras=[]
@@ -521,7 +532,17 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   dialog.showModal();
   return;
  }
- if(b.dataset.story==='retry'){if(storyRun.mode==='ローグライトモード')storyMode(storyRun.mode);else storyBeforeBattle();return}if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
+ if(b.dataset.story==='retry'){
+  if(!storyRun||phase!=='story-result')return
+  phase='story-transition'
+  if(canRewind()){
+   storyRun.owned[storyRun.owned.indexOf('rewind')]=null
+   start(storyData.stages[storyRun.index].opponent).catch(fatal)
+  }else if(storyRun.mode==='ローグライトモード')storyMode(storyRun.mode)
+  else storyBeforeBattle()
+  return
+ }
+ if(b.dataset.tutorial){if(['loading','animating','clapping'].includes(phase))return;
  if(b.dataset.tutorial==='exit'){sound('back');menu();return}
  if(b.dataset.tutorial==='previous'){sound('back');tutorialPrevious();return}
  if(b.dataset.tutorial==='restart'){startTutorial().catch(fatal);return}

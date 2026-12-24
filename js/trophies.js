@@ -27,7 +27,7 @@ export const trophies=[
   [25,'姉を超えし者',2,'ローグライトで姉を撃破する'],
   [26,'ゲームクリア！',2,'ノーマルモードをクリアする'],
   [27,'放課後の勇者',2,'ローグライトモードをクリアする'],
-  [28,'偉大すぎる無課金勇者',2,'特殊能力を一切装備せずローグライトモードをクリアする'],
+  [28,'偉大すぎる無課金勇者',2,'道中で能力を一度も獲得せずにローグライトモードをクリアする'],
   [29,'今日はこのくらいにしといたるわ',0,'相手の残り体力が1の状態で試合に敗北する'],
   [30,'放課後のチャンピオン',3,'他の29個のトロフィーをすべて獲得する']
 ].map(([id,name,grade,condition])=>({id,name,grade,condition,requiresAbilities:id>=9&&id<=15}))
@@ -123,7 +123,7 @@ export function trackMatch(store,{enemy,abilitiesEnabled,run,full=false,last=fal
    if(rogue)award(18+enemy)
    if(last&&run){
     award(rogue?27:26)
-    if(rogue&&!run.everEquipped)award(28)
+    if(rogue&&!run.acquiredReward)award(28)
    }
   }
   if(done&&!won&&hp===1)award(29)
