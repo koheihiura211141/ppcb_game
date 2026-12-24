@@ -2,7 +2,11 @@
 
 「パン、パン」の拍手のあと、相手の次の一手を読んでコマンドを選ぶ、1人用のブラウザ対戦ゲームです。攻め方や守り方が異なる7人のCPUと対戦できます。
 
-## 起動方法
+**[▶ ブラウザで今すぐ遊ぶ（GitHub Pages）](https://koheihiura211141.github.io/ppcb_game/)**
+
+インストールは不要です。初めて遊ぶ場合は、メニューの「チュートリアル」から操作とルールを確認できます。
+
+## ローカルでの起動方法（開発者向け）
 
 リポジトリのルートで、次のいずれかを実行して [ゲームを開きます](http://127.0.0.1:8080/)。本編の起動にビルドや依存パッケージのインストールは不要です。
 
@@ -12,7 +16,7 @@
 | Windows PowerShell | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/serve.ps1` |
 | Python 3 | `python -m http.server 8080 --bind 127.0.0.1` |
 
-ES Modules、JSON の読み込み、Web Worker を使うため、`index.html` は HTTP サーバー経由で開いてください。初めて遊ぶ場合は、メニューの「チュートリアル」から操作とルールを確認できます。
+ES Modules、JSON の読み込み、Web Worker を使うため、`index.html` は HTTP サーバー経由で開いてください。
 
 ## 遊び方
 
@@ -43,6 +47,8 @@ ES Modules、JSON の読み込み、Web Worker を使うため、`index.html` �
 > **初期化は取り消せません。** 「設定」→「データを初期化する」で確認後に「初期化する」を選ぶと、進行中のプレイが終了し、保存済みのトロフィーがすべて削除され、設定が初期値に戻ります。
 
 ## 配布用ビルド
+
+GitHub Pages は `gh-pages` ブランチのルートを公開しています。公開版を更新するには、`main` の変更を配布用ファイルに反映し、`gh-pages` にプッシュしてください。
 
 ### PWA
 
