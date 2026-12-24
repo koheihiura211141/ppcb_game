@@ -1,6 +1,5 @@
 import {grades,trophies} from './trophies.js'
 import {sound} from './audio.js'
-import {settings} from './settings.js'
 
 const total=trophies.length
 const intro='見たいデータの本を　えらんで'
@@ -9,16 +8,16 @@ export function library(root,earned,open){
  root.innerHTML=`<section class="library" aria-label="データ確認" tabindex="-1">
   <div class="shelf-patch"></div>
   <button class="volume blue" aria-label="能力図鑑"></button>
-  <button class="volume red" aria-label="トロフィー ${earned.size}/${total}"><span>（${earned.size}/${total}）</span></button>
+  <button class="volume red" aria-label="トロフィー ${earned.size}/${total}"><span class="count">（${earned.size}/${total}）</span></button>
   <i class="pointer" hidden></i>
   <div class="guide-line" aria-live="polite">${intro}</div>
   <button class="library-back" data-nav="menu">もどる</button>
  </section>`
  const scene=root.firstElementChild,books=[...scene.querySelectorAll('.volume')]
  const pointer=scene.querySelector('.pointer'),line=scene.querySelector('.guide-line')
- let index=-1,busy=false
+ let index=-1
  function select(i){
-  if(busy||index===i)return
+  if(index===i)return
   index=i
   books.forEach((b,n)=>b.classList.toggle('lit',i===n))
   pointer.hidden=i<0
@@ -33,16 +32,12 @@ export function library(root,earned,open){
   b.onfocus=()=>select(i)
   b.onblur=()=>select(-1)
   b.onclick=()=>{
-   if(busy)return
    select(i)
-   busy=true
    sound('menuConfirm')
-   b.classList.add('opening')
-   setTimeout(()=>{if(scene.isConnected)open(i)},settings.motion?240:0)
+   open(i)
   }
  })
  scene.onkeydown=e=>{
-  if(busy)return
   if(e.key==='Escape')root.querySelector('.library-back').click()
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
    e.preventDefault()

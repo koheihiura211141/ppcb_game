@@ -27,17 +27,15 @@ body:has(#app:is([data-phase=library],[data-phase=album]))>.page-controls{
 .library .volume{
  top:24%;width:37%;height:49%;border:0;border-radius:0;padding:0;
  background:var(--art) 0 47.06%/270.27% 204.082%;box-shadow:none;transform:none;
- transition:filter .15s;transform-origin:left center
+ transition:filter .15s
 }
 .library .blue{left:15%;background-position-x:23.81%;clip-path:polygon(17% 1%,95% 1%,98% 7%,98% 96%,92% 98%,16% 98%,6% 83%)}
 /* Continue the blue spine over the tip of the sample cursor. */
 .library::after{content:"";position:absolute;pointer-events:none;inset:38% 79.1% 54% 18.4%;transform:skewX(-8deg);background:linear-gradient(90deg,#171121 32%,#0d1631 43%,#0457bd 48%,#0ba3ff 78%,#084ba4);mask-image:linear-gradient(transparent,#000 20% 82%,transparent)}
 .library .red{left:53%;background-position-x:84.127%;clip-path:polygon(16% 1%,94% 1%,100% 95%,96% 99%,5% 99%,1% 93%,10% 10%)}
 .library .lit{filter:brightness(1.16)}
-.library .opening{animation:open-cover .25s ease-in forwards}
-@keyframes open-cover{to{transform:perspective(850px) rotateY(-78deg);filter:brightness(1.65)}}
-.red span,.guide-line{display:grid;place-items:center;color:#fffaec;font-weight:1000;text-shadow:0 .2cqw .2cqw #080419;white-space:nowrap}
-.red span{position:absolute;inset:63% 16% 19% 23%;background:linear-gradient(105deg,#ae2730,#931a2c);border-radius:2cqw;font-size:4.45cqw;line-height:1;-webkit-text-stroke:.5cqw #400d19;paint-order:stroke fill}
+.red .count,.guide-line{display:grid;place-items:center;color:#fffaec;font-weight:1000;text-shadow:0 .2cqw .2cqw #080419;white-space:nowrap}
+.red .count{position:absolute;inset:63% 16% 19% 23%;background:linear-gradient(105deg,#ae2730,#931a2c);border-radius:2cqw;font-size:4.45cqw;line-height:1;-webkit-text-stroke:.5cqw #400d19;paint-order:stroke fill}
 .guide-line{inset:80.5% 6% 10% 26%;font-size:3.43cqw;background:linear-gradient(#131935,#101530)}
 .pointer{z-index:1;pointer-events:none;width:7.8%;height:15%;top:34.5%;background:var(--art) 14.1% 40.59%/1282.05% 666.67%;clip-path:polygon(7% 13%,18% 4%,30% 4%,91% 44%,97% 53%,93% 61%,34% 98%,18% 97%,9% 88%)}
 .album{width:min(960px,96vw);padding:clamp(10px,3vw,32px);background:linear-gradient(90deg,#e8c892,#fff5d4 5%,#fff4db 95%,#e7c084);color:#452118;border:6px double #b27d36;border-radius:16px;box-shadow:0 0 0 6px #791c28,0 9px 26px #150810}
@@ -90,4 +88,4 @@ dialog.prizes{width:min(94vw,105svh,760px);max-width:none;padding:0;border:none;
  .ledger{font-size:12px;gap:0 8px;margin:4px 0}
  .entries{grid-column:1/-1;margin-top:4px}
 }
-@media(prefers-reduced-motion:reduce){.library .opening,.prize,.prize i,.prize.rank3 i{animation:none}}
+@media(prefers-reduced-motion:reduce){.prize,.prize i,.prize.rank3 i{animation:none}}
