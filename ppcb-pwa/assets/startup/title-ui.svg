@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".26" stop-color="#fff371"/>
+      <stop offset=".47" stop-color="#ffd800"/><stop offset="1" stop-color="#ff8100"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#baffff"/><stop offset=".47" stop-color="#17daff"/>
+      <stop offset="1" stop-color="#0052ff"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ffbeb2"/><stop offset=".48" stop-color="#ff4435"/>
+      <stop offset="1" stop-color="#f00000"/>
+    </linearGradient>
+    <linearGradient id="shine" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/>
+    </linearGradient>
+    <path id="pan" d="M482 257L555 150L597 158L535 267Z
+      M599 252L603 172L639 168L647 246Z
+      M675 188L698 164L729 181L708 205Z
+      M657 231Q713 226 749 185L771 199Q730 254 655 265Z"/>
+    <ellipse id="mark" cx="653" cy="163" rx="21" ry="16" transform="rotate(-24 653 163)" fill="none"/>
+    <g id="panpan">
+      <use href="#pan"/>
+      <path d="M753 245L811 164L837 170L795 256Z
+        M844 251L842 175L874 171L886 246Z
+        M905 191L928 167L959 184L938 208Z
+        M895 229Q947 225 981 189L1004 205Q963 251 893 263Z"/>
+    </g>
+    <path id="charge" d="M544 291L550 272L625 260L619 281L599 284L596 296L628 292L622 313L588 317Q580 338 570 355H534Q551 336 558 321L517 326L524 304L567 299L571 287Z
+      M634 311L640 294L653 292L655 279L678 276L676 289L706 285L711 291Q703 312 687 330L673 321L685 303L673 305L667 341L642 344L650 309Z
+      M716 310L724 291L779 283L771 304Z
+      M798 273L808 260L836 270L827 284Z M784 295L794 281L822 291L813 305Z
+      M777 330L784 314Q831 311 849 282L871 284Q848 327 789 335Z
+      M847 261L860 259L863 277L850 279Z M866 258L879 256L882 274L869 276Z"/>
+    <path id="battle" d="M550 441L613 351L646 358L591 450Z
+      M651 451L655 367L685 359L700 440Z
+      M708 445L744 342L779 347L770 372L821 383L808 411L761 401L749 441Z
+      M803 441L852 349L884 356L837 451Z
+      M867 437L899 353L932 359L912 415L957 390L970 418Q927 446 874 452Z"/>
+    <path id="dots" d="M678 349L695 346L700 372L683 375Z M703 344L719 341L724 367L708 370Z"/>
+    <linearGradient id="button" x2="0" y2="1">
+      <stop stop-color="#ff9480"/><stop offset=".18" stop-color="#ff4534"/>
+      <stop offset=".52" stop-color="#fa0900"/><stop offset="1" stop-color="#b60000"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Match the contours of the three lines in the 1536 x 1024 illustration. -->
+  <g fill="#10070c" stroke="#10070c" stroke-width="20">
+    <use href="#panpan"/><use href="#charge"/><use href="#battle"/><use href="#dots"/>
+    <path stroke="none" d="M598 185L676 159L721 184L750 201L821 194L899 165L953 205L869 284L870 346L917 363L851 406L787 402L724 415L652 375L610 349L548 314L569 271L644 264Z"/>
+  </g>
+  <g stroke-width="8">
+    <use href="#panpan" fill="#ff3800" stroke="#a41200" y="3"/>
+    <use href="#charge" fill="#0029cf" stroke="#00148f" y="3"/>
+    <use href="#battle" fill="#c30000" stroke="#930000" y="3"/>
+    <use href="#dots" fill="#c30000" stroke="#21000a" y="3"/>
+  </g>
+  <g stroke="url(#shine)" stroke-width="3">
+    <use href="#panpan" fill="url(#gold)"/>
+    <use href="#charge" fill="url(#blue)"/>
+    <use href="#battle" fill="url(#red)"/>
+    <use href="#dots" fill="url(#red)"/>
+  </g>
+  <g id="ring">
+    <ellipse cx="653" cy="163" rx="36" ry="32" fill="#270500" transform="rotate(-24 653 163)"/>
+    <use href="#mark" stroke="#be1900" stroke-width="23" y="2"/>
+    <use href="#mark" stroke="#fff89b" stroke-width="20"/>
+    <use href="#mark" stroke="url(#gold)" stroke-width="17"/>
+  </g>
+  <use href="#ring" transform="translate(230 3)"/>
+
+  <rect x="484" y="858" width="536" height="114" rx="57" fill="#130808" stroke="white" stroke-width="16"/>
+  <rect x="484" y="858" width="536" height="114" rx="57" fill="#a60000" stroke="#10090a" stroke-width="8"/>
+  <rect x="492" y="865" width="520" height="93" rx="46.5" fill="url(#button)" stroke="url(#gold)" stroke-width="7"/>
+  <path d="M540 889L582 912L540 935Z" fill="white" stroke="#180b0a" stroke-width="17"/>
+
+  <path d="M540 889L582 912L540 935Z" fill="white" stroke="#ffde32" stroke-width="5"/>
+  <text x="793" y="931" text-anchor="middle" font-family="Noto Sans JP, Hiragino Sans, Meiryo, sans-serif"
+        font-size="49" font-weight="900" fill="white" stroke="#13080b" stroke-width="10"
+        paint-order="stroke">ゲームをはじめる</text>
+</svg>

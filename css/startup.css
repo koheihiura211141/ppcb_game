@@ -29,3 +29,7 @@ body.startup-active>.top,body.startup-active>footer,body.startup-active>#app{vis
 @keyframes startup-sound-flash{0%,100%{opacity:0}35%{opacity:.18}}
 @keyframes startup-pulse{0%,100%{opacity:.03}50%{opacity:.28}}
 @media(prefers-reduced-motion:reduce){.startup-start::after{animation:none;opacity:.15}}
+.startup[data-state="TITLE"] .startup-art::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("../assets/startup/title-ui.svg") center/contain no-repeat;
+}

@@ -35,3 +35,17 @@ body.dialogue-screen>footer{display:none}
 .dialogue-log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dialogue-log p+p{margin-top:10px;padding-top:10px;border-top:1px dashed #28395755}
 .dialogue-log strong{display:block;color:#285989}
+
+#app:has(>.story-retry){max-width:none;margin:0;padding:0;min-height:calc(100svh - 60px);display:grid;place-items:center}
+#app:has(>.story-retry)~footer{display:none}
+.story-retry{position:relative;width:min(100vw,calc(150svh - 90px),1536px);aspect-ratio:3/2}
+.story-retry img{display:block;width:100%}
+.story-retry button{position:absolute;right:1.5%;width:31.8%;padding:0;border:0;border-radius:10% / 30%;background:transparent;box-shadow:none}
+.story-retry [data-story="retry"]{top:38.7%;height:15%}
+.story-retry [data-nav="menu"]{top:55%;height:14.3%}
+.story-retry button:hover:enabled,.story-retry button:active:enabled{transform:none}
+.story-retry button:active:enabled{background:#31150033}
+.story-retry button.pointed:hover::before{
+ content:"";position:absolute;pointer-events:none;top:50%;left:-14.5%;width:22%;aspect-ratio:110/126;transform:translateY(-50%);
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 126'%3E%3Cpath id='a' d='M17 19L93 63L17 107Z' stroke-linejoin='round' stroke='%23fff4da' stroke-width='32'/%3E%3Cpath d='M17 19L93 63L17 107Z' stroke-linejoin='round' stroke='%23221208' stroke-width='20'/%3E%3Cpath d='M17 19L93 63L17 107Z' fill='%23ffdf08'/%3E%3C/svg%3E")
+}
