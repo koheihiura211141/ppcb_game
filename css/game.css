@@ -70,3 +70,11 @@ body.menu-screen .page-controls .settings-shortcut,body.selection-screen .page-c
  #sound-toggle{width:40px;height:40px;flex-basis:40px;padding:6px}
  #sound-toggle svg{width:28px;height:26px}
 }
+#reset-data{display:block;margin:18px 0}
+#reset-confirm h2{margin:0;font-size:clamp(16px,5vw,22px)}
+#reset-confirm p{line-height:1.6}
+#reset-confirm strong{display:block}
+#reset-confirm strong,#reset-error{color:#a32131}
+#reset-confirm button{font-size:clamp(14px,4vw,18px)}
+#reset-confirm button:focus-visible{outline-color:var(--ink)}
+dialog button.danger{background:#ab2639;color:white}

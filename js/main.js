@@ -1,4 +1,4 @@
-import {trackMatch,trophyStore} from './trophies.js'
+import {trackMatch,trophyStore,trophyKey} from './trophies.js'
 import {library,album,celebrate} from './records-ui.js'
 import {mountRewards,mountBook} from './ability-ui.js'
 import {music,battleMusic,prepareMusic,withMusicPaused} from './music.js';
@@ -18,7 +18,7 @@ import {mountMenu,menuReady} from './menu.js';
 import {resolve,legal,end,flip,rules,cost} from './battle-engine.js';
 import {record,names} from './ai-engine.js';
 import {award} from './round-manager.js';
-import {settings,saveSettings} from './settings.js';
+import {settings,saveSettings,settingsKey} from './settings.js';
 import {shakeDamage,playClash,assets,animation,prepareSprites,pose,clap,wait,setCharacter,characterMarkup} from './animation.js';
 import {sound,unlockAudio,battleCue,actionSoundsReady,bindSelectionSounds} from './audio.js';
 import {startStartup} from './startup.js?v=white-skip1';
@@ -523,6 +523,20 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 
  if(['menu','library'].includes(b.dataset.nav))sound('back');
  if(b.dataset.active)act(b.dataset.active).catch(fatal);if(b.dataset.nav)({menu,library:dataMenu,select,help,story,normal:()=>storyMode('通常モード'),roguelite:()=>storyMode('ローグライトモード')}[b.dataset.nav])();if(b.dataset.ai)start(+b.dataset.ai);if(b.dataset.action!==undefined)act(+b.dataset.action).catch(fatal);if(b.dataset.next==='rematch')start();if(b.dataset.next==='round'){if(!lastDraw)round++;initializeRound(lastDraw?null:s[0]===0?0:1);turn=1;phase='round-cutin';battle();beginRound().catch(fatal)}});
+$('reset-data').onclick=()=>{
+ $('reset-error').hidden=true;
+ $('reset-confirm').showModal();
+};
+$('reset-accept').onclick=()=>{
+ try{
+  localStorage.removeItem(settingsKey);
+  localStorage.removeItem(trophyKey);
+ }catch{
+  $('reset-error').hidden=false;
+  return;
+ }
+ location.reload();
+};
 $('watch-ending').onclick=()=>withMusicPaused(()=>playEnding({sound:$('sound').checked,volume:+$('volume').value}));
 $('settings-open').onclick=()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);if(el.type==='checkbox')el.checked=settings[k];else el.value=settings[k]}$('settings').returnValue='';$('settings').showModal()};
 $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','speed','dialogueSpeed','history','motion']){const el=$(k);settings[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value}saveSettings();if($('settings').returnValue==='save')sound('back');update();if(phase==='settings')menu()});

@@ -32,12 +32,12 @@ export const trophies=[
   [30,'放課後のチャンピオン',3,'他の29個のトロフィーをすべて獲得する']
 ].map(([id,name,grade,condition])=>({id,name,grade,condition,requiresAbilities:id>=9&&id<=15}))
 
-const key='panpan-trophies'
+export const trophyKey='panpan-trophies'
 export function trophyStore(storage){
  const earned=new Map()
  try{
   storage??=globalThis.localStorage
-  const saved=JSON.parse(storage.getItem(key))
+  const saved=JSON.parse(storage.getItem(trophyKey))
   for(const {id} of trophies){
    const row=saved?.[id]
    if(row?.earned===true&&Number.isFinite(Date.parse(row.at)))earned.set(id,row.at)
@@ -47,7 +47,7 @@ export function trophyStore(storage){
   if(earned.has(id))return false
   earned.set(id,new Date().toISOString())
   try{
-   storage.setItem(key,JSON.stringify(Object.fromEntries(
+   storage.setItem(trophyKey,JSON.stringify(Object.fromEntries(
     Array.from(earned,([id,at])=>[id,{earned:true,at}])
    )))
   }catch{console.warn('トロフィーを保存できませんでした')}
