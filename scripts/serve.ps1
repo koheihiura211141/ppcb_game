@@ -1,11 +1,33 @@
-param([int]$Port=8080)
+﻿param([int]$Port=8080, [switch]$OpenBrowser)
 $root = (Resolve-Path "$PSScriptRoot\..").Path
+$url = "http://127.0.0.1:$Port/"
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
-$listener.Prefixes.Add("http://127.0.0.1:$Port/")
-$listener.Start()
-Write-Output "http://localhost:$Port"
-try { while ($listener.IsListening) {
+$listener.Prefixes.Add($url)
+try {
+ try {
+  $listener.Start()
+ } catch {
+  if (!$OpenBrowser) { throw }
+  $sameGame = $false
+  try {
+   $page = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 3 -MaximumRedirection 0 -ErrorAction Stop
+   $sameGame = $page.Content -ceq [IO.File]::ReadAllText("$root\index.html")
+  } catch {}
+  if (!$sameGame) {
+   Write-Host "サーバーを起動できません。ポート $Port が他のアプリで使用中か確認してください。" -ForegroundColor Red
+   throw
+  }
+  Start-Process -FilePath $url -ErrorAction Stop
+  return
+ }
+ Write-Output $url
+ if ($OpenBrowser) {
+  Write-Host 'ゲームの起動中はこの画面を開いたままにしてください。閉じるとサーバーが停止します。'
+  try { Start-Process -FilePath $url -ErrorAction Stop }
+  catch { Write-Warning "ブラウザで $url を開いてください。" }
+ }
+ while ($listener.IsListening) {
  $context=$listener.GetContext()
  try {
   $relative=[Uri]::UnescapeDataString($context.Request.Url.AbsolutePath).TrimStart('/')
@@ -28,4 +50,4 @@ try { while ($listener.IsListening) {
   if($context.Request.HttpMethod -ne 'HEAD'){$context.Response.OutputStream.Write($bytes,$start,$end-$start+1)}
  } catch {$context.Response.StatusCode=404}
  $context.Response.Close()
-}} finally {$listener.Stop()}
+}} finally {$listener.Close()}
