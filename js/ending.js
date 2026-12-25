@@ -1,3 +1,4 @@
+import {loading} from './loading.js'; 
 import {unlockAudio} from './audio.js';
 
 export function playEnding({sound,volume},fadeMs=0){
@@ -53,7 +54,7 @@ export function playEnding({sound,volume},fadeMs=0){
    syncAudio();
    play.hidden=true;
    video.hidden=false;
-   try{await video.play()}
+   try{await loading(video.play())}
    catch(error){
     if(error.name==='NotAllowedError'){
      play.hidden=false;
@@ -66,7 +67,13 @@ export function playEnding({sound,volume},fadeMs=0){
   dialog.oncancel=event=>{event.preventDefault();finish()};
   video.onended=finish;
   document.body.append(dialog);
-  dialog.showModal();
+    dialog.showModal();
+  // A modal is above the document stacking context.
+  const panel=document.getElementById('game-loading');
+  if(panel){
+   dialog.append(panel);
+   dialog.addEventListener('close',()=>document.body.append(panel),{once:true});
+  }
   video.src=new URL('../assets/story/ending.mp4',import.meta.url);
   if(fadeMs){
    dialog.animate([{opacity:0},{opacity:1}],{duration:fadeMs,easing:'ease-in-out'});

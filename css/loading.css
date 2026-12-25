@@ -1,0 +1,19 @@
+#game-loading{
+ position:fixed;inset:0;z-index:2147483647;
+ display:grid;place-items:center;background:#000;color:white;
+
+ opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity 150ms linear,visibility 0s 150ms;
+}
+#game-loading.visible{opacity:1;visibility:visible;pointer-events:auto;transition:none}
+#game-loading .indicator{
+ box-sizing:border-box;display:grid;place-content:end;justify-items:center;gap:1vmin;
+ padding:0 max(min(4vw,6svh),env(safe-area-inset-right)) max(min(2.667vw,4svh),env(safe-area-inset-bottom)) 0;
+ font:bold clamp(12px,2.4vmin,19px)/1.3 monospace;letter-spacing:.05em;
+}
+#game-loading img{height:clamp(68px,23vmin,185px);width:auto}
+#game-loading span::after{
+ content:"...";display:inline-block;width:3.15ch;overflow:hidden;vertical-align:bottom;
+ animation:loading-dots 1.4s steps(4,end) infinite;
+}
+@keyframes loading-dots{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -33.333% 0 0)}}
