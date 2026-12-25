@@ -8,7 +8,7 @@ import {createMatch,resetRound,basic,status,play} from './ability-match.js'
 import {chooseOpponent} from './ability-ai.js'
 import {prepareCutins,revealPose,showSkill,showPassives} from './special-cutin.js';
 import {playEnding} from './ending.js';
-import {loadStory,mountDialogue} from './dialogue.js';
+import {loadStory,prepareDialogue,mountDialogue} from './dialogue.js';
 import {preloadRoundCutins,playRoundCutin,resetRoundCutin} from './round-cutin.js';
 import {mountRulebook,isRulebookOpen} from './rulebook.js';
 import {battleDelay,whenBattleResumed} from './battle-pause.js';
@@ -102,8 +102,23 @@ function arrangeBattleOverlays(){
 }
 mobileBattle.addEventListener('change',()=>{arrangeBattleOverlays();arrangeTutorialPanel()});
 let disposeMenu,selectionRequest=0;let tutorial=null;
-function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
-function menu(){music('menu');storyRun=null;storyRequest++;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')dataMenu();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
+function show(html,battlePage=false){disposeDialogue?.();disposeDialogue=null;document.body.classList.toggle('dialogue-screen',phase==='dialogue');resetRoundCutin();const settingsShortcut=$('settings-open');document.body.prepend(settingsShortcut);selectionRequest++;disposeMenu?.();disposeMenu=null;document.body.classList.toggle('selection-screen',phase==='select');document.body.classList.toggle('menu-screen',phase==='menu');document.body.classList.toggle('title-screen',phase==='title');$('app').classList.toggle('battle-page',battlePage);$('app').innerHTML=html;
+for(const img of $('app').querySelectorAll('img[src]')){
+ if(img.complete&&img.naturalWidth)continue;
+ img.style.visibility='hidden';
+ loading(img.decode(),{immediate:true}).then(()=>{img.style.visibility=''},error=>{
+  if(img.isConnected)fatal(error);
+ });
+}
+$('app').dataset.phase=phase;pageControls.hidden=battlePage;if(battlePage){document.querySelector('.battle-navigation').append(settingsShortcut,soundToggle);arrangeBattleOverlays();}else{pageControls.append(settingsShortcut,soundToggle);}window.scrollTo(0,0)}
+async function menu(){
+ const request=++storyRequest;
+ selectionRequest++;
+ phase='loading';
+ const ready=music('menu');
+ if(settings.sound&&settings.volume)await loading(ready,{immediate:true});
+ if(request!==storyRequest)return;
+ storyRun=null;tutorial=null;preloadSelectionImages().catch(()=>{});setCharacter(1);phase='menu';show('');disposeMenu=mountMenu($('app'),key=>{if(key==='story')story();if(key==='free')select();if(key==='encyclopedia')dataMenu();if(key==='tutorial')startTutorial().catch(fatal);if(key==='settings'){phase='settings';show('<section class="help"><h1>設定</h1><button data-nav="menu">もどる</button></section>');$('settings-open').click()}})}
 function story(){
  phase='story';
  show(`<section class="story-picker" aria-label="ストーリーモード">
@@ -128,6 +143,8 @@ async function playStoryScene(sceneId,next){
   const scene=storyData.scenes[sceneId??storyData.prologue];
   const dialogues=scene?.dialogues?.filter(d=>d.text&&(!d.mode||d.mode===storyRun?.mode));
   if(!dialogues?.length){next();return}
+  await loading(prepareDialogue(scene,dialogues,storyData.assets));
+  if(request!==storyRequest)return;
   phase='dialogue';show('');
   disposeDialogue=mountDialogue($('app'),{...scene,dialogues},storyData.assets,()=>{disposeDialogue=null;next()},sceneId===storyData.ending?{beforeClose:()=>{music(null);return playEnding(settings,2000)}}:{});
  }catch(error){fatal(error)}
@@ -144,8 +161,8 @@ function storyBeforeBattle(){
 function canRewind(){
  return storyRun.mode==='ローグライトモード'&&storyData.stages[storyRun.index].opponent!==7&&storyRun.owned.includes('rewind')
 }
-function storyAfterBattle(won){
- music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu');
+async function storyAfterBattle(won){
+ await loading(music(storyRun?.index===storyData.stages.length-1&&won?'big-sister-defeated':'menu'));
  if(!storyRun)return;const stage=storyData.stages[storyRun.index];
  if(!won)return playStoryScene(stage.lose,()=>{
   const rewind=canRewind()
@@ -190,10 +207,10 @@ function encyclopedia(){
  show('<section class="book-page"><div class="book-heading"><h1>能力図鑑</h1><button data-nav="library">もどる</button></div><div class="skill-book"></div></section>')
  disposeMenu=mountBook(document.querySelector('.skill-book'))
 }
-async function select(){music('menu');storyRun=null;
+async function select(){storyRun=null;
  const request=++selectionRequest;
  try{
-  await loading(preloadSelectionImages());
+  await loading(Promise.all([music('menu'),preloadSelectionImages()]));
   const prepared=document.createElement('div');
   const dispose=mountCharacterSelect(prepared,{owned:freeOwned,onStart:(n,enabled)=>{freeSkills=enabled;start(n).catch(fatal)},onBack:menu});
   try{await loading(Promise.all([...prepared.querySelectorAll('img')].map(img=>img.decode())));}
@@ -252,9 +269,10 @@ async function start(n=id){
  initializeRound()
  if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<span role="status" aria-busy="true" aria-label="対戦準備中"></span>');
  try{
-  await loading(Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]));
+  const track=storyRun?.mode==='ローグライトモード'&&id===7?'showdown':battleMusic(id,storyRun?.mode);
+  const [buffer]=await loading(Promise.all([prepareMusic(track),prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]),{immediate:true});
   wallMusicPending=storyRun?.mode==='ローグライトモード'&&id===7
-  music(wallMusicPending?'showdown':battleMusic(id,storyRun?.mode));
+  await music(track,{prepared:buffer});
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
  }catch(e){fatal(e)}
 }

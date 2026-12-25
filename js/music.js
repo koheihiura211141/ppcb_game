@@ -47,11 +47,11 @@ export async function withMusicPaused(play){
 }
 
 export function prepareMusic(name){
- return settings.sound?loadLoop(name).catch(()=>null):null;
+ return name&&settings.sound&&settings.volume&&name!==track?loadLoop(name).catch(()=>null):null;
 }
 
 export async function music(name,{immediate=false,prepared}={}){
- if(name===track&&(active||pending))return;
+ if(name===track&&(active||pending))return pending?.catch(()=>{});
  track=name;
  pending=null;
  if(active){
@@ -66,10 +66,10 @@ export async function music(name,{immediate=false,prepared}={}){
  if(!name||!volume())return;
  const context=unlockAudio();
  if(!context)return;
- const request=pending=prepared?Promise.resolve(prepared):loadLoop(name);
+ const request=pending=prepared!==undefined?Promise.resolve(prepared):loadLoop(name);
  try{
   const buffer=await request;
-  if(request!==pending)return;
+  if(request!==pending||!buffer)return;
   const source=context.createBufferSource(),gain=context.createGain();
   source.buffer=buffer;
   source.loop=true;

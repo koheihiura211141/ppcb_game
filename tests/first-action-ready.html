@@ -16,13 +16,16 @@ try{
  const heldDecode=async function(){calls++;await gate;await original.call(this);finished++};
  doc.querySelector('#settings-open').click();doc.querySelector('#speed').value='fast';doc.querySelector('#sound').checked=false;doc.querySelector('#settings').close();
  await selectOpponent(doc,4);w.Image.prototype.decode=heldDecode;
- await until(()=>calls>0);await delay(150);
+ await until(()=>calls>0);
+ const loader=doc.querySelector('#game-loading');
+ assert(w.getComputedStyle(loader).visibility==='visible','battle loader visible before normal delay');
+ await delay(150);
  assert(app.dataset.phase==='loading','preparation screen while first-action images decode');
  assert(!!app.querySelector('[role=status][aria-busy=true]'),'accessible preparation message');
  assert(!app.querySelector('.character')&&!app.querySelector('.arena'),'no partial character or arena before decode');
  assert([...doc.querySelectorAll('[data-action]')].every(b=>b.disabled),'cannot select before decode');
  assert(finished===0,'decode gate actually held');release();
- await until(()=>app.dataset.phase==='play');assert(finished===calls,'all active sprites and backgrounds decoded before first choice');
+ await until(()=>app.dataset.phase==='play');assert(!loader.classList.contains('visible'),'loader released when battle starts');assert(finished===calls,'all active sprites and backgrounds decoded before first choice');
  const battleAssets=(await w.eval("import('/js/animation.js')")).assets;
  assert(Object.keys(battleAssets.poses).every(name=>warmedPoses.has(name)),'every action and result pose painted before play');
  assert(battleAssets.clap.frames.every(f=>warmedFrames.has(`${f.sheet}:${f.cell}`)),'every clap frame painted before play');

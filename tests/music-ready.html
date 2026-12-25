@@ -1,0 +1,32 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre>
+<iframe src="../index.html" width="1100" height="850"></iframe>
+<script type="module">
+import {reachMenu,selectOpponent} from './startup-helper.js';
+const frame=document.querySelector('iframe'),result=document.querySelector('#result');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(check){
+ for(let i=0;i<500;i++){if(check())return;await delay(20)}
+ throw Error('timeout: '+check);
+}
+try{
+ await reachMenu(frame);
+ const w=frame.contentWindow,doc=w.document,app=doc.querySelector('#app');
+ const fetch=w.fetch.bind(w);
+ let release,requests=0;
+ const gate=new Promise(resolve=>release=resolve);
+ w.fetch=async(url,...args)=>{
+  if(String(url).endsWith('/battle.mp3')){requests++;await gate}
+  return fetch(url,...args);
+ };
+ doc.querySelector('#sound-toggle').click();
+ await selectOpponent(doc,1);
+ await until(()=>requests);
+ await delay(1000);
+ if(app.dataset.phase!=='loading'||!doc.querySelector('#game-loading.visible'))throw Error('Battle started without BGM');
+ release();
+ await until(()=>app.dataset.phase==='play');
+ if(requests!==1)throw Error('BGM requested twice');
+ doc.querySelector('#sound-toggle').click();
+ result.textContent='PASS delayed battle music';
+}catch(error){result.textContent='FAIL '+error.stack}
+</script>
