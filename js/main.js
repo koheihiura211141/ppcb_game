@@ -1,3 +1,4 @@
+import {loading,finishBoot} from './loading.js'; 
 import {trackMatch,trophyStore,trophyKey} from './trophies.js'
 import {library,album,celebrate} from './records-ui.js'
 import {mountRewards,mountBook} from './ability-ui.js'
@@ -121,7 +122,7 @@ let disposeDialogue,storyRun=null,storyData,storyRequest=0;
 async function playStoryScene(sceneId,next){
  const request=++storyRequest;
  try{
-  const data=sceneId==null?await loadStory():storyData;
+  const data=sceneId==null?await loading(loadStory()):storyData;
   if(request!==storyRequest)return;
   storyData=data;
   const scene=storyData.scenes[sceneId??storyData.prologue];
@@ -192,10 +193,10 @@ function encyclopedia(){
 async function select(){music('menu');storyRun=null;
  const request=++selectionRequest;
  try{
-  await preloadSelectionImages();
+  await loading(preloadSelectionImages());
   const prepared=document.createElement('div');
   const dispose=mountCharacterSelect(prepared,{owned:freeOwned,onStart:(n,enabled)=>{freeSkills=enabled;start(n).catch(fatal)},onBack:menu});
-  try{await Promise.all([...prepared.querySelectorAll('img')].map(img=>img.decode()));}
+  try{await loading(Promise.all([...prepared.querySelectorAll('img')].map(img=>img.decode())));}
   catch(error){dispose();throw error;}
   if(request!==selectionRequest){dispose();return;}
   phase='select';show('');$('app').append(...prepared.childNodes);disposeMenu=dispose;
@@ -207,7 +208,7 @@ function prepare(){
 }
 async function beginTurn(){
  phase='clapping';$('app').dataset.turnStage='clap';prepare();pose('idle');$('effect').className='effect';$('callout').textContent='パン、パン！';update();
- await prepareSprites();await whenBattleResumed();
+ await loading(prepareSprites());await whenBattleResumed();
  const face=tutorial&&!tutorial.step.practice?null:clapFace(id,s,match?.[0].max??rules.initialHP,hidden.a,guardedAttacks,Math.random,hidden);
  await clap(face);await whenBattleResumed();
  pose('idle');phase='play';$('app').dataset.turnStage='command';$('callout').textContent='コマンドを選ぼう！';update();
@@ -233,7 +234,8 @@ async function beginRound(){
    logs.unshift(messages)
    $('callout').innerHTML=messages
    update()
-   const [,buffer]=await Promise.all([wait(800),prepared])
+   await wait(800)
+   const buffer=await loading(prepared)
    if(!arena.isConnected)return
    if(switchMusic)music('sibling-clash',{prepared:buffer})
   }
@@ -248,9 +250,9 @@ async function start(n=id){
  tracker=tutorial||testFrame?null:trackMatch(records,{enemy:id,abilitiesEnabled:!!match,run:storyRun,
   full:match?.[0].ids.size===3,last:!!storyRun&&storyRun.index===storyData.stages.length-1})
  initializeRound()
- if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<section class="battle-loading" role="status" aria-live="polite" aria-busy="true"><h2>対戦準備中…</h2><p>画像を読み込んでいます。</p></section>');
+ if(tutorial)s=tutorial.step.initial.slice();phase='loading';show('<span role="status" aria-busy="true" aria-label="対戦準備中"></span>');
  try{
-  await Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]);
+  await loading(Promise.all([prepareSprites(true),prepareCutins(id),...(tutorial?[]:[preloadRoundCutins()])]));
   wallMusicPending=storyRun?.mode==='ローグライトモード'&&id===7
   music(wallMusicPending?'showdown':battleMusic(id,storyRun?.mode));
   phase='clapping';battle();if(tutorial){phase='tutorial-before';update();tutorialMessage(tutorial.step.before,true)}else await beginRound();
@@ -419,7 +421,7 @@ function update(){
 }
 async function revealAction(a,b,result){
  const cue=battleCue(a,b,result)??'block';
- if(settings.sound)await actionSoundsReady;
+ if(settings.sound)await loading(actionSoundsReady);
  await whenBattleResumed();
  const attackMs=cue&&sound(cue);
  const damage=result.x||result.y;
@@ -572,4 +574,4 @@ $('settings').addEventListener('close',()=>{for(const k of ['sound','volume','sp
 function fatal(e){music(null);disposeDialogue?.();disposeDialogue=null;phase='error';$('app').textContent='読み込み・動作エラー：'+e.message+(location.protocol==='file:'&&e instanceof TypeError?'。HTTPサーバーから開いてください。':'');console.error(e)}
 prepareSprites().catch(console.error);
 preloadRoundCutins().catch(console.error);
-startStartup({menuReady,onMenu:menu});
+try{startStartup({menuReady,onMenu:menu})}finally{finishBoot()}

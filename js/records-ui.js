@@ -13,6 +13,10 @@ export function library(root,earned,open){
   <div class="guide-line" aria-live="polite">${intro}</div>
   <button class="library-back" data-nav="menu">もどる</button>
  </section>`
+ const cups=new Image()
+ cups.fetchPriority='low'
+ cups.src='assets/records/cups.png'
+ cups.decode().catch(()=>{})
  const scene=root.firstElementChild,books=[...scene.querySelectorAll('.volume')]
  const pointer=scene.querySelector('.pointer'),line=scene.querySelector('.guide-line')
  let index=-1

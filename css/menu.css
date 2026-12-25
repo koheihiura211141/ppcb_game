@@ -35,7 +35,7 @@ body.menu-screen #app{max-width:1500px;padding:18px;margin:0 auto;min-height:100
    follow this frame rather than the viewport, including letterboxed phones. */
 body.menu-screen{background:#000;overflow:hidden}
 body.menu-screen #app{max-width:none;margin:0;padding:0;min-height:100svh;height:100svh;display:grid;place-items:center}
-.menu-frame{width:min(100vw,150svh);aspect-ratio:3/2;container-type:inline-size}
+.menu-frame,#game-loading .indicator{width:min(100vw,150svh);aspect-ratio:3/2;container-type:inline-size}
 .chalk-menu{width:100%;height:100%;min-height:0;grid-template-columns:29% minmax(0,1fr);grid-template-rows:18% minmax(0,1fr);gap:min(1.2vw,2svh) 1.6cqw;padding:1.5cqw 2.5cqw 2.8cqw 1.5cqw;border-width:.9cqw;outline:none;border-radius:.5cqw;box-shadow:inset 0 0 0 .25cqw #e3c4a0}
 .menu-logo{height:calc(100% + 5cqw);max-width:none;align-self:start}
 .chalk-heading{font-size:4cqw;border-width:.25cqw;padding:.3cqw 4cqw;line-height:1.4}

@@ -1,3 +1,4 @@
+import {loading} from './loading.js'; 
 import {roundReady,sound} from './audio.js';
 
 // Timing in milliseconds; placement is controlled by --round-cutin-bottom in CSS.
@@ -16,7 +17,7 @@ export async function playRoundCutin(arena,round){
  const playback={cancel(){playback.cancelled=true;playback.stopCue?.();playback.animation?.cancel();playback.image?.remove()}};
  active=playback;
  try{
-  await Promise.all([preloadRoundCutins(),roundReady]);
+  await loading(Promise.all([preloadRoundCutins(),roundReady]));
   if(playback.cancelled||!arena.isConnected)return false;
   const image=images[Math.min(3,Math.max(1,round))-1];
   playback.image=image;image.className='round-cutin';image.alt=`ラウンド${round}`;
