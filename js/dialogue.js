@@ -7,6 +7,22 @@ export async function loadStory(){
  return {assets,...story};
 }
 
+function imagePath(slot,assets){const character=assets.characters?.[slot.character];const key=String(slot.expression??'normal');return character?.expressions?.[/^[1-9]$/.test(key)?key.padStart(2,'0'):key]}
+export async function prepareDialogue(scene,lines,assets){
+ const paths=new Set();
+ for(const line of lines){
+  paths.add(assets.backgrounds?.[line.background??scene.background]);
+  for(const position of ['left','center','right']){
+   if(line[position])paths.add(imagePath(line[position],assets));
+  }
+ }
+ return Promise.all([...paths].filter(Boolean).map(async src=>{
+  const image=new Image();
+  image.src=src;
+  await image.decode();
+  return image;
+ }));
+}
 export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options={}){
  const lines=(scene.dialogues||[]).filter(d=>typeof d.text==='string'&&d.text.length);
  let disposed=false,finished=false,timer,index=0,page=0,shown=0,pages=[],lastInput=-Infinity;
@@ -84,12 +100,12 @@ export function mountDialogue(host,scene={},assets={},onComplete=()=>{},options=
   timer=setTimeout(()=>{shown++;paint();tick()},delay);
  }
  window.addEventListener('panpan-settings-change',tick,{signal});
- function imagePath(slot){const character=assets.characters?.[slot.character];const key=String(slot.expression??'normal');return character?.expressions?.[/^[1-9]$/.test(key)?key.padStart(2,'0'):key]}
+
  function portraits(line){
   const layer=el('.dialogue-portraits');
   for(const position of ['left','center','right']){
    const slot=line[position],old=layer.querySelector('[data-position="'+position+'"]');
-   const src=slot&&imagePath(slot);
+   const src=slot&&imagePath(slot,assets);
    if(old&&old.dataset.src===src){old.style.filter=line.activeSpeaker&&line.activeSpeaker!==position?'brightness(.65)':'';const defaults=assets.characters[slot.character];old.style.setProperty('--portrait-scale',Math.max(.1,Math.min(2,slot.scale??defaults.scale??1)));old.style.setProperty('--portrait-x',(slot.x??defaults.x??0)+'%');old.style.setProperty('--portrait-y',Math.max(0,slot.y??defaults.y??0)+'%');continue}
    if(old){old.style.left=getComputedStyle(old).left;old.style.opacity=0;old.addEventListener('transitionend',()=>old.remove(),{once:true,signal});old.dataset.position='leaving';if(!old.getAnimations().length)old.remove()}
    if(!src)continue;

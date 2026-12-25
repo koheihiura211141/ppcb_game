@@ -1,18 +1,22 @@
 const panel=document.getElementById('game-loading');
 let pending=0,delay;
 
-// Track foreground waits only. A stalled request must release its own slot.
-export function beginLoading(){
+// Keep the overlay until every foreground operation settles.
+export function beginLoading({immediate=false}={}){
  if(!panel)return ()=>{};
- if(++pending===1){
+ pending++;
+ if(immediate){
+  clearTimeout(delay);
+  panel.classList.add('visible');
+ }else if(pending===1){
   delay=setTimeout(()=>panel.classList.add('visible'),180);
  }
- const timeout=setTimeout(end,30000);
+
  let done=false;
  function end(){
   if(done)return;
   done=true;
-  clearTimeout(timeout);
+
   if(--pending===0){
    clearTimeout(delay);
    panel.classList.remove('visible');
@@ -21,8 +25,8 @@ export function beginLoading(){
  return end;
 }
 
-export async function loading(promise){
- const end=beginLoading();
+export async function loading(promise,options){
+ const end=beginLoading(options);
  try{return await promise}
  finally{end()}
 }

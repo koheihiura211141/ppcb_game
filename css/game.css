@@ -78,3 +78,40 @@ body.menu-screen .page-controls .settings-shortcut,body.selection-screen .page-c
 #reset-confirm button{font-size:clamp(14px,4vw,18px)}
 #reset-confirm button:focus-visible{outline-color:var(--ink)}
 dialog button.danger{background:#ab2639;color:white}
+
+/* Keep progression controls in view, allowing natural overflow at high zoom. */
+#app:has(> :is(.result-screen,.story-clear)){
+ margin:0 auto;min-height:calc(100dvh - 56px);padding:8px 12px 14px;
+ display:grid;align-items:center
+}
+#app:has(> :is(.result-screen,.story-clear))~footer{display:none}
+#app>.result-screen{
+ display:grid;justify-items:center;align-items:center;gap:clamp(5px,1dvh,12px);
+ width:100%;line-height:1.35
+}
+.result-screen.help{padding:12px}
+.result-screen :is(h1,p,.menu){margin:0}
+.result-screen h1{font-size:clamp(26px,min(7vw,6dvh),52px)}
+.result-screen .score,.result-screen.help p{font-size:clamp(24px,5dvh,40px);font-weight:900}
+#app>.result-screen .character{width:min(100%,480px,clamp(140px,100dvh - 340px,480px))}
+.result-screen .menu{gap:9px;width:100%}
+.result-screen button{min-height:44px;padding:8px 12px}
+#app>.story-clear img{max-height:calc(100dvh - 156px)}
+@media(max-width:700px),(max-height:500px){
+ .result-screen{font-size:14px}
+ .result-screen .menu{display:grid;grid-template-columns:repeat(2,1fr);max-width:480px}
+ .result-screen .menu button:only-child,.result-screen .menu button:nth-child(3){grid-column:1/-1}
+ .result-screen button{padding:6px 3px}
+}
+@media(min-width:701px) and (max-height:800px),(min-width:520px) and (max-height:540px){
+ #app>.result-screen{grid-template-columns:42% 1fr;column-gap:3%;align-content:center}
+ #app>.result-screen .character{grid-column:1;grid-row:1/span 6;width:min(100%,100dvh - 80px)}
+ .result-screen>:not(.character){grid-column:2}
+ .result-screen.help .character{grid-row:1/span 3}
+}
+@media(max-height:420px){
+ #app>.result-screen{row-gap:3px}
+ .result-screen .eyebrow{display:none}
+ #app>.result-screen .character{grid-row:1/span 5}
+ #app>.result-screen.help .character{grid-row:1/span 3}
+}

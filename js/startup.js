@@ -14,8 +14,8 @@ function prepareImage(name){
  const asset={img,ready:null};
  asset.ready=new Promise(resolve=>{
   let finished=false;
-  const done=ok=>{if(finished)return;finished=true;clearTimeout(timeout);img.onload=img.onerror=null;img.style.visibility=ok?'visible':'hidden';resolve(ok);};
-  const timeout=setTimeout(()=>done(false),STARTUP_CONFIG.mediaTimeoutMs);
+  const done=ok=>{if(finished)return;finished=true;img.onload=img.onerror=null;img.style.visibility='visible';if(!ok)img.alt='画像を読み込めません。ページを再読み込みしてください。';resolve(ok);};
+
   img.onload=()=>img.decode().then(()=>done(true),()=>done(false));img.onerror=()=>done(false);
   img.src=base+name+(name==='title.png'?'?v=9918':'');
  });
@@ -35,11 +35,11 @@ export function startStartup({onMenu,menuReady,titleOnly=false}){
  let state,locked=false,disposed=false,timers=[],frames=[],listeners=[],gain=1,lastProgress=performance.now(),lastTime=-1;
  const preparations=[];
  function prepareMedia(media){
-  if(media.readyState>=3||media.error)return Promise.resolve();
+  if(media.readyState>=4||media.error)return Promise.resolve();
   return new Promise(resolve=>{
-   const done=()=>{clearTimeout(timeout);media.removeEventListener('canplay',done);media.removeEventListener('error',done);resolve();};
-   const timeout=setTimeout(done,STARTUP_CONFIG.mediaTimeoutMs);
-   media.addEventListener('canplay',done);media.addEventListener('error',done);preparations.push(done);
+   const done=()=>{media.removeEventListener('canplaythrough',done);media.removeEventListener('error',done);resolve();};
+
+   media.addEventListener('canplaythrough',done);media.addEventListener('error',done);preparations.push(done);
   });
  }
  const sources=[];
