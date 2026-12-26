@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="jp.ppcb.game" android:versionCode="5" android:versionName="1.0-test5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="jp.ppcb.game" android:versionCode="6" android:versionName="1.0-test6">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
   <application android:label="パンパンチャージバトル" android:icon="@drawable/icon" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden">

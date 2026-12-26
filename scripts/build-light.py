@@ -22,7 +22,7 @@ sheets = {sheet["image"] for c in characters["characters"].values()
 
 def include(name):
     if name.startswith("assets/characters/"):
-        return name in sheets
+        return name in sheets or name.startswith("assets/characters/expressions/")
     return not name.endswith((".md", ".gitkeep", "-edit.json")) and name not in {
         "assets/menu/tsukiko.png", "assets/ui/header-logo.png", "assets/ui/title-screen.png"
     }

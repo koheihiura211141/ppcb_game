@@ -1,4 +1,4 @@
-param([switch]$Light)
+param([switch]$Light, [switch]$StandaloneTest)
 $ErrorActionPreference='Stop'
 function Invoke-BuildTool($exe) {
   & $exe @args
@@ -34,7 +34,14 @@ try {
   }
   $html=[IO.File]::ReadAllText("$stage\index.html").Replace('<script defer src="js/install.js"></script>','') -replace '(?s)<details .*?</details>',''
   [IO.File]::WriteAllText("$stage\index.html",$html,[Text.UTF8Encoding]::new($false))
-  Invoke-BuildTool "$bt\aapt2.exe" link -I $api --manifest android/AndroidManifest.xml -o "$work\base.apk" "$work\res.zip"
+  $manifest='android/AndroidManifest.xml'
+  if ($StandaloneTest) {
+    $apk=$apk.Replace('.apk','-test.apk')
+    $xml=[IO.File]::ReadAllText("$root\$manifest").Replace('package="jp.ppcb.game"','package="jp.ppcb.game.test"').Replace('".MainActivity"','"jp.ppcb.game.MainActivity"').Replace('" android:icon=', ' (Test)" android:icon=')
+    $manifest="$work\AndroidManifest.xml"
+    [IO.File]::WriteAllText($manifest,$xml,[Text.UTF8Encoding]::new($false))
+  }
+  Invoke-BuildTool "$bt\aapt2.exe" link -I $api --manifest $manifest -o "$work\base.apk" "$work\res.zip"
   # Only package files in the current manifest, even when the staging directory contains old sprites.
   $entries=foreach($file in $files){'-C "'+$work.Replace('\','/')+'" "assets/'+$file+'"'}
   [IO.File]::WriteAllLines("$work\entries.txt",$entries,[Text.UTF8Encoding]::new($false))
